@@ -1,0 +1,54 @@
+// Fonts
+@import url('https://fonts.googleapis.com/css?family=Nunito');
+
+// Variables
+@import 'variables';
+
+// Bootstrap
+@import '~bootstrap/scss/bootstrap';
+
+table, th, td {
+  border: 1px solid black;
+}
+
+.tag {
+    font-size: 0.6rem;
+}
+.cabecera {
+    background-color: #e6e6e6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    grid-column: 1 / span 1;
+}
+.celdas {
+    padding: 1px;
+    box-sizing: border-box;
+    position: absolute;
+    top:0px;
+    left:0px;
+    line-height: normal;
+    background-clip: padding-box;
+    white-space: pre;
+    overflow: hidden;
+    border: 1px solid;
+    height: 24px;
+    width: 30px;
+}
+.sheet {
+    overflow-x: scroll;
+    overflow-y: scroll;
+    height: 500px;
+    width: 100%;
+}
+.cell {    
+    box-sizing: border-box;
+    position: absolute;
+    line-height: normal;
+    background-clip: padding-box;
+    white-space: pre;
+    overflow: hidden;    
+    height: 24px;
+    width: 100px;
+}
+
