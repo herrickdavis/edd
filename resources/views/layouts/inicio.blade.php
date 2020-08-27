@@ -14,14 +14,14 @@
 
     <!-- Font Awesome -->
     <script src="https://kit.fontawesome.com/66b016d0c4.js" crossorigin="anonymous"></script>
-  
-
-    <!-- Fonts -->
-    <link rel="dns-prefetch" href="//fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
 
     <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/@mdi/font@4.x/css/materialdesignicons.min.css" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css?family=Material+Icons" rel="stylesheet">
+    
 
     <!--<script src="https://bossanova.uk/jexcel/v4/jexcel.js"></script>
     <script src="https://bossanova.uk/jsuites/v2/jsuites.js"></script>
@@ -30,60 +30,50 @@
 </head>
 <body>
     <div id="app">
-        <!--<nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
-            <div class="container">
-                <a class="navbar-brand" href="{{ url('/') }}">
-                    {{ config('app.name', 'Laravel') }}
-                </a>
-                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    
-                    <ul class="navbar-nav mr-auto">
-
-                    </ul>
-
-                    
-                    <ul class="navbar-nav ml-auto">
-                    
-                        @guest
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a>
-                            </li>
-                            @if (Route::has('register'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a>
-                                </li>
-                            @endif
-                        @else
-                            <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                    {{ Auth::user()->name }} <span class="caret"></span>
-                                </a>
-
-                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{ route('logout') }}"
-                                       onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
-                                        {{ __('Logout') }}
-                                    </a>
-
-                                    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-                                        @csrf
-                                    </form>
-                                </div>
-                            </li>
-                        @endguest
-                    </ul>
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12 bg-white d-flex">
+                    <div class="mr-auto p-2">
+                        <button class="btn btn-primary" title="Diseñar Plantilla" data-toggle="modal" data-target="#guardar">
+                            <i class="far fa-save"></i>
+                        </button>
+                        <button class="btn btn-primary" title="Diseñar Plantilla" data-toggle="modal" data-target="#inicialModal">
+                            <i class="far fa-trash-alt"></i>
+                        </button>
+                    </div>
+                    <div class="p-2">
+                        <button class="btn btn-primary" title="Diseñar Plantilla" data-toggle="modal" data-target="#inicialModal">
+                            <i class="fas fa-swatchbook fa-fw"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
-        </nav>-->
-
+        </div>
         <main class="py-4">
             @yield('content')
         </main>
+
+        <!-- Modal Config-->
+        <div class="modal fade" id="guardar" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Guardar</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input class="form-control" v-model="nombre_planilla">
+                    <small id="emailHelp" class="form-text text-muted">Ingrese nombre de la planilla</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" @click="guardar" id="btn-simple">Guardar</button>
+                </div>
+                </div>
+            </div>
+            </div>
     </div>
 </body>
 </html>

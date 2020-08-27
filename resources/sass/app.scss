@@ -7,9 +7,9 @@
 // Bootstrap
 @import '~bootstrap/scss/bootstrap';
 
-table, th, td {
-  border: 1px solid black;
-}
+//@import '~vuetify/dist/vuetify.min.css';
+
+@import '~bootstrap-select/sass/bootstrap-select';
 
 .tag {
     font-size: 0.6rem;
@@ -20,6 +20,18 @@ table, th, td {
     justify-content: center;
     align-items: center;
     grid-column: 1 / span 1;
+}
+.btn {
+    border-radius: 3px;
+    -webkit-box-shadow: none;
+    box-shadow: none;
+    border: 1px solid transparent;
+}
+
+.dropdown-toggle {
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da !important;
 }
 .celdas {
     padding: 1px;
@@ -38,7 +50,7 @@ table, th, td {
 .sheet {
     overflow-x: scroll;
     overflow-y: scroll;
-    height: 500px;
+    height: 550px;
     width: 100%;
 }
 .cell {    

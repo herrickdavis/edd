@@ -4,118 +4,87 @@
 <div class="container-fluid">
   <div class="row">
     <div class="col-2">
-      <div class="accordion" id="accordionExample">
-        <div class="card">
-          <div class="card-header p-0" id="headingOne" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-            <h2 class="mb-0">
-              <button class="btn btn-link" type="button" >
-                <i class="fas fa-chevron-right"></i> Muestra
-              </button>
-            </h2>
-          </div>
-          <div id="collapseOne" class="collapse show" aria-labelledby="headingOne" data-parent="#accordionExample">
-            <div class="card-body">              
-                <div v-on:dragstart="dragStart" v-on:dragover="allowDrop" v-on:drag="dragging" draggable="true" v-for="muestra in parametros.muestras"  :data-id-parametro="muestra.id" :data-nombre="muestra.parametro"><i class="fas fa-tag tag"></i> @{{muestra.parametro}}</div>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header p-0" id="headingTwo" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-            <h2 class="mb-0">
-              <button class="btn btn-link collapsed" type="button">
-                <i class="fas fa-chevron-right"></i> Grupo
-              </button>
-            </h2>
-          </div>
-          <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionExample">
-            <div class="card-body">
-              <ul class="list-unstyled">
-                <li v-on:dragstart="dragStart" v-on:drag="dragging" draggable="true" v-for="grupo in parametros.grupos" :data-id-parametro="grupo.id" :data-nombre="grupo.parametro"><i class="fas fa-tag tag"></i> @{{grupo.parametro}}<li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header p-0" id="headingThree" data-toggle="collapse" data-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-            <h2 class="mb-0">
-              <button class="btn btn-link collapsed" type="button">
-                <i class="fas fa-chevron-right"></i> Proceso
-              </button>
-            </h2>
-          </div>
-          <div id="collapseThree" class="collapse" aria-labelledby="headingThree" data-parent="#accordionExample">
-            <div class="card-body">
-              <ul class="list-unstyled">
-                <li v-on:dragstart="dragStart" v-on:drag="dragging" draggable="true" v-for="proceso in parametros.procesos" :data-id-parametro="proceso.id" :data-nombre="proceso.parametro"><i class="fas fa-tag tag"></i> @{{proceso.parametro}}<li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header p-0" id="headingFour" data-toggle="collapse" data-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-            <h2 class="mb-0">
-              <button class="btn btn-link collapsed" type="button">
-                <i class="fas fa-chevron-right"></i> Metodos
-              </button>
-            </h2>
-          </div>
-          <div id="collapseFour" class="collapse" aria-labelledby="headingFour" data-parent="#accordionExample">
-            <div class="card-body">
-              <ul class="list-unstyled">
-                <li v-on:dragstart="dragStart" v-on:drag="dragging" draggable="true" v-for="metodo in parametros.metodos" :data-id-parametro="metodo.id" :data-nombre="metodo.parametro"><i class="fas fa-tag tag"></i> @{{metodo.parametro}}<li>
-              </ul>
-            </div>
-          </div>
+      <div class="row">
+        <div class="col h-100" style="overflow-y: scroll;position: absolute">
+          <ul>
+            <li v-on:dragstart="dragStart" v-on:dragover="allowDrop" v-on:drag="dragging" draggable="true" 
+              v-for="informacion in this.$store.state.informaciones" :data-id-parametro="informacion.id" :data-categoria="informacion.categoria" :data-nombre-tabla="informacion.nombre_tabla" :data-nombre="informacion.nombre">@{{informacion.nombre}}</li}>
+          </ul>
         </div>
       </div>
     </div>
-    <div class="col-8">
-      <excel></excel>
-      <!--<div class="celdas">**</div>
-      <div class="cell cabecera" v-for="(columna,indexc) in columnas" :style="'position:absolute;left:'+((indexc)*100+30)+'px;top:0px'">@{{indexc}}</div>
-      <div class="cell cabecera" v-for="(columna,indexf) in filas" :style="'position:absolute;left:0px;top:'+(indexf+1)*24+'px;width: 30px;'">@{{indexf}}</div>
-      <div v-for="(fila,indexf) in filas" style="">
-        <div class="cell" v-for="(columna,indexc) in columnas" :style="'position:absolute;left:'+((indexc)*100+30)+'px;top:'+(indexf+1)*24+'px'"><input v-on:drop="drop"
-         v-on:dragover="allowDrop" :data-fila="indexf" :data-columna="indexc" type="text" style="width:100%" :value="tabla[indexc][indexf].valor"></td></div>
-      </div>-->
+    <div class="col-10">
+      <excel></excel>      
     </div>
-    <div class="col-2">
-      <div class="accordion" id="accordionExample2">
-        <div class="card">
-          <div class="card-header p-0" id="headingOne2" data-toggle="collapse" data-target="#collapseOne2" aria-expanded="true" aria-controls="collapseOne2">
-            <h2 class="mb-0">
-              <button class="btn btn-link" type="button" >
-                <i class="fas fa-chevron-right"></i> Configuracion
-              </button>
-            </h2>
-          </div>
-          <div id="collapseOne2" class="collapse show" aria-labelledby="headingOne2" data-parent="#accordionExample2">
-            <div class="card-body">
-              <ul class="list-unstyled">
-                <li v-on:dragstart="dragStart" v-on:drag="dragging" draggable="true" v-for="configuracion in parametros.configuraciones" :data-id-parametro="configuracion.id" :data-nombre="configuracion.nombre">@{{configuracion.nombre}}<li>
-              </ul>
-            </div>
-          </div>
-        </div>        
+  </div>  
+</div>
+<!-- Modal Config-->
+<div class="modal fade" id="simpleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Condicionales</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="text" name="columna" ref="columna_seleccionada" v-model="columna_seleccionada" id="columna_seleccionada">
+        <input type="text" name="fila" ref="fila_seleccionada" v-model="fila_seleccionada" id="fila_seleccionada">
+        <table>
+          <thead>
+            <tr class="text-center">
+              <th class="pb-2">Información 1</th>
+              <th class="pb-2">Regla1</th>
+              <th class="pb-2">Campo 1</th>
+              <th class="pb-2">Información 2</th>
+              <th class="pb-2">Regla 2</th>
+              <th class="pb-2">Campo 2</th>              
+            </tr>
+          </thead>
+          <tbody id="filas-simple">
+            <?php for($abc=1;$abc<=10;$abc++): ?>
+            <tr class="<?php echo ($abc > 4) ? "d-none":""?>" id="fila<?= $abc ?>">
+              <th>
+                <select class="selectpicker" data-live-search="true" title="Seleccionar" ref="i1_<?=$abc?>">
+                  <option name="regla1" v-for="informacion in informaciones" :key="informacion.id" :value="informacion.id">@{{informacion.nombre}}</option>
+                </select>
+              </th>
+              <th>
+                <select class="selectpicker" id="regla1" title="Seleccionar" ref="r1_<?=$abc?>">
+                  <option v-for="regla in this.$store.state.reglas" :key="regla.regla_id" :value="regla.regla_id">@{{regla.nombre_regla}}</option>
+                </select>
+              </th>
+              <th><input class="form-control" ref="c1_<?=$abc?>"></th>
+              <th>
+                <select class="selectpicker" data-live-search="true" title="Seleccionar" ref="i2_<?=$abc?>">
+                  <option name="regla2" v-for="informacion in this.$store.state.informaciones" :key="informacion.id" :value="informacion.id">@{{informacion.nombre}}</option>
+                </select>
+              </th>
+              <th>
+                <select class="selectpicker" id="regla2" ref="r2_<?=$abc?>" title="Seleccionar">
+                    <option value="1">POR</option>
+                    <option value="2">AL INICIO</option>
+                    <option value="3">AL FINAL</option>
+                    <option value="4">REEMPLAZAR POR</option>
+                    <option value="5">Posicion</option>
+                    <option value="6">Inicio</option>
+                    <option value="7">Final</option>
+                    <option value="8">Columna</option>
+                  </select>
+              </th>
+              <th><input class="form-control" ref="c2_<?=$abc?>"></th>
+            </tr>
+            <?php endfor; ?>            
+          </tbody>
+        </table>
+        <div class="text-center my-3 h4" id="addSimple"><i class="fas fa-plus-circle"></i></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-primary" @click="almacenar" id="btn-simple">Guardar</button>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <!--<vue-simple-context-menu
-      :elementId="'myFirstMenu'"
-      :options="optionsArray1"
-      :ref="'vueSimpleContextMenu1'"
-      @option-clicked="optionClicked1"
-    >
-    </vue-simple-context-menu>
-
-    <vue-simple-context-menu
-      :elementId="'mySecondMenu'"
-      :options="optionsArray2"
-      :ref="'vueSimpleContextMenu2'"
-      @option-clicked="optionClicked2"
-    >
-    </vue-simple-context-menu>-->
   </div>
 </div>
 @endsection

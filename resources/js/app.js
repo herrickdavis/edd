@@ -5,6 +5,7 @@
  */
 
 require('./bootstrap');
+require('bootstrap-select');
 
 window.Vue = require('vue');
 
@@ -37,141 +38,151 @@ Vue.component('excel', require('./components/ExcelComponent.vue').default);
 
 const store = new Vuex.Store({
     state: {
-        myList : [
-            { name: "Numero de Muestra", id: 0 },
-            { name: "Año de Muestra", id: 1 },
-            { name: "ID Muestra", id: 2 }
-        ],
+        reglas : [],
+        informaciones: [],
+        muestras : null,
+        vertical: false,
+        num_filas: 20,
+        num_columnas: 30,
+        opciones : []
     },
     mutations: {
-        updateList (state) {
-          $store.state.myList = []
+        setMuestras (state, payload) {
+            state.muestras = payload.data
+        },
+        setConfiguraciones (state, payload) {
+            state.informaciones = payload.data.informaciones
+            state.reglas = payload.data.reglas
+        },
+        setSeleccion (state, payload) {
+            state.fila_seleccionada = payload.fila
+            state.fila_columna = payload.columna
+        },
+        setOpciones (state, payload) {
+            state.opciones = payload.data
+        },
+        setUpdateOpciones (state, payload) {
+            state.opciones[payload.fila][payload.columna] = payload.data
         }
-      }  
+      },  
   })
 
-import VueSimpleContextMenu from 'vue-simple-context-menu/src/index.js'
-Vue.component('vue-simple-context-menu', VueSimpleContextMenu)
+//import VueSimpleContextMenu from 'vue-simple-context-menu/src/index.js'
+//Vue.component('vue-simple-context-menu', VueSimpleContextMenu)
 const app = new Vue({
     el: '#app', 
     store : store, 
     data : {        
-        columnas : 50,
-        filas : 20,
+        url : 'http://localhost/generador_edd/public',
         tabla : [            
         ],
-        parametros: {
-            muestras : [
-                {
-                    id : 1,
-                    parametro : 'Codigo Muestra'
-                }, {
-                    id : 3,
-                    parametro : 'Número de muestra'
-                },{
-                    id : 3,
-                    parametro : 'Año de muestra'
-                },{ 
-                    id : 4,
-                    parametro : 'Numero de Sub Muestra'
-                },{ 
-                    id : 5,
-                    parametro : 'Numero de Sustituta'
-                },{ 
-                    id : 6,
-                    parametro : 'Numero de Muestra'
-                },{ 
-                    id : 7,
-                    parametro : 'Tipo de Muestra'
-                },{ 
-                    id : 8,
-                    parametro : 'ID de Muestra'
-                },{ 
-                    id : 9,
-                    parametro : 'Empresa Solictante'
-                },{ 
-                    id : 10,
-                    parametro : 'Empresa Contratante'
-                },{ 
-                    id : 11,
-                    parametro : 'Matriz'
-                },{ 
-                    id : 12,
-                    parametro : 'Fecha Muestreo'
-                },{ 
-                    id : 13,
-                    parametro : 'Fecha Prevista'
-                },{ 
-                    id : 15,
-                    parametro : 'Fecha Publicación'
-                }
-            ],
-            grupos : [
-                { 
-                    id : 14,
-                    parametro : 'Numero de Grupo'
-                },{ 
-                    id : 15,
-                    parametro : 'Año Grupo'
-                }
-            ],
-            procesos : [
-                {
-                    id : 4,
-                    parametro : 'Anho de Muestra'
-                }, {
-                    id : 5,
-                    parametro : 'Anho de muestra'
-                },{ 
-                    id : 6,
-                    parametro : 'Numero de Muestra'
-                }
-            ],
-            metodos : [
-                { 
-                    id : 20,
-                    parametro : 'ID Metodo'
-                },{ 
-                    id : 20,
-                    parametro : 'Descripcion del Metodo'
-                },{ 
-                    id : 20,
-                    parametro : 'Nombre Laboratorio'
-                },{ 
-                    id : 21,
-                    parametro : 'Referencia metodo preparacion'
-                },{ 
-                    id : 22,
-                    parametro : 'Referencia metodo analisis'
-                },{ 
-                    id : 23,
-                    parametro : 'Referencia metodo'
-                }
-            ],
-            configuraciones : [
-                {
-                    id : 1,
-                    nombre : 'Reemplazar'
-                },{
-                    id : 2,
-                    nombre : 'Formato Fecha'
-                }
-            ]
-        }
+        opciones : [],
+        fila_seleccionada: null,
+        columna_seleccionada: null,
+        grupo : null,
+        grupo_load : false,
+        nombre_planilla: null
     },
     created: function() {        
-        for(var c=0;c<this.columnas;c++) {            
-            var prearray = []
-            for(var f=0;f<this.filas;f++) {                
-                var valor_celda = new Object();
-                //valor_celda.valor = "f" +f+" c " + c
-                valor_celda.valor = ""
-                prearray.push(valor_celda)
+        
+    },
+    mounted() {
+        let vm = this
+        $('#simpleModal').on('show.bs.modal', function (e) {
+            let fila = $('#fila_seleccionada').val()
+            let columna = $('#columna_seleccionada').val()
+            for(var i=0; i<=10; i++) {
+                if(i in store.state.opciones[fila][columna]) {
+                    if ('i1' in store.state.opciones[fila][columna][i]) {
+                        console.log('i1: ' + store.state.opciones[fila][columna][i]['i1'])
+                        vm.$refs['i1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['i1']
+                    }
+                    if ('c1' in store.state.opciones[fila][columna][i]) {
+                        console.log('c1: ' +store.state.opciones[fila][columna][i]['c1'])
+                        vm.$refs['c1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['c1']
+                    }
+                    if ('r1' in store.state.opciones[fila][columna][i]) {
+                        console.log('r1: ' +store.state.opciones[fila][columna][i]['r1'])
+                        vm.$refs['r1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['r1']
+                    }
+                    if ('i2' in store.state.opciones[fila][columna][i]) {
+                        console.log('i2: ' +store.state.opciones[fila][columna][i]['i2'])
+                        vm.$refs['i2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['i2']
+                    }
+                    if ('r2' in store.state.opciones[fila][columna][i]) {
+                        console.log('r2: ' +store.state.opciones[fila][columna][i]['r2'])
+                        vm.$refs['r2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['r2']
+                    }
+                    if ('c2' in store.state.opciones[fila][columna][i]) {
+                        console.log('c2: ' +store.state.opciones[fila][columna][i]['c2'])
+                        vm.$refs['c2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['c2']
+                    }
+                }
+                
+                //this.$refs['r1_' + i].value = store.state.opciones[fila][columna]['r1']
+                //this.$refs['c1_' + i].value = store.state.opciones[fila][columna]['c1']
+                //this.$refs['i2_' + i].value = store.state.opciones[fila][columna]['i2']
+                //this.$refs['r2_' + i].value = store.state.opciones[fila][columna]['r2']
+                //this.$refs['c2_' + i].value = store.state.opciones[fila][columna]['c2']
             }
-            this.tabla.push(prearray);
+        })
+        //creo la matriz para almacenar temporalmente las opciones y configuraciones
+        let matriz = []
+        for(var f=0;f<store.state.num_filas; f++) {
+            matriz[f] = []
+            for(var c=0;c<store.state.num_columnas; c++) {
+                matriz[f][c] = new Object
+            }
+        }
+        this.opciones = matriz
+        store.commit('setOpciones',{ data : matriz  });
+        axios.post('api/GetDataConfiguracion', {
+            grupo: '119/2020',
+        })
+        .then(function (response) {
+            store.commit('setConfiguraciones',{ data : response.data  });
+            vm.grupo_load = false
+            vm.getGrupo()
+        })
+        .catch(function (error) {
+            vm.grupo_load = false
+            console.log(error);
+        });
+    },
+    computed: {
+        informaciones() {
+            return this.$store.state.informaciones
         }
     },
     methods : {
+        guardar() {
+            
+        },
+        almacenar () {
+            let fila = this.$refs.fila_seleccionada.value
+            let columna = this.$refs.columna_seleccionada.value
+            let condicionales = []
+            for(var i=1; i<=10; i++) {
+                let fila = new Object
+                let i1 = this.$refs['i1_' + i].value
+                let r1 = this.$refs['r1_' + i].value
+                let c1 = this.$refs['c1_' + i].value
+                let i2 = this.$refs['i2_' + i].value
+                let r2 = this.$refs['r2_' + i].value
+                let c2 = this.$refs['c2_' + i].value
+                fila['i1'] = i1
+                fila['r1'] = r1
+                fila['c1'] = c1
+                fila['i2'] = i2
+                fila['r2'] = r2
+                fila['c2'] = c2
+                if(!(i1 == "" && r1 == "" && c1 == "" && i2 == "" && r2 == "" && c2 == "")) {
+                    condicionales.push(fila) 
+                    console.log(condicionales)
+                }
+            }
+            store.commit('setUpdateOpciones',{fila:fila,columna:columna, data:condicionales})
+        },
         inicio_arrastre : function (columna, fila) {
             console.log("toco la columna :" + columna + " y la fila :" + fila + " valor :" + this.tabla[columna][fila].valor)
         },
@@ -179,8 +190,10 @@ const app = new Vue({
             //console.log("Termino la columna :" + columna + " y la fila :" + fila + " valor :" + this.tabla[columna][fila].valor)
         },
         dragStart:function(event)  {            
-            event.dataTransfer.setData("parametro", event.target.dataset.nombre);
+            event.dataTransfer.setData("nombre", event.target.dataset.nombre);
             event.dataTransfer.setData("id", event.target.dataset.idParametro);
+            event.dataTransfer.setData("nombre_tabla", event.target.dataset.nombreTabla);
+            event.dataTransfer.setData("categoria", event.target.dataset.categoria);
             //console.log(event)
         },
         dragging:function(event) {            
@@ -203,17 +216,23 @@ const app = new Vue({
             console.log(event)
             //event.target.innerHTML = "<p>"+data+"</p>";
         },
-        handleClick1 (event, item) {
-            this.$refs.vueSimpleContextMenu1.showMenu(event, item)
-        },
-        handleClick2 (event, item) {
-        this.$refs.vueSimpleContextMenu2.showMenu(event, item)
-        },
-        optionClicked1 (event) {
-        window.alert(JSON.stringify(event))
-        },
-        optionClicked2 (event) {
-        window.alert(JSON.stringify(event))
+        getGrupo() {
+            let vm = this
+            vm.grupo_load = true
+            axios.post('api/GetDataBatch', {
+                grupo: '119/2020',
+            })
+            .then(function (response) {
+                //vm.$store.state.muestras = response.data
+                store.commit('setMuestras',{ data : response.data  });
+                console.log(vm.$store.state.myList)
+                vm.grupo_load = false
+                console.log(response);
+            })
+            .catch(function (error) {
+                vm.grupo_load = false
+                console.log(error);
+            });
         }
     }
 });

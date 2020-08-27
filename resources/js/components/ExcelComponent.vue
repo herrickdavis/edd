@@ -1,10 +1,9 @@
-<template>
-    <div id="holi" class="sheet">
-        <div id="spreadsheet"></div>
-        <input type="button" value="Add new row" @click="tabla.insertRow()" />
-        <input type="button" value="getdata" @click="info = tabla.getStyle()" />
-        <input type="button" value="setstyle" @click="tabla.setStyle('A1','background-color','green')" />
-    </div>
+<template>  
+  <div id="holi" class="sheet">
+      <div class="btn btn-primary" @click="getdata">Funciones</div>
+      <div class="btn btn-primary" @click="getCabecera">Cabecera</div>
+      <div id="spreadsheet"></div>               
+  </div>      
 </template>
 <script>
 
@@ -17,13 +16,24 @@ export default {
     return {
       info : null,
       options : {
-          data : [
-            ['Mazda', 2001, 2000],
-            ['Pegeout', 2010, 5000],
-            ['Honda Fit', 2009, 3000],
-            ['Honda CRV', 2010, 6000],
+          data : [            
           ],
-          minDimensions:[30,30],
+          text : {
+            insertANewColumnAfter : 'Insertar una nueva columna despues',
+            insertANewColumnBefore : 'Insertar una nueva columna antes',
+            deleteSelectedColumns : 'Eliminar columnas seleccionada',
+            renameThisColumn : 'Renombrar esta columna',
+            orderAscending : 'Ordenar Ascedentemente',
+            orderDescending : 'Ordenar Descendentemente',
+            insertANewRowAfter : 'Insertar una nueva fila despues',
+            insertANewRowBefore : 'Insertar una nueva fila antes',
+            deleteSelectedRows : 'Eliminar filas seleccionadas',
+            mergeCells : 'Unir Celdas',
+            removeMergeCells : 'Desunir Celdas'
+
+          },
+          rowResize : true,
+          minDimensions:[this.$store.state.num_columnas,this.$store.state.num_filas],
           toolbar:[                        
             {
                 type: 'select',
@@ -69,36 +79,318 @@ export default {
                 content: 'format_color_fill',
                 k: 'background-color'
             },
-          ],
-          onevent:function() {
-            console.log("foucs")
-          }
+          ],          
+          contextMenu: function(obj, x, y, e) {
+            var items = [];
+            if (y == null) {
+                // Insert a new column
+                if (obj.options.allowInsertColumn == true) {
+                    items.push({
+                        title:obj.options.text.insertANewColumnBefore,
+                        onclick:function() {
+                            obj.insertColumn(1, parseInt(x), 1);
+                        }
+                    });
+                }
+                if (obj.options.allowInsertColumn == true) {
+                    items.push({
+                        title:obj.options.text.insertANewColumnAfter,
+                        onclick:function() {
+                            obj.insertColumn(1, parseInt(x), 0);
+                        }
+                    });
+                }
+                // Delete a column
+                if (obj.options.allowDeleteColumn == true) {
+                    items.push({
+                        title:obj.options.text.deleteSelectedColumns,
+                        onclick:function() {
+                            obj.deleteColumn(obj.getSelectedColumns().length ? undefined : parseInt(x));
+                        }
+                    });
+                }
+                // Rename column
+                if (obj.options.allowRenameColumn == true) {
+                    items.push({
+                        title:obj.options.text.renameThisColumn,
+                        onclick:function() {
+                            obj.setHeader(x);
+                        }
+                    });
+                }
+                // Sorting
+                if (obj.options.columnSorting == true) {
+                    // Line
+                    items.push({ type:'line' });
+
+                    items.push({
+                        title:obj.options.text.orderAscending,
+                        onclick:function() {
+                            obj.orderBy(x, 0);
+                        }
+                    });
+                    items.push({
+                        title:obj.options.text.orderDescending,
+                        onclick:function() {
+                            obj.orderBy(x, 1);
+                        }
+                    });
+                }
+            } else {
+                // Insert new row
+                if (obj.options.allowInsertRow == true) {
+                    items.push({
+                        title:obj.options.text.insertANewRowBefore,
+                        onclick:function() {
+                            obj.insertRow(1, parseInt(y), 1);
+                        }
+                    });
+                    
+                    items.push({
+                        title:obj.options.text.insertANewRowAfter,
+                        onclick:function() {
+                            obj.insertRow(1, parseInt(y));
+                        }
+                    });
+                }
+
+                if (obj.options.allowDeleteRow == true) {
+                    items.push({
+                        title:obj.options.text.deleteSelectedRows,
+                        onclick:function() {
+                            obj.deleteRow(obj.getSelectedRows().length ? undefined : parseInt(y));
+                        }
+                    });
+                }
+
+                if (x) {
+                    if (obj.options.allowComments == true) {
+                        items.push({ type:'line' });
+
+                        var title = obj.records[y][x].getAttribute('title') || '';
+
+                        items.push({
+                            title: title ? obj.options.text.editComments : obj.options.text.addComments,
+                            onclick:function() {
+                                obj.setComments([ x, y ], prompt(obj.options.text.comments, title));
+                            }
+                        });
+
+                        if (title) {
+                            items.push({
+                                title:obj.options.text.clearComments,
+                                onclick:function() {
+                                    obj.setComments([ x, y ], '');
+                                }
+                            });
+                        }
+                    }
+                }
+            }
+
+            // Line
+            items.push({ type:'line' });
+
+            items.push({
+              title: obj.options.text.mergeCells,
+              onclick: function () {
+                  var numRows = obj.getSelectedRows().length
+                  var numCols = obj.getSelectedColumns().length
+
+                  var Rows = obj.getSelectedRows()[0].dataset.y
+                  var Cols = obj.getSelectedColumns()[0]
+                  var celda = getCelda(Cols,Rows)                  
+                  //merge (incio_celda,columna, filas)
+                  obj.setMerge(celda, numCols, numRows);
+              }            
+            });
+
+            items.push({
+              title: obj.options.text.removeMergeCells,
+              onclick: function () {
+                  var numRows = obj.getSelectedRows().length
+                  var numCols = obj.getSelectedColumns().length
+                  var Rows = obj.getSelectedRows()[0].dataset.y
+                  var Cols = obj.getSelectedColumns()[0]                  
+                  var celda = getCelda(Cols,Rows)                  
+                  //merge (incio_celda,columna, filas)
+                  obj.removeMerge(celda);
+              }
+            });
+
+            // Line
+            items.push({ type:'line' });
+            let vm = this
+            items.push({
+              title: "Condicionales",
+              onclick: function () {
+                  var Rows = obj.getSelectedRows()[0].dataset.y
+                  var Cols = obj.getSelectedColumns()[0]
+                  $('#fila_seleccionada').val(Rows)
+                  $('#columna_seleccionada').val(Cols)
+                  $('#simpleModal').modal('show')
+                  $('.selectpicker').selectpicker('refresh')
+              }
+            });
+          return items;
+        }
       },
       tabla : null
     }
   },
   methods : {
     drop : function(event) {
-      event.preventDefault();      
-      var parametro = event.dataTransfer.getData("parametro");
-      var id = event.dataTransfer.getData("id");
-      this.tabla.setValue("D3",parametro)
-      console.log(event.target)
+      event.preventDefault();
+      var parametro = event.dataTransfer.getData("nombre")
+      var id = event.dataTransfer.getData("id")
+      var nombre_tabla = event.dataTransfer.getData("nombre_tabla")
+      var categoria = event.dataTransfer.getData("categoria")
+      if(typeof event.target.dataset.x !== 'undefined') {
+        var x = event.target.dataset.x
+        var y = event.target.dataset.y
+        var celda = getCelda(x,y)
+        var old_valor = this.tabla.getValueFromCoords(x,y)
+        if(old_valor != '') {
+
+          this.tabla.setValueFromCoords(x,y,old_valor + "\n + {{"+parametro+"}}")
+
+        } else {
+          this.tabla.setComments(celda,parametro)
+        }
+
+        this.tabla.setStyle(celda,'overflow','hidden')
+        let fila = parseInt(y)
+        var muestras = JSON.parse(JSON.stringify(this.$store.state.muestras))
+        if(this.$store.state.vertical == true) {
+          for (const muestra in muestras) {
+            for (const analito in muestras[muestra]["analitos"]) {
+              if(categoria == "muestra" && fila < 30) {
+                this.tabla.setValueFromCoords(x,fila,muestras[muestra][nombre_tabla])
+                fila = fila + 1
+              } else if(categoria == "analito" && fila < 30) {
+                this.tabla.setValueFromCoords(x,fila,muestras[muestra]['analitos'][analito][nombre_tabla])
+                fila = fila + 1
+              }
+            }
+          }
+        } else {
+          for (const muestra in muestras) {
+            if(categoria == "muestra" && fila < 30) {
+              this.tabla.setValueFromCoords(x,fila,muestras[muestra][nombre_tabla])
+              fila = fila + 1
+            } else if(categoria == "analito" && fila < 30) {
+              this.tabla.setValueFromCoords(x,fila,muestras[muestra]['analitos'][analito][nombre_tabla])
+              fila = fila + 1
+            }
+          }
+        }
+      } else {
+        console.log('campo no valido')
+      }
     },
-    getdata: () => {
-      this.tabla.getJson([true])
+    getdata: function() {
+      console.log()
+      //$('.selectpicker').selectpicker('refresh');
+    },
+    getCabecera: function() {
+      let comentarios = this.tabla.getComments()
+      let contenido = this.tabla.getJson()
+      let cabecera = []
+      console.log(contenido)
+      //obtengo la primera fila con comentario de ahi hacia abajo de bloqueda.
+      for(var celda in comentarios) {
+        let fila_inicio_datos = celda.substring(celda.length - 1, celda.length)
+        for(var i = 0;i<fila_inicio_datos-1;i++) {
+          cabecera.push(contenido[i])
+        }
+        break;
+      }
+      console.log(cabecera)
     }
   },
-  mounted: function() { 
+  mounted: function() {
+      //this.$store.state.propiedades = new Array(minDimensions[0])
+      //console.log(this.$store.state.propiedades)
       var vm = this
-      this.tabla = jexcel(this.$el, this.options);      
+      this.tabla = jexcel(this.$el, this.options);
       Object.assign(this, this.tabla);
       window.addEventListener('drop', function(event) {
         vm.drop(event)
       },false)
-  },  
+  },
 }
 
+function getCelda(x,y) {
+  var celda
+  x = parseInt(x)
+  y = parseInt(y) + 1
+  switch (x) {
+    case 0:
+      celda = 'A' + y
+      break;
+    case 1:
+      celda = 'B' + y
+      break;
+    case 2:
+    celda = 'C' + y
+    break;
+    case 3:
+      celda = 'D' + y
+      break;
+    case 4:
+      celda = 'E' + y
+      break;
+    case 5:
+      celda = 'F' + y
+      break;
+    case 6:
+      celda = 'G' + y
+      break;
+    case 7:
+      celda = 'H' + y
+      break;
+    case 8:
+      celda = 'I' + y
+      break;
+    case 9:
+      celda = 'J' + y
+      break;
+    case 10:
+      celda = 'K' + y
+      break;
+    case 11:
+      celda = 'L' + y
+      break;
+    case 12:
+      celda = 'M' + y
+      break;
+    case 13:
+      celda = 'N' + y
+      break;
+    case 14:
+      celda = 'O' + y
+      break;
+    case 15:
+      celda = 'P' + y
+      break;
+    case 16:
+      celda = 'Q' + y
+      break;
+    case 17:
+      celda = 'R' + y
+      break;
+    case 18:
+      celda = 'S' + y
+      break;
+    case 19:
+      celda = 'T' + y
+      break;
+    case 20:
+      celda = 'U' + y
+      break;
+  }  
+  return celda
+}
 document.addEventListener("dragover", function( event ) {
     // prevent default to allow drop      
     event.preventDefault();
@@ -142,7 +434,6 @@ document.addEventListener("dragover", function( event ) {
 }
 
 .jexcel_toolbar {
-  width : inherit !important;
-  height : inherit !important;
+  width : inherit !important;  
 }
 </style>

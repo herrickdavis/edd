@@ -22,3 +22,6 @@ Route::get('/', 'InicioController@index')->name('home');
 Auth::routes();
 
 Route::get('/home', 'HomeController@index')->name('home');
+//Route::apiResource('api', 'Api/ApiController');
+Route::apiResource('api/GetDataBatch', 'Api\GetDataBatchController');
+Route::apiResource('api/GetDataConfiguracion', 'Api\GetDataConfiguracionController');

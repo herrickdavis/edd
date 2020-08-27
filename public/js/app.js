@@ -1945,9 +1945,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var jexcel_dist_jexcel_css__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(jexcel_dist_jexcel_css__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var jexcel__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! jexcel */ "./node_modules/jexcel/dist/jexcel.js");
 /* harmony import */ var jexcel__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(jexcel__WEBPACK_IMPORTED_MODULE_1__);
-var _this = undefined;
-
-//
 //
 //
 //
@@ -1965,8 +1962,22 @@ var _this = undefined;
     return {
       info: null,
       options: {
-        data: [['Mazda', 2001, 2000], ['Pegeout', 2010, 5000], ['Honda Fit', 2009, 3000], ['Honda CRV', 2010, 6000]],
-        minDimensions: [30, 30],
+        data: [],
+        text: {
+          insertANewColumnAfter: 'Insertar una nueva columna despues',
+          insertANewColumnBefore: 'Insertar una nueva columna antes',
+          deleteSelectedColumns: 'Eliminar columnas seleccionada',
+          renameThisColumn: 'Renombrar esta columna',
+          orderAscending: 'Ordenar Ascedentemente',
+          orderDescending: 'Ordenar Descendentemente',
+          insertANewRowAfter: 'Insertar una nueva fila despues',
+          insertANewRowBefore: 'Insertar una nueva fila antes',
+          deleteSelectedRows: 'Eliminar filas seleccionadas',
+          mergeCells: 'Unir Celdas',
+          removeMergeCells: 'Desunir Celdas'
+        },
+        rowResize: true,
+        minDimensions: [this.$store.state.num_columnas, this.$store.state.num_filas],
         toolbar: [{
           type: 'select',
           k: 'font-family',
@@ -2004,8 +2015,164 @@ var _this = undefined;
           content: 'format_color_fill',
           k: 'background-color'
         }],
-        onevent: function onevent() {
-          console.log("foucs");
+        contextMenu: function contextMenu(obj, x, y, e) {
+          var items = [];
+
+          if (y == null) {
+            // Insert a new column
+            if (obj.options.allowInsertColumn == true) {
+              items.push({
+                title: obj.options.text.insertANewColumnBefore,
+                onclick: function onclick() {
+                  obj.insertColumn(1, parseInt(x), 1);
+                }
+              });
+            }
+
+            if (obj.options.allowInsertColumn == true) {
+              items.push({
+                title: obj.options.text.insertANewColumnAfter,
+                onclick: function onclick() {
+                  obj.insertColumn(1, parseInt(x), 0);
+                }
+              });
+            } // Delete a column
+
+
+            if (obj.options.allowDeleteColumn == true) {
+              items.push({
+                title: obj.options.text.deleteSelectedColumns,
+                onclick: function onclick() {
+                  obj.deleteColumn(obj.getSelectedColumns().length ? undefined : parseInt(x));
+                }
+              });
+            } // Rename column
+
+
+            if (obj.options.allowRenameColumn == true) {
+              items.push({
+                title: obj.options.text.renameThisColumn,
+                onclick: function onclick() {
+                  obj.setHeader(x);
+                }
+              });
+            } // Sorting
+
+
+            if (obj.options.columnSorting == true) {
+              // Line
+              items.push({
+                type: 'line'
+              });
+              items.push({
+                title: obj.options.text.orderAscending,
+                onclick: function onclick() {
+                  obj.orderBy(x, 0);
+                }
+              });
+              items.push({
+                title: obj.options.text.orderDescending,
+                onclick: function onclick() {
+                  obj.orderBy(x, 1);
+                }
+              });
+            }
+          } else {
+            // Insert new row
+            if (obj.options.allowInsertRow == true) {
+              items.push({
+                title: obj.options.text.insertANewRowBefore,
+                onclick: function onclick() {
+                  obj.insertRow(1, parseInt(y), 1);
+                }
+              });
+              items.push({
+                title: obj.options.text.insertANewRowAfter,
+                onclick: function onclick() {
+                  obj.insertRow(1, parseInt(y));
+                }
+              });
+            }
+
+            if (obj.options.allowDeleteRow == true) {
+              items.push({
+                title: obj.options.text.deleteSelectedRows,
+                onclick: function onclick() {
+                  obj.deleteRow(obj.getSelectedRows().length ? undefined : parseInt(y));
+                }
+              });
+            }
+
+            if (x) {
+              if (obj.options.allowComments == true) {
+                items.push({
+                  type: 'line'
+                });
+                var title = obj.records[y][x].getAttribute('title') || '';
+                items.push({
+                  title: title ? obj.options.text.editComments : obj.options.text.addComments,
+                  onclick: function onclick() {
+                    obj.setComments([x, y], prompt(obj.options.text.comments, title));
+                  }
+                });
+
+                if (title) {
+                  items.push({
+                    title: obj.options.text.clearComments,
+                    onclick: function onclick() {
+                      obj.setComments([x, y], '');
+                    }
+                  });
+                }
+              }
+            }
+          } // Line
+
+
+          items.push({
+            type: 'line'
+          });
+          items.push({
+            title: obj.options.text.mergeCells,
+            onclick: function onclick() {
+              var numRows = obj.getSelectedRows().length;
+              var numCols = obj.getSelectedColumns().length;
+              var Rows = obj.getSelectedRows()[0].dataset.y;
+              var Cols = obj.getSelectedColumns()[0];
+              var celda = getCelda(Cols, Rows); //merge (incio_celda,columna, filas)
+
+              obj.setMerge(celda, numCols, numRows);
+            }
+          });
+          items.push({
+            title: obj.options.text.removeMergeCells,
+            onclick: function onclick() {
+              var numRows = obj.getSelectedRows().length;
+              var numCols = obj.getSelectedColumns().length;
+              var Rows = obj.getSelectedRows()[0].dataset.y;
+              var Cols = obj.getSelectedColumns()[0];
+              var celda = getCelda(Cols, Rows); //merge (incio_celda,columna, filas)
+
+              obj.removeMerge(celda);
+            }
+          }); // Line
+
+          items.push({
+            type: 'line'
+          });
+          var vm = this;
+          items.push({
+            title: "Condicionales",
+            onclick: function onclick() {
+              var Rows = obj.getSelectedRows()[0].dataset.y;
+              var Cols = obj.getSelectedColumns()[0];
+              $('#fila_seleccionada').val(Rows);
+              $('#columna_seleccionada').val(Cols);
+              $('#simpleModal').modal('show');
+              $('.selectpicker').selectpicker('refresh');
+            }
+          });
+          return items;
         }
       },
       tabla: null
@@ -2014,16 +2181,79 @@ var _this = undefined;
   methods: {
     drop: function drop(event) {
       event.preventDefault();
-      var parametro = event.dataTransfer.getData("parametro");
+      var parametro = event.dataTransfer.getData("nombre");
       var id = event.dataTransfer.getData("id");
-      this.tabla.setValue("D3", parametro);
-      console.log(event.target);
+      var nombre_tabla = event.dataTransfer.getData("nombre_tabla");
+      var categoria = event.dataTransfer.getData("categoria");
+
+      if (typeof event.target.dataset.x !== 'undefined') {
+        var x = event.target.dataset.x;
+        var y = event.target.dataset.y;
+        var celda = getCelda(x, y);
+        var old_valor = this.tabla.getValueFromCoords(x, y);
+
+        if (old_valor != '') {
+          this.tabla.setValueFromCoords(x, y, old_valor + "\n + {{" + parametro + "}}");
+        } else {
+          this.tabla.setComments(celda, parametro);
+        }
+
+        this.tabla.setStyle(celda, 'overflow', 'hidden');
+        var fila = parseInt(y);
+        var muestras = JSON.parse(JSON.stringify(this.$store.state.muestras));
+
+        if (this.$store.state.vertical == true) {
+          for (var muestra in muestras) {
+            for (var _analito in muestras[muestra]["analitos"]) {
+              if (categoria == "muestra" && fila < 30) {
+                this.tabla.setValueFromCoords(x, fila, muestras[muestra][nombre_tabla]);
+                fila = fila + 1;
+              } else if (categoria == "analito" && fila < 30) {
+                this.tabla.setValueFromCoords(x, fila, muestras[muestra]['analitos'][_analito][nombre_tabla]);
+                fila = fila + 1;
+              }
+            }
+          }
+        } else {
+          for (var _muestra in muestras) {
+            if (categoria == "muestra" && fila < 30) {
+              this.tabla.setValueFromCoords(x, fila, muestras[_muestra][nombre_tabla]);
+              fila = fila + 1;
+            } else if (categoria == "analito" && fila < 30) {
+              this.tabla.setValueFromCoords(x, fila, muestras[_muestra]['analitos'][analito][nombre_tabla]);
+              fila = fila + 1;
+            }
+          }
+        }
+      } else {
+        console.log('campo no valido');
+      }
     },
     getdata: function getdata() {
-      _this.tabla.getJson([true]);
+      console.log(); //$('.selectpicker').selectpicker('refresh');
+    },
+    getCabecera: function getCabecera() {
+      var comentarios = this.tabla.getComments();
+      var contenido = this.tabla.getJson();
+      var cabecera = [];
+      console.log(contenido); //obtengo la primera fila con comentario de ahi hacia abajo de bloqueda.
+
+      for (var celda in comentarios) {
+        var fila_inicio_datos = celda.substring(celda.length - 1, celda.length);
+
+        for (var i = 0; i < fila_inicio_datos - 1; i++) {
+          cabecera.push(contenido[i]);
+        }
+
+        break;
+      }
+
+      console.log(cabecera);
     }
   },
   mounted: function mounted() {
+    //this.$store.state.propiedades = new Array(minDimensions[0])
+    //console.log(this.$store.state.propiedades)
     var vm = this;
     this.tabla = jexcel__WEBPACK_IMPORTED_MODULE_1___default()(this.$el, this.options);
     Object.assign(this, this.tabla);
@@ -2032,6 +2262,101 @@ var _this = undefined;
     }, false);
   }
 });
+
+function getCelda(x, y) {
+  var celda;
+  x = parseInt(x);
+  y = parseInt(y) + 1;
+
+  switch (x) {
+    case 0:
+      celda = 'A' + y;
+      break;
+
+    case 1:
+      celda = 'B' + y;
+      break;
+
+    case 2:
+      celda = 'C' + y;
+      break;
+
+    case 3:
+      celda = 'D' + y;
+      break;
+
+    case 4:
+      celda = 'E' + y;
+      break;
+
+    case 5:
+      celda = 'F' + y;
+      break;
+
+    case 6:
+      celda = 'G' + y;
+      break;
+
+    case 7:
+      celda = 'H' + y;
+      break;
+
+    case 8:
+      celda = 'I' + y;
+      break;
+
+    case 9:
+      celda = 'J' + y;
+      break;
+
+    case 10:
+      celda = 'K' + y;
+      break;
+
+    case 11:
+      celda = 'L' + y;
+      break;
+
+    case 12:
+      celda = 'M' + y;
+      break;
+
+    case 13:
+      celda = 'N' + y;
+      break;
+
+    case 14:
+      celda = 'O' + y;
+      break;
+
+    case 15:
+      celda = 'P' + y;
+      break;
+
+    case 16:
+      celda = 'Q' + y;
+      break;
+
+    case 17:
+      celda = 'R' + y;
+      break;
+
+    case 18:
+      celda = 'S' + y;
+      break;
+
+    case 19:
+      celda = 'T' + y;
+      break;
+
+    case 20:
+      celda = 'U' + y;
+      break;
+  }
+
+  return celda;
+}
+
 document.addEventListener("dragover", function (event) {
   // prevent default to allow drop      
   event.preventDefault();
@@ -2049,6 +2374,3258 @@ document.addEventListener("dragover", function (event) {
 
 /***/ }),
 
+/***/ "./node_modules/bootstrap-select/dist/js/bootstrap-select.js":
+/*!*******************************************************************!*\
+  !*** ./node_modules/bootstrap-select/dist/js/bootstrap-select.js ***!
+  \*******************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+var __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*!
+ * Bootstrap-select v1.13.18 (https://developer.snapappointments.com/bootstrap-select)
+ *
+ * Copyright 2012-2020 SnapAppointments, LLC
+ * Licensed under MIT (https://github.com/snapappointments/bootstrap-select/blob/master/LICENSE)
+ */
+
+(function (root, factory) {
+  if (root === undefined && window !== undefined) root = window;
+  if (true) {
+    // AMD. Register as an anonymous module unless amdModuleId is set
+    !(__WEBPACK_AMD_DEFINE_ARRAY__ = [__webpack_require__(/*! jquery */ "./node_modules/jquery/dist/jquery.js")], __WEBPACK_AMD_DEFINE_RESULT__ = (function (a0) {
+      return (factory(a0));
+    }).apply(exports, __WEBPACK_AMD_DEFINE_ARRAY__),
+				__WEBPACK_AMD_DEFINE_RESULT__ !== undefined && (module.exports = __WEBPACK_AMD_DEFINE_RESULT__));
+  } else {}
+}(this, function (jQuery) {
+
+(function ($) {
+  'use strict';
+
+  var DISALLOWED_ATTRIBUTES = ['sanitize', 'whiteList', 'sanitizeFn'];
+
+  var uriAttrs = [
+    'background',
+    'cite',
+    'href',
+    'itemtype',
+    'longdesc',
+    'poster',
+    'src',
+    'xlink:href'
+  ];
+
+  var ARIA_ATTRIBUTE_PATTERN = /^aria-[\w-]*$/i;
+
+  var DefaultWhitelist = {
+    // Global attributes allowed on any supplied element below.
+    '*': ['class', 'dir', 'id', 'lang', 'role', 'tabindex', 'style', ARIA_ATTRIBUTE_PATTERN],
+    a: ['target', 'href', 'title', 'rel'],
+    area: [],
+    b: [],
+    br: [],
+    col: [],
+    code: [],
+    div: [],
+    em: [],
+    hr: [],
+    h1: [],
+    h2: [],
+    h3: [],
+    h4: [],
+    h5: [],
+    h6: [],
+    i: [],
+    img: ['src', 'alt', 'title', 'width', 'height'],
+    li: [],
+    ol: [],
+    p: [],
+    pre: [],
+    s: [],
+    small: [],
+    span: [],
+    sub: [],
+    sup: [],
+    strong: [],
+    u: [],
+    ul: []
+  }
+
+  /**
+   * A pattern that recognizes a commonly useful subset of URLs that are safe.
+   *
+   * Shoutout to Angular 7 https://github.com/angular/angular/blob/7.2.4/packages/core/src/sanitization/url_sanitizer.ts
+   */
+  var SAFE_URL_PATTERN = /^(?:(?:https?|mailto|ftp|tel|file):|[^&:/?#]*(?:[/?#]|$))/gi;
+
+  /**
+   * A pattern that matches safe data URLs. Only matches image, video and audio types.
+   *
+   * Shoutout to Angular 7 https://github.com/angular/angular/blob/7.2.4/packages/core/src/sanitization/url_sanitizer.ts
+   */
+  var DATA_URL_PATTERN = /^data:(?:image\/(?:bmp|gif|jpeg|jpg|png|tiff|webp)|video\/(?:mpeg|mp4|ogg|webm)|audio\/(?:mp3|oga|ogg|opus));base64,[a-z0-9+/]+=*$/i;
+
+  function allowedAttribute (attr, allowedAttributeList) {
+    var attrName = attr.nodeName.toLowerCase()
+
+    if ($.inArray(attrName, allowedAttributeList) !== -1) {
+      if ($.inArray(attrName, uriAttrs) !== -1) {
+        return Boolean(attr.nodeValue.match(SAFE_URL_PATTERN) || attr.nodeValue.match(DATA_URL_PATTERN))
+      }
+
+      return true
+    }
+
+    var regExp = $(allowedAttributeList).filter(function (index, value) {
+      return value instanceof RegExp
+    })
+
+    // Check if a regular expression validates the attribute.
+    for (var i = 0, l = regExp.length; i < l; i++) {
+      if (attrName.match(regExp[i])) {
+        return true
+      }
+    }
+
+    return false
+  }
+
+  function sanitizeHtml (unsafeElements, whiteList, sanitizeFn) {
+    if (sanitizeFn && typeof sanitizeFn === 'function') {
+      return sanitizeFn(unsafeElements);
+    }
+
+    var whitelistKeys = Object.keys(whiteList);
+
+    for (var i = 0, len = unsafeElements.length; i < len; i++) {
+      var elements = unsafeElements[i].querySelectorAll('*');
+
+      for (var j = 0, len2 = elements.length; j < len2; j++) {
+        var el = elements[j];
+        var elName = el.nodeName.toLowerCase();
+
+        if (whitelistKeys.indexOf(elName) === -1) {
+          el.parentNode.removeChild(el);
+
+          continue;
+        }
+
+        var attributeList = [].slice.call(el.attributes);
+        var whitelistedAttributes = [].concat(whiteList['*'] || [], whiteList[elName] || []);
+
+        for (var k = 0, len3 = attributeList.length; k < len3; k++) {
+          var attr = attributeList[k];
+
+          if (!allowedAttribute(attr, whitelistedAttributes)) {
+            el.removeAttribute(attr.nodeName);
+          }
+        }
+      }
+    }
+  }
+
+  // Polyfill for browsers with no classList support
+  // Remove in v2
+  if (!('classList' in document.createElement('_'))) {
+    (function (view) {
+      if (!('Element' in view)) return;
+
+      var classListProp = 'classList',
+          protoProp = 'prototype',
+          elemCtrProto = view.Element[protoProp],
+          objCtr = Object,
+          classListGetter = function () {
+            var $elem = $(this);
+
+            return {
+              add: function (classes) {
+                classes = Array.prototype.slice.call(arguments).join(' ');
+                return $elem.addClass(classes);
+              },
+              remove: function (classes) {
+                classes = Array.prototype.slice.call(arguments).join(' ');
+                return $elem.removeClass(classes);
+              },
+              toggle: function (classes, force) {
+                return $elem.toggleClass(classes, force);
+              },
+              contains: function (classes) {
+                return $elem.hasClass(classes);
+              }
+            }
+          };
+
+      if (objCtr.defineProperty) {
+        var classListPropDesc = {
+          get: classListGetter,
+          enumerable: true,
+          configurable: true
+        };
+        try {
+          objCtr.defineProperty(elemCtrProto, classListProp, classListPropDesc);
+        } catch (ex) { // IE 8 doesn't support enumerable:true
+          // adding undefined to fight this issue https://github.com/eligrey/classList.js/issues/36
+          // modernie IE8-MSW7 machine has IE8 8.0.6001.18702 and is affected
+          if (ex.number === undefined || ex.number === -0x7FF5EC54) {
+            classListPropDesc.enumerable = false;
+            objCtr.defineProperty(elemCtrProto, classListProp, classListPropDesc);
+          }
+        }
+      } else if (objCtr[protoProp].__defineGetter__) {
+        elemCtrProto.__defineGetter__(classListProp, classListGetter);
+      }
+    }(window));
+  }
+
+  var testElement = document.createElement('_');
+
+  testElement.classList.add('c1', 'c2');
+
+  if (!testElement.classList.contains('c2')) {
+    var _add = DOMTokenList.prototype.add,
+        _remove = DOMTokenList.prototype.remove;
+
+    DOMTokenList.prototype.add = function () {
+      Array.prototype.forEach.call(arguments, _add.bind(this));
+    }
+
+    DOMTokenList.prototype.remove = function () {
+      Array.prototype.forEach.call(arguments, _remove.bind(this));
+    }
+  }
+
+  testElement.classList.toggle('c3', false);
+
+  // Polyfill for IE 10 and Firefox <24, where classList.toggle does not
+  // support the second argument.
+  if (testElement.classList.contains('c3')) {
+    var _toggle = DOMTokenList.prototype.toggle;
+
+    DOMTokenList.prototype.toggle = function (token, force) {
+      if (1 in arguments && !this.contains(token) === !force) {
+        return force;
+      } else {
+        return _toggle.call(this, token);
+      }
+    };
+  }
+
+  testElement = null;
+
+  // shallow array comparison
+  function isEqual (array1, array2) {
+    return array1.length === array2.length && array1.every(function (element, index) {
+      return element === array2[index];
+    });
+  };
+
+  // <editor-fold desc="Shims">
+  if (!String.prototype.startsWith) {
+    (function () {
+      'use strict'; // needed to support `apply`/`call` with `undefined`/`null`
+      var defineProperty = (function () {
+        // IE 8 only supports `Object.defineProperty` on DOM elements
+        try {
+          var object = {};
+          var $defineProperty = Object.defineProperty;
+          var result = $defineProperty(object, object, object) && $defineProperty;
+        } catch (error) {
+        }
+        return result;
+      }());
+      var toString = {}.toString;
+      var startsWith = function (search) {
+        if (this == null) {
+          throw new TypeError();
+        }
+        var string = String(this);
+        if (search && toString.call(search) == '[object RegExp]') {
+          throw new TypeError();
+        }
+        var stringLength = string.length;
+        var searchString = String(search);
+        var searchLength = searchString.length;
+        var position = arguments.length > 1 ? arguments[1] : undefined;
+        // `ToInteger`
+        var pos = position ? Number(position) : 0;
+        if (pos != pos) { // better `isNaN`
+          pos = 0;
+        }
+        var start = Math.min(Math.max(pos, 0), stringLength);
+        // Avoid the `indexOf` call if no match is possible
+        if (searchLength + start > stringLength) {
+          return false;
+        }
+        var index = -1;
+        while (++index < searchLength) {
+          if (string.charCodeAt(start + index) != searchString.charCodeAt(index)) {
+            return false;
+          }
+        }
+        return true;
+      };
+      if (defineProperty) {
+        defineProperty(String.prototype, 'startsWith', {
+          'value': startsWith,
+          'configurable': true,
+          'writable': true
+        });
+      } else {
+        String.prototype.startsWith = startsWith;
+      }
+    }());
+  }
+
+  if (!Object.keys) {
+    Object.keys = function (
+      o, // object
+      k, // key
+      r  // result array
+    ) {
+      // initialize object and result
+      r = [];
+      // iterate over object keys
+      for (k in o) {
+        // fill result array with non-prototypical keys
+        r.hasOwnProperty.call(o, k) && r.push(k);
+      }
+      // return result
+      return r;
+    };
+  }
+
+  if (HTMLSelectElement && !HTMLSelectElement.prototype.hasOwnProperty('selectedOptions')) {
+    Object.defineProperty(HTMLSelectElement.prototype, 'selectedOptions', {
+      get: function () {
+        return this.querySelectorAll(':checked');
+      }
+    });
+  }
+
+  function getSelectedOptions (select, ignoreDisabled) {
+    var selectedOptions = select.selectedOptions,
+        options = [],
+        opt;
+
+    if (ignoreDisabled) {
+      for (var i = 0, len = selectedOptions.length; i < len; i++) {
+        opt = selectedOptions[i];
+
+        if (!(opt.disabled || opt.parentNode.tagName === 'OPTGROUP' && opt.parentNode.disabled)) {
+          options.push(opt);
+        }
+      }
+
+      return options;
+    }
+
+    return selectedOptions;
+  }
+
+  // much faster than $.val()
+  function getSelectValues (select, selectedOptions) {
+    var value = [],
+        options = selectedOptions || select.selectedOptions,
+        opt;
+
+    for (var i = 0, len = options.length; i < len; i++) {
+      opt = options[i];
+
+      if (!(opt.disabled || opt.parentNode.tagName === 'OPTGROUP' && opt.parentNode.disabled)) {
+        value.push(opt.value);
+      }
+    }
+
+    if (!select.multiple) {
+      return !value.length ? null : value[0];
+    }
+
+    return value;
+  }
+
+  // set data-selected on select element if the value has been programmatically selected
+  // prior to initialization of bootstrap-select
+  // * consider removing or replacing an alternative method *
+  var valHooks = {
+    useDefault: false,
+    _set: $.valHooks.select.set
+  };
+
+  $.valHooks.select.set = function (elem, value) {
+    if (value && !valHooks.useDefault) $(elem).data('selected', true);
+
+    return valHooks._set.apply(this, arguments);
+  };
+
+  var changedArguments = null;
+
+  var EventIsSupported = (function () {
+    try {
+      new Event('change');
+      return true;
+    } catch (e) {
+      return false;
+    }
+  })();
+
+  $.fn.triggerNative = function (eventName) {
+    var el = this[0],
+        event;
+
+    if (el.dispatchEvent) { // for modern browsers & IE9+
+      if (EventIsSupported) {
+        // For modern browsers
+        event = new Event(eventName, {
+          bubbles: true
+        });
+      } else {
+        // For IE since it doesn't support Event constructor
+        event = document.createEvent('Event');
+        event.initEvent(eventName, true, false);
+      }
+
+      el.dispatchEvent(event);
+    } else if (el.fireEvent) { // for IE8
+      event = document.createEventObject();
+      event.eventType = eventName;
+      el.fireEvent('on' + eventName, event);
+    } else {
+      // fall back to jQuery.trigger
+      this.trigger(eventName);
+    }
+  };
+  // </editor-fold>
+
+  function stringSearch (li, searchString, method, normalize) {
+    var stringTypes = [
+          'display',
+          'subtext',
+          'tokens'
+        ],
+        searchSuccess = false;
+
+    for (var i = 0; i < stringTypes.length; i++) {
+      var stringType = stringTypes[i],
+          string = li[stringType];
+
+      if (string) {
+        string = string.toString();
+
+        // Strip HTML tags. This isn't perfect, but it's much faster than any other method
+        if (stringType === 'display') {
+          string = string.replace(/<[^>]+>/g, '');
+        }
+
+        if (normalize) string = normalizeToBase(string);
+        string = string.toUpperCase();
+
+        if (method === 'contains') {
+          searchSuccess = string.indexOf(searchString) >= 0;
+        } else {
+          searchSuccess = string.startsWith(searchString);
+        }
+
+        if (searchSuccess) break;
+      }
+    }
+
+    return searchSuccess;
+  }
+
+  function toInteger (value) {
+    return parseInt(value, 10) || 0;
+  }
+
+  // Borrowed from Lodash (_.deburr)
+  /** Used to map Latin Unicode letters to basic Latin letters. */
+  var deburredLetters = {
+    // Latin-1 Supplement block.
+    '\xc0': 'A',  '\xc1': 'A', '\xc2': 'A', '\xc3': 'A', '\xc4': 'A', '\xc5': 'A',
+    '\xe0': 'a',  '\xe1': 'a', '\xe2': 'a', '\xe3': 'a', '\xe4': 'a', '\xe5': 'a',
+    '\xc7': 'C',  '\xe7': 'c',
+    '\xd0': 'D',  '\xf0': 'd',
+    '\xc8': 'E',  '\xc9': 'E', '\xca': 'E', '\xcb': 'E',
+    '\xe8': 'e',  '\xe9': 'e', '\xea': 'e', '\xeb': 'e',
+    '\xcc': 'I',  '\xcd': 'I', '\xce': 'I', '\xcf': 'I',
+    '\xec': 'i',  '\xed': 'i', '\xee': 'i', '\xef': 'i',
+    '\xd1': 'N',  '\xf1': 'n',
+    '\xd2': 'O',  '\xd3': 'O', '\xd4': 'O', '\xd5': 'O', '\xd6': 'O', '\xd8': 'O',
+    '\xf2': 'o',  '\xf3': 'o', '\xf4': 'o', '\xf5': 'o', '\xf6': 'o', '\xf8': 'o',
+    '\xd9': 'U',  '\xda': 'U', '\xdb': 'U', '\xdc': 'U',
+    '\xf9': 'u',  '\xfa': 'u', '\xfb': 'u', '\xfc': 'u',
+    '\xdd': 'Y',  '\xfd': 'y', '\xff': 'y',
+    '\xc6': 'Ae', '\xe6': 'ae',
+    '\xde': 'Th', '\xfe': 'th',
+    '\xdf': 'ss',
+    // Latin Extended-A block.
+    '\u0100': 'A',  '\u0102': 'A', '\u0104': 'A',
+    '\u0101': 'a',  '\u0103': 'a', '\u0105': 'a',
+    '\u0106': 'C',  '\u0108': 'C', '\u010a': 'C', '\u010c': 'C',
+    '\u0107': 'c',  '\u0109': 'c', '\u010b': 'c', '\u010d': 'c',
+    '\u010e': 'D',  '\u0110': 'D', '\u010f': 'd', '\u0111': 'd',
+    '\u0112': 'E',  '\u0114': 'E', '\u0116': 'E', '\u0118': 'E', '\u011a': 'E',
+    '\u0113': 'e',  '\u0115': 'e', '\u0117': 'e', '\u0119': 'e', '\u011b': 'e',
+    '\u011c': 'G',  '\u011e': 'G', '\u0120': 'G', '\u0122': 'G',
+    '\u011d': 'g',  '\u011f': 'g', '\u0121': 'g', '\u0123': 'g',
+    '\u0124': 'H',  '\u0126': 'H', '\u0125': 'h', '\u0127': 'h',
+    '\u0128': 'I',  '\u012a': 'I', '\u012c': 'I', '\u012e': 'I', '\u0130': 'I',
+    '\u0129': 'i',  '\u012b': 'i', '\u012d': 'i', '\u012f': 'i', '\u0131': 'i',
+    '\u0134': 'J',  '\u0135': 'j',
+    '\u0136': 'K',  '\u0137': 'k', '\u0138': 'k',
+    '\u0139': 'L',  '\u013b': 'L', '\u013d': 'L', '\u013f': 'L', '\u0141': 'L',
+    '\u013a': 'l',  '\u013c': 'l', '\u013e': 'l', '\u0140': 'l', '\u0142': 'l',
+    '\u0143': 'N',  '\u0145': 'N', '\u0147': 'N', '\u014a': 'N',
+    '\u0144': 'n',  '\u0146': 'n', '\u0148': 'n', '\u014b': 'n',
+    '\u014c': 'O',  '\u014e': 'O', '\u0150': 'O',
+    '\u014d': 'o',  '\u014f': 'o', '\u0151': 'o',
+    '\u0154': 'R',  '\u0156': 'R', '\u0158': 'R',
+    '\u0155': 'r',  '\u0157': 'r', '\u0159': 'r',
+    '\u015a': 'S',  '\u015c': 'S', '\u015e': 'S', '\u0160': 'S',
+    '\u015b': 's',  '\u015d': 's', '\u015f': 's', '\u0161': 's',
+    '\u0162': 'T',  '\u0164': 'T', '\u0166': 'T',
+    '\u0163': 't',  '\u0165': 't', '\u0167': 't',
+    '\u0168': 'U',  '\u016a': 'U', '\u016c': 'U', '\u016e': 'U', '\u0170': 'U', '\u0172': 'U',
+    '\u0169': 'u',  '\u016b': 'u', '\u016d': 'u', '\u016f': 'u', '\u0171': 'u', '\u0173': 'u',
+    '\u0174': 'W',  '\u0175': 'w',
+    '\u0176': 'Y',  '\u0177': 'y', '\u0178': 'Y',
+    '\u0179': 'Z',  '\u017b': 'Z', '\u017d': 'Z',
+    '\u017a': 'z',  '\u017c': 'z', '\u017e': 'z',
+    '\u0132': 'IJ', '\u0133': 'ij',
+    '\u0152': 'Oe', '\u0153': 'oe',
+    '\u0149': "'n", '\u017f': 's'
+  };
+
+  /** Used to match Latin Unicode letters (excluding mathematical operators). */
+  var reLatin = /[\xc0-\xd6\xd8-\xf6\xf8-\xff\u0100-\u017f]/g;
+
+  /** Used to compose unicode character classes. */
+  var rsComboMarksRange = '\\u0300-\\u036f',
+      reComboHalfMarksRange = '\\ufe20-\\ufe2f',
+      rsComboSymbolsRange = '\\u20d0-\\u20ff',
+      rsComboMarksExtendedRange = '\\u1ab0-\\u1aff',
+      rsComboMarksSupplementRange = '\\u1dc0-\\u1dff',
+      rsComboRange = rsComboMarksRange + reComboHalfMarksRange + rsComboSymbolsRange + rsComboMarksExtendedRange + rsComboMarksSupplementRange;
+
+  /** Used to compose unicode capture groups. */
+  var rsCombo = '[' + rsComboRange + ']';
+
+  /**
+   * Used to match [combining diacritical marks](https://en.wikipedia.org/wiki/Combining_Diacritical_Marks) and
+   * [combining diacritical marks for symbols](https://en.wikipedia.org/wiki/Combining_Diacritical_Marks_for_Symbols).
+   */
+  var reComboMark = RegExp(rsCombo, 'g');
+
+  function deburrLetter (key) {
+    return deburredLetters[key];
+  };
+
+  function normalizeToBase (string) {
+    string = string.toString();
+    return string && string.replace(reLatin, deburrLetter).replace(reComboMark, '');
+  }
+
+  // List of HTML entities for escaping.
+  var escapeMap = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#x27;',
+    '`': '&#x60;'
+  };
+
+  // Functions for escaping and unescaping strings to/from HTML interpolation.
+  var createEscaper = function (map) {
+    var escaper = function (match) {
+      return map[match];
+    };
+    // Regexes for identifying a key that needs to be escaped.
+    var source = '(?:' + Object.keys(map).join('|') + ')';
+    var testRegexp = RegExp(source);
+    var replaceRegexp = RegExp(source, 'g');
+    return function (string) {
+      string = string == null ? '' : '' + string;
+      return testRegexp.test(string) ? string.replace(replaceRegexp, escaper) : string;
+    };
+  };
+
+  var htmlEscape = createEscaper(escapeMap);
+
+  /**
+   * ------------------------------------------------------------------------
+   * Constants
+   * ------------------------------------------------------------------------
+   */
+
+  var keyCodeMap = {
+    32: ' ',
+    48: '0',
+    49: '1',
+    50: '2',
+    51: '3',
+    52: '4',
+    53: '5',
+    54: '6',
+    55: '7',
+    56: '8',
+    57: '9',
+    59: ';',
+    65: 'A',
+    66: 'B',
+    67: 'C',
+    68: 'D',
+    69: 'E',
+    70: 'F',
+    71: 'G',
+    72: 'H',
+    73: 'I',
+    74: 'J',
+    75: 'K',
+    76: 'L',
+    77: 'M',
+    78: 'N',
+    79: 'O',
+    80: 'P',
+    81: 'Q',
+    82: 'R',
+    83: 'S',
+    84: 'T',
+    85: 'U',
+    86: 'V',
+    87: 'W',
+    88: 'X',
+    89: 'Y',
+    90: 'Z',
+    96: '0',
+    97: '1',
+    98: '2',
+    99: '3',
+    100: '4',
+    101: '5',
+    102: '6',
+    103: '7',
+    104: '8',
+    105: '9'
+  };
+
+  var keyCodes = {
+    ESCAPE: 27, // KeyboardEvent.which value for Escape (Esc) key
+    ENTER: 13, // KeyboardEvent.which value for Enter key
+    SPACE: 32, // KeyboardEvent.which value for space key
+    TAB: 9, // KeyboardEvent.which value for tab key
+    ARROW_UP: 38, // KeyboardEvent.which value for up arrow key
+    ARROW_DOWN: 40 // KeyboardEvent.which value for down arrow key
+  }
+
+  var version = {
+    success: false,
+    major: '3'
+  };
+
+  try {
+    version.full = ($.fn.dropdown.Constructor.VERSION || '').split(' ')[0].split('.');
+    version.major = version.full[0];
+    version.success = true;
+  } catch (err) {
+    // do nothing
+  }
+
+  var selectId = 0;
+
+  var EVENT_KEY = '.bs.select';
+
+  var classNames = {
+    DISABLED: 'disabled',
+    DIVIDER: 'divider',
+    SHOW: 'open',
+    DROPUP: 'dropup',
+    MENU: 'dropdown-menu',
+    MENURIGHT: 'dropdown-menu-right',
+    MENULEFT: 'dropdown-menu-left',
+    // to-do: replace with more advanced template/customization options
+    BUTTONCLASS: 'btn-default',
+    POPOVERHEADER: 'popover-title',
+    ICONBASE: 'glyphicon',
+    TICKICON: 'glyphicon-ok'
+  }
+
+  var Selector = {
+    MENU: '.' + classNames.MENU
+  }
+
+  var elementTemplates = {
+    div: document.createElement('div'),
+    span: document.createElement('span'),
+    i: document.createElement('i'),
+    subtext: document.createElement('small'),
+    a: document.createElement('a'),
+    li: document.createElement('li'),
+    whitespace: document.createTextNode('\u00A0'),
+    fragment: document.createDocumentFragment()
+  }
+
+  elementTemplates.noResults = elementTemplates.li.cloneNode(false);
+  elementTemplates.noResults.className = 'no-results';
+
+  elementTemplates.a.setAttribute('role', 'option');
+  elementTemplates.a.className = 'dropdown-item';
+
+  elementTemplates.subtext.className = 'text-muted';
+
+  elementTemplates.text = elementTemplates.span.cloneNode(false);
+  elementTemplates.text.className = 'text';
+
+  elementTemplates.checkMark = elementTemplates.span.cloneNode(false);
+
+  var REGEXP_ARROW = new RegExp(keyCodes.ARROW_UP + '|' + keyCodes.ARROW_DOWN);
+  var REGEXP_TAB_OR_ESCAPE = new RegExp('^' + keyCodes.TAB + '$|' + keyCodes.ESCAPE);
+
+  var generateOption = {
+    li: function (content, classes, optgroup) {
+      var li = elementTemplates.li.cloneNode(false);
+
+      if (content) {
+        if (content.nodeType === 1 || content.nodeType === 11) {
+          li.appendChild(content);
+        } else {
+          li.innerHTML = content;
+        }
+      }
+
+      if (typeof classes !== 'undefined' && classes !== '') li.className = classes;
+      if (typeof optgroup !== 'undefined' && optgroup !== null) li.classList.add('optgroup-' + optgroup);
+
+      return li;
+    },
+
+    a: function (text, classes, inline) {
+      var a = elementTemplates.a.cloneNode(true);
+
+      if (text) {
+        if (text.nodeType === 11) {
+          a.appendChild(text);
+        } else {
+          a.insertAdjacentHTML('beforeend', text);
+        }
+      }
+
+      if (typeof classes !== 'undefined' && classes !== '') a.classList.add.apply(a.classList, classes.split(/\s+/));
+      if (inline) a.setAttribute('style', inline);
+
+      return a;
+    },
+
+    text: function (options, useFragment) {
+      var textElement = elementTemplates.text.cloneNode(false),
+          subtextElement,
+          iconElement;
+
+      if (options.content) {
+        textElement.innerHTML = options.content;
+      } else {
+        textElement.textContent = options.text;
+
+        if (options.icon) {
+          var whitespace = elementTemplates.whitespace.cloneNode(false);
+
+          // need to use <i> for icons in the button to prevent a breaking change
+          // note: switch to span in next major release
+          iconElement = (useFragment === true ? elementTemplates.i : elementTemplates.span).cloneNode(false);
+          iconElement.className = this.options.iconBase + ' ' + options.icon;
+
+          elementTemplates.fragment.appendChild(iconElement);
+          elementTemplates.fragment.appendChild(whitespace);
+        }
+
+        if (options.subtext) {
+          subtextElement = elementTemplates.subtext.cloneNode(false);
+          subtextElement.textContent = options.subtext;
+          textElement.appendChild(subtextElement);
+        }
+      }
+
+      if (useFragment === true) {
+        while (textElement.childNodes.length > 0) {
+          elementTemplates.fragment.appendChild(textElement.childNodes[0]);
+        }
+      } else {
+        elementTemplates.fragment.appendChild(textElement);
+      }
+
+      return elementTemplates.fragment;
+    },
+
+    label: function (options) {
+      var textElement = elementTemplates.text.cloneNode(false),
+          subtextElement,
+          iconElement;
+
+      textElement.innerHTML = options.display;
+
+      if (options.icon) {
+        var whitespace = elementTemplates.whitespace.cloneNode(false);
+
+        iconElement = elementTemplates.span.cloneNode(false);
+        iconElement.className = this.options.iconBase + ' ' + options.icon;
+
+        elementTemplates.fragment.appendChild(iconElement);
+        elementTemplates.fragment.appendChild(whitespace);
+      }
+
+      if (options.subtext) {
+        subtextElement = elementTemplates.subtext.cloneNode(false);
+        subtextElement.textContent = options.subtext;
+        textElement.appendChild(subtextElement);
+      }
+
+      elementTemplates.fragment.appendChild(textElement);
+
+      return elementTemplates.fragment;
+    }
+  }
+
+  function showNoResults (searchMatch, searchValue) {
+    if (!searchMatch.length) {
+      elementTemplates.noResults.innerHTML = this.options.noneResultsText.replace('{0}', '"' + htmlEscape(searchValue) + '"');
+      this.$menuInner[0].firstChild.appendChild(elementTemplates.noResults);
+    }
+  }
+
+  var Selectpicker = function (element, options) {
+    var that = this;
+
+    // bootstrap-select has been initialized - revert valHooks.select.set back to its original function
+    if (!valHooks.useDefault) {
+      $.valHooks.select.set = valHooks._set;
+      valHooks.useDefault = true;
+    }
+
+    this.$element = $(element);
+    this.$newElement = null;
+    this.$button = null;
+    this.$menu = null;
+    this.options = options;
+    this.selectpicker = {
+      main: {},
+      search: {},
+      current: {}, // current changes if a search is in progress
+      view: {},
+      isSearching: false,
+      keydown: {
+        keyHistory: '',
+        resetKeyHistory: {
+          start: function () {
+            return setTimeout(function () {
+              that.selectpicker.keydown.keyHistory = '';
+            }, 800);
+          }
+        }
+      }
+    };
+
+    this.sizeInfo = {};
+
+    // If we have no title yet, try to pull it from the html title attribute (jQuery doesnt' pick it up as it's not a
+    // data-attribute)
+    if (this.options.title === null) {
+      this.options.title = this.$element.attr('title');
+    }
+
+    // Format window padding
+    var winPad = this.options.windowPadding;
+    if (typeof winPad === 'number') {
+      this.options.windowPadding = [winPad, winPad, winPad, winPad];
+    }
+
+    // Expose public methods
+    this.val = Selectpicker.prototype.val;
+    this.render = Selectpicker.prototype.render;
+    this.refresh = Selectpicker.prototype.refresh;
+    this.setStyle = Selectpicker.prototype.setStyle;
+    this.selectAll = Selectpicker.prototype.selectAll;
+    this.deselectAll = Selectpicker.prototype.deselectAll;
+    this.destroy = Selectpicker.prototype.destroy;
+    this.remove = Selectpicker.prototype.remove;
+    this.show = Selectpicker.prototype.show;
+    this.hide = Selectpicker.prototype.hide;
+
+    this.init();
+  };
+
+  Selectpicker.VERSION = '1.13.18';
+
+  // part of this is duplicated in i18n/defaults-en_US.js. Make sure to update both.
+  Selectpicker.DEFAULTS = {
+    noneSelectedText: 'Nothing selected',
+    noneResultsText: 'No results matched {0}',
+    countSelectedText: function (numSelected, numTotal) {
+      return (numSelected == 1) ? '{0} item selected' : '{0} items selected';
+    },
+    maxOptionsText: function (numAll, numGroup) {
+      return [
+        (numAll == 1) ? 'Limit reached ({n} item max)' : 'Limit reached ({n} items max)',
+        (numGroup == 1) ? 'Group limit reached ({n} item max)' : 'Group limit reached ({n} items max)'
+      ];
+    },
+    selectAllText: 'Select All',
+    deselectAllText: 'Deselect All',
+    doneButton: false,
+    doneButtonText: 'Close',
+    multipleSeparator: ', ',
+    styleBase: 'btn',
+    style: classNames.BUTTONCLASS,
+    size: 'auto',
+    title: null,
+    selectedTextFormat: 'values',
+    width: false,
+    container: false,
+    hideDisabled: false,
+    showSubtext: false,
+    showIcon: true,
+    showContent: true,
+    dropupAuto: true,
+    header: false,
+    liveSearch: false,
+    liveSearchPlaceholder: null,
+    liveSearchNormalize: false,
+    liveSearchStyle: 'contains',
+    actionsBox: false,
+    iconBase: classNames.ICONBASE,
+    tickIcon: classNames.TICKICON,
+    showTick: false,
+    template: {
+      caret: '<span class="caret"></span>'
+    },
+    maxOptions: false,
+    mobile: false,
+    selectOnTab: false,
+    dropdownAlignRight: false,
+    windowPadding: 0,
+    virtualScroll: 600,
+    display: false,
+    sanitize: true,
+    sanitizeFn: null,
+    whiteList: DefaultWhitelist
+  };
+
+  Selectpicker.prototype = {
+
+    constructor: Selectpicker,
+
+    init: function () {
+      var that = this,
+          id = this.$element.attr('id'),
+          element = this.$element[0],
+          form = element.form;
+
+      selectId++;
+      this.selectId = 'bs-select-' + selectId;
+
+      element.classList.add('bs-select-hidden');
+
+      this.multiple = this.$element.prop('multiple');
+      this.autofocus = this.$element.prop('autofocus');
+
+      if (element.classList.contains('show-tick')) {
+        this.options.showTick = true;
+      }
+
+      this.$newElement = this.createDropdown();
+      this.buildData();
+      this.$element
+        .after(this.$newElement)
+        .prependTo(this.$newElement);
+
+      // ensure select is associated with form element if it got unlinked after moving it inside newElement
+      if (form && element.form === null) {
+        if (!form.id) form.id = 'form-' + this.selectId;
+        element.setAttribute('form', form.id);
+      }
+
+      this.$button = this.$newElement.children('button');
+      this.$menu = this.$newElement.children(Selector.MENU);
+      this.$menuInner = this.$menu.children('.inner');
+      this.$searchbox = this.$menu.find('input');
+
+      element.classList.remove('bs-select-hidden');
+
+      if (this.options.dropdownAlignRight === true) this.$menu[0].classList.add(classNames.MENURIGHT);
+
+      if (typeof id !== 'undefined') {
+        this.$button.attr('data-id', id);
+      }
+
+      this.checkDisabled();
+      this.clickListener();
+
+      if (this.options.liveSearch) {
+        this.liveSearchListener();
+        this.focusedParent = this.$searchbox[0];
+      } else {
+        this.focusedParent = this.$menuInner[0];
+      }
+
+      this.setStyle();
+      this.render();
+      this.setWidth();
+      if (this.options.container) {
+        this.selectPosition();
+      } else {
+        this.$element.on('hide' + EVENT_KEY, function () {
+          if (that.isVirtual()) {
+            // empty menu on close
+            var menuInner = that.$menuInner[0],
+                emptyMenu = menuInner.firstChild.cloneNode(false);
+
+            // replace the existing UL with an empty one - this is faster than $.empty() or innerHTML = ''
+            menuInner.replaceChild(emptyMenu, menuInner.firstChild);
+            menuInner.scrollTop = 0;
+          }
+        });
+      }
+      this.$menu.data('this', this);
+      this.$newElement.data('this', this);
+      if (this.options.mobile) this.mobile();
+
+      this.$newElement.on({
+        'hide.bs.dropdown': function (e) {
+          that.$element.trigger('hide' + EVENT_KEY, e);
+        },
+        'hidden.bs.dropdown': function (e) {
+          that.$element.trigger('hidden' + EVENT_KEY, e);
+        },
+        'show.bs.dropdown': function (e) {
+          that.$element.trigger('show' + EVENT_KEY, e);
+        },
+        'shown.bs.dropdown': function (e) {
+          that.$element.trigger('shown' + EVENT_KEY, e);
+        }
+      });
+
+      if (element.hasAttribute('required')) {
+        this.$element.on('invalid' + EVENT_KEY, function () {
+          that.$button[0].classList.add('bs-invalid');
+
+          that.$element
+            .on('shown' + EVENT_KEY + '.invalid', function () {
+              that.$element
+                .val(that.$element.val()) // set the value to hide the validation message in Chrome when menu is opened
+                .off('shown' + EVENT_KEY + '.invalid');
+            })
+            .on('rendered' + EVENT_KEY, function () {
+              // if select is no longer invalid, remove the bs-invalid class
+              if (this.validity.valid) that.$button[0].classList.remove('bs-invalid');
+              that.$element.off('rendered' + EVENT_KEY);
+            });
+
+          that.$button.on('blur' + EVENT_KEY, function () {
+            that.$element.trigger('focus').trigger('blur');
+            that.$button.off('blur' + EVENT_KEY);
+          });
+        });
+      }
+
+      setTimeout(function () {
+        that.buildList();
+        that.$element.trigger('loaded' + EVENT_KEY);
+      });
+    },
+
+    createDropdown: function () {
+      // Options
+      // If we are multiple or showTick option is set, then add the show-tick class
+      var showTick = (this.multiple || this.options.showTick) ? ' show-tick' : '',
+          multiselectable = this.multiple ? ' aria-multiselectable="true"' : '',
+          inputGroup = '',
+          autofocus = this.autofocus ? ' autofocus' : '';
+
+      if (version.major < 4 && this.$element.parent().hasClass('input-group')) {
+        inputGroup = ' input-group-btn';
+      }
+
+      // Elements
+      var drop,
+          header = '',
+          searchbox = '',
+          actionsbox = '',
+          donebutton = '';
+
+      if (this.options.header) {
+        header =
+          '<div class="' + classNames.POPOVERHEADER + '">' +
+            '<button type="button" class="close" aria-hidden="true">&times;</button>' +
+              this.options.header +
+          '</div>';
+      }
+
+      if (this.options.liveSearch) {
+        searchbox =
+          '<div class="bs-searchbox">' +
+            '<input type="search" class="form-control" autocomplete="off"' +
+              (
+                this.options.liveSearchPlaceholder === null ? ''
+                :
+                ' placeholder="' + htmlEscape(this.options.liveSearchPlaceholder) + '"'
+              ) +
+              ' role="combobox" aria-label="Search" aria-controls="' + this.selectId + '" aria-autocomplete="list">' +
+          '</div>';
+      }
+
+      if (this.multiple && this.options.actionsBox) {
+        actionsbox =
+          '<div class="bs-actionsbox">' +
+            '<div class="btn-group btn-group-sm btn-block">' +
+              '<button type="button" class="actions-btn bs-select-all btn ' + classNames.BUTTONCLASS + '">' +
+                this.options.selectAllText +
+              '</button>' +
+              '<button type="button" class="actions-btn bs-deselect-all btn ' + classNames.BUTTONCLASS + '">' +
+                this.options.deselectAllText +
+              '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (this.multiple && this.options.doneButton) {
+        donebutton =
+          '<div class="bs-donebutton">' +
+            '<div class="btn-group btn-block">' +
+              '<button type="button" class="btn btn-sm ' + classNames.BUTTONCLASS + '">' +
+                this.options.doneButtonText +
+              '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      drop =
+        '<div class="dropdown bootstrap-select' + showTick + inputGroup + '">' +
+          '<button type="button" tabindex="-1" class="' + this.options.styleBase + ' dropdown-toggle" ' + (this.options.display === 'static' ? 'data-display="static"' : '') + 'data-toggle="dropdown"' + autofocus + ' role="combobox" aria-owns="' + this.selectId + '" aria-haspopup="listbox" aria-expanded="false">' +
+            '<div class="filter-option">' +
+              '<div class="filter-option-inner">' +
+                '<div class="filter-option-inner-inner"></div>' +
+              '</div> ' +
+            '</div>' +
+            (
+              version.major === '4' ? ''
+              :
+              '<span class="bs-caret">' +
+                this.options.template.caret +
+              '</span>'
+            ) +
+          '</button>' +
+          '<div class="' + classNames.MENU + ' ' + (version.major === '4' ? '' : classNames.SHOW) + '">' +
+            header +
+            searchbox +
+            actionsbox +
+            '<div class="inner ' + classNames.SHOW + '" role="listbox" id="' + this.selectId + '" tabindex="-1" ' + multiselectable + '>' +
+                '<ul class="' + classNames.MENU + ' inner ' + (version.major === '4' ? classNames.SHOW : '') + '" role="presentation">' +
+                '</ul>' +
+            '</div>' +
+            donebutton +
+          '</div>' +
+        '</div>';
+
+      return $(drop);
+    },
+
+    setPositionData: function () {
+      this.selectpicker.view.canHighlight = [];
+      this.selectpicker.view.size = 0;
+      this.selectpicker.view.firstHighlightIndex = false;
+
+      for (var i = 0; i < this.selectpicker.current.data.length; i++) {
+        var li = this.selectpicker.current.data[i],
+            canHighlight = true;
+
+        if (li.type === 'divider') {
+          canHighlight = false;
+          li.height = this.sizeInfo.dividerHeight;
+        } else if (li.type === 'optgroup-label') {
+          canHighlight = false;
+          li.height = this.sizeInfo.dropdownHeaderHeight;
+        } else {
+          li.height = this.sizeInfo.liHeight;
+        }
+
+        if (li.disabled) canHighlight = false;
+
+        this.selectpicker.view.canHighlight.push(canHighlight);
+
+        if (canHighlight) {
+          this.selectpicker.view.size++;
+          li.posinset = this.selectpicker.view.size;
+          if (this.selectpicker.view.firstHighlightIndex === false) this.selectpicker.view.firstHighlightIndex = i;
+        }
+
+        li.position = (i === 0 ? 0 : this.selectpicker.current.data[i - 1].position) + li.height;
+      }
+    },
+
+    isVirtual: function () {
+      return (this.options.virtualScroll !== false) && (this.selectpicker.main.elements.length >= this.options.virtualScroll) || this.options.virtualScroll === true;
+    },
+
+    createView: function (isSearching, setSize, refresh) {
+      var that = this,
+          scrollTop = 0,
+          active = [],
+          selected,
+          prevActive;
+
+      this.selectpicker.isSearching = isSearching;
+      this.selectpicker.current = isSearching ? this.selectpicker.search : this.selectpicker.main;
+
+      this.setPositionData();
+
+      if (setSize) {
+        if (refresh) {
+          scrollTop = this.$menuInner[0].scrollTop;
+        } else if (!that.multiple) {
+          var element = that.$element[0],
+              selectedIndex = (element.options[element.selectedIndex] || {}).liIndex;
+
+          if (typeof selectedIndex === 'number' && that.options.size !== false) {
+            var selectedData = that.selectpicker.main.data[selectedIndex],
+                position = selectedData && selectedData.position;
+
+            if (position) {
+              scrollTop = position - ((that.sizeInfo.menuInnerHeight + that.sizeInfo.liHeight) / 2);
+            }
+          }
+        }
+      }
+
+      scroll(scrollTop, true);
+
+      this.$menuInner.off('scroll.createView').on('scroll.createView', function (e, updateValue) {
+        if (!that.noScroll) scroll(this.scrollTop, updateValue);
+        that.noScroll = false;
+      });
+
+      function scroll (scrollTop, init) {
+        var size = that.selectpicker.current.elements.length,
+            chunks = [],
+            chunkSize,
+            chunkCount,
+            firstChunk,
+            lastChunk,
+            currentChunk,
+            prevPositions,
+            positionIsDifferent,
+            previousElements,
+            menuIsDifferent = true,
+            isVirtual = that.isVirtual();
+
+        that.selectpicker.view.scrollTop = scrollTop;
+
+        chunkSize = Math.ceil(that.sizeInfo.menuInnerHeight / that.sizeInfo.liHeight * 1.5); // number of options in a chunk
+        chunkCount = Math.round(size / chunkSize) || 1; // number of chunks
+
+        for (var i = 0; i < chunkCount; i++) {
+          var endOfChunk = (i + 1) * chunkSize;
+
+          if (i === chunkCount - 1) {
+            endOfChunk = size;
+          }
+
+          chunks[i] = [
+            (i) * chunkSize + (!i ? 0 : 1),
+            endOfChunk
+          ];
+
+          if (!size) break;
+
+          if (currentChunk === undefined && scrollTop - 1 <= that.selectpicker.current.data[endOfChunk - 1].position - that.sizeInfo.menuInnerHeight) {
+            currentChunk = i;
+          }
+        }
+
+        if (currentChunk === undefined) currentChunk = 0;
+
+        prevPositions = [that.selectpicker.view.position0, that.selectpicker.view.position1];
+
+        // always display previous, current, and next chunks
+        firstChunk = Math.max(0, currentChunk - 1);
+        lastChunk = Math.min(chunkCount - 1, currentChunk + 1);
+
+        that.selectpicker.view.position0 = isVirtual === false ? 0 : (Math.max(0, chunks[firstChunk][0]) || 0);
+        that.selectpicker.view.position1 = isVirtual === false ? size : (Math.min(size, chunks[lastChunk][1]) || 0);
+
+        positionIsDifferent = prevPositions[0] !== that.selectpicker.view.position0 || prevPositions[1] !== that.selectpicker.view.position1;
+
+        if (that.activeIndex !== undefined) {
+          prevActive = that.selectpicker.main.elements[that.prevActiveIndex];
+          active = that.selectpicker.main.elements[that.activeIndex];
+          selected = that.selectpicker.main.elements[that.selectedIndex];
+
+          if (init) {
+            if (that.activeIndex !== that.selectedIndex) {
+              that.defocusItem(active);
+            }
+            that.activeIndex = undefined;
+          }
+
+          if (that.activeIndex && that.activeIndex !== that.selectedIndex) {
+            that.defocusItem(selected);
+          }
+        }
+
+        if (that.prevActiveIndex !== undefined && that.prevActiveIndex !== that.activeIndex && that.prevActiveIndex !== that.selectedIndex) {
+          that.defocusItem(prevActive);
+        }
+
+        if (init || positionIsDifferent) {
+          previousElements = that.selectpicker.view.visibleElements ? that.selectpicker.view.visibleElements.slice() : [];
+
+          if (isVirtual === false) {
+            that.selectpicker.view.visibleElements = that.selectpicker.current.elements;
+          } else {
+            that.selectpicker.view.visibleElements = that.selectpicker.current.elements.slice(that.selectpicker.view.position0, that.selectpicker.view.position1);
+          }
+
+          that.setOptionStatus();
+
+          // if searching, check to make sure the list has actually been updated before updating DOM
+          // this prevents unnecessary repaints
+          if (isSearching || (isVirtual === false && init)) menuIsDifferent = !isEqual(previousElements, that.selectpicker.view.visibleElements);
+
+          // if virtual scroll is disabled and not searching,
+          // menu should never need to be updated more than once
+          if ((init || isVirtual === true) && menuIsDifferent) {
+            var menuInner = that.$menuInner[0],
+                menuFragment = document.createDocumentFragment(),
+                emptyMenu = menuInner.firstChild.cloneNode(false),
+                marginTop,
+                marginBottom,
+                elements = that.selectpicker.view.visibleElements,
+                toSanitize = [];
+
+            // replace the existing UL with an empty one - this is faster than $.empty()
+            menuInner.replaceChild(emptyMenu, menuInner.firstChild);
+
+            for (var i = 0, visibleElementsLen = elements.length; i < visibleElementsLen; i++) {
+              var element = elements[i],
+                  elText,
+                  elementData;
+
+              if (that.options.sanitize) {
+                elText = element.lastChild;
+
+                if (elText) {
+                  elementData = that.selectpicker.current.data[i + that.selectpicker.view.position0];
+
+                  if (elementData && elementData.content && !elementData.sanitized) {
+                    toSanitize.push(elText);
+                    elementData.sanitized = true;
+                  }
+                }
+              }
+
+              menuFragment.appendChild(element);
+            }
+
+            if (that.options.sanitize && toSanitize.length) {
+              sanitizeHtml(toSanitize, that.options.whiteList, that.options.sanitizeFn);
+            }
+
+            if (isVirtual === true) {
+              marginTop = (that.selectpicker.view.position0 === 0 ? 0 : that.selectpicker.current.data[that.selectpicker.view.position0 - 1].position);
+              marginBottom = (that.selectpicker.view.position1 > size - 1 ? 0 : that.selectpicker.current.data[size - 1].position - that.selectpicker.current.data[that.selectpicker.view.position1 - 1].position);
+
+              menuInner.firstChild.style.marginTop = marginTop + 'px';
+              menuInner.firstChild.style.marginBottom = marginBottom + 'px';
+            } else {
+              menuInner.firstChild.style.marginTop = 0;
+              menuInner.firstChild.style.marginBottom = 0;
+            }
+
+            menuInner.firstChild.appendChild(menuFragment);
+
+            // if an option is encountered that is wider than the current menu width, update the menu width accordingly
+            // switch to ResizeObserver with increased browser support
+            if (isVirtual === true && that.sizeInfo.hasScrollBar) {
+              var menuInnerInnerWidth = menuInner.firstChild.offsetWidth;
+
+              if (init && menuInnerInnerWidth < that.sizeInfo.menuInnerInnerWidth && that.sizeInfo.totalMenuWidth > that.sizeInfo.selectWidth) {
+                menuInner.firstChild.style.minWidth = that.sizeInfo.menuInnerInnerWidth + 'px';
+              } else if (menuInnerInnerWidth > that.sizeInfo.menuInnerInnerWidth) {
+                // set to 0 to get actual width of menu
+                that.$menu[0].style.minWidth = 0;
+
+                var actualMenuWidth = menuInner.firstChild.offsetWidth;
+
+                if (actualMenuWidth > that.sizeInfo.menuInnerInnerWidth) {
+                  that.sizeInfo.menuInnerInnerWidth = actualMenuWidth;
+                  menuInner.firstChild.style.minWidth = that.sizeInfo.menuInnerInnerWidth + 'px';
+                }
+
+                // reset to default CSS styling
+                that.$menu[0].style.minWidth = '';
+              }
+            }
+          }
+        }
+
+        that.prevActiveIndex = that.activeIndex;
+
+        if (!that.options.liveSearch) {
+          that.$menuInner.trigger('focus');
+        } else if (isSearching && init) {
+          var index = 0,
+              newActive;
+
+          if (!that.selectpicker.view.canHighlight[index]) {
+            index = 1 + that.selectpicker.view.canHighlight.slice(1).indexOf(true);
+          }
+
+          newActive = that.selectpicker.view.visibleElements[index];
+
+          that.defocusItem(that.selectpicker.view.currentActive);
+
+          that.activeIndex = (that.selectpicker.current.data[index] || {}).index;
+
+          that.focusItem(newActive);
+        }
+      }
+
+      $(window)
+        .off('resize' + EVENT_KEY + '.' + this.selectId + '.createView')
+        .on('resize' + EVENT_KEY + '.' + this.selectId + '.createView', function () {
+          var isActive = that.$newElement.hasClass(classNames.SHOW);
+
+          if (isActive) scroll(that.$menuInner[0].scrollTop);
+        });
+    },
+
+    focusItem: function (li, liData, noStyle) {
+      if (li) {
+        liData = liData || this.selectpicker.main.data[this.activeIndex];
+        var a = li.firstChild;
+
+        if (a) {
+          a.setAttribute('aria-setsize', this.selectpicker.view.size);
+          a.setAttribute('aria-posinset', liData.posinset);
+
+          if (noStyle !== true) {
+            this.focusedParent.setAttribute('aria-activedescendant', a.id);
+            li.classList.add('active');
+            a.classList.add('active');
+          }
+        }
+      }
+    },
+
+    defocusItem: function (li) {
+      if (li) {
+        li.classList.remove('active');
+        if (li.firstChild) li.firstChild.classList.remove('active');
+      }
+    },
+
+    setPlaceholder: function () {
+      var that = this,
+          updateIndex = false;
+
+      if (this.options.title && !this.multiple) {
+        if (!this.selectpicker.view.titleOption) this.selectpicker.view.titleOption = document.createElement('option');
+
+        // this option doesn't create a new <li> element, but does add a new option at the start,
+        // so startIndex should increase to prevent having to check every option for the bs-title-option class
+        updateIndex = true;
+
+        var element = this.$element[0],
+            selectTitleOption = false,
+            titleNotAppended = !this.selectpicker.view.titleOption.parentNode,
+            selectedIndex = element.selectedIndex,
+            selectedOption = element.options[selectedIndex],
+            navigation = window.performance && window.performance.getEntriesByType('navigation'),
+            // Safari doesn't support getEntriesByType('navigation') - fall back to performance.navigation
+            isNotBackForward = (navigation && navigation.length) ? navigation[0].type !== 'back_forward' : window.performance.navigation.type !== 2;
+
+        if (titleNotAppended) {
+          // Use native JS to prepend option (faster)
+          this.selectpicker.view.titleOption.className = 'bs-title-option';
+          this.selectpicker.view.titleOption.value = '';
+
+          // Check if selected or data-selected attribute is already set on an option. If not, select the titleOption option.
+          // the selected item may have been changed by user or programmatically before the bootstrap select plugin runs,
+          // if so, the select will have the data-selected attribute
+          selectTitleOption = !selectedOption || (selectedIndex === 0 && selectedOption.defaultSelected === false && this.$element.data('selected') === undefined);
+        }
+
+        if (titleNotAppended || this.selectpicker.view.titleOption.index !== 0) {
+          element.insertBefore(this.selectpicker.view.titleOption, element.firstChild);
+        }
+
+        // Set selected *after* appending to select,
+        // otherwise the option doesn't get selected in IE
+        // set using selectedIndex, as setting the selected attr to true here doesn't work in IE11
+        if (selectTitleOption && isNotBackForward) {
+          element.selectedIndex = 0;
+        } else if (document.readyState !== 'complete') {
+          // if navigation type is back_forward, there's a chance the select will have its value set by BFCache
+          // wait for that value to be set, then run render again
+          window.addEventListener('pageshow', function () {
+            if (that.selectpicker.view.displayedValue !== element.value) that.render();
+          });
+        }
+      }
+
+      return updateIndex;
+    },
+
+    buildData: function () {
+      var optionSelector = ':not([hidden]):not([data-hidden="true"])',
+          mainData = [],
+          optID = 0,
+          startIndex = this.setPlaceholder() ? 1 : 0; // append the titleOption if necessary and skip the first option in the loop
+
+      if (this.options.hideDisabled) optionSelector += ':not(:disabled)';
+
+      var selectOptions = this.$element[0].querySelectorAll('select > *' + optionSelector);
+
+      function addDivider (config) {
+        var previousData = mainData[mainData.length - 1];
+
+        // ensure optgroup doesn't create back-to-back dividers
+        if (
+          previousData &&
+          previousData.type === 'divider' &&
+          (previousData.optID || config.optID)
+        ) {
+          return;
+        }
+
+        config = config || {};
+        config.type = 'divider';
+
+        mainData.push(config);
+      }
+
+      function addOption (option, config) {
+        config = config || {};
+
+        config.divider = option.getAttribute('data-divider') === 'true';
+
+        if (config.divider) {
+          addDivider({
+            optID: config.optID
+          });
+        } else {
+          var liIndex = mainData.length,
+              cssText = option.style.cssText,
+              inlineStyle = cssText ? htmlEscape(cssText) : '',
+              optionClass = (option.className || '') + (config.optgroupClass || '');
+
+          if (config.optID) optionClass = 'opt ' + optionClass;
+
+          config.optionClass = optionClass.trim();
+          config.inlineStyle = inlineStyle;
+          config.text = option.textContent;
+
+          config.content = option.getAttribute('data-content');
+          config.tokens = option.getAttribute('data-tokens');
+          config.subtext = option.getAttribute('data-subtext');
+          config.icon = option.getAttribute('data-icon');
+
+          option.liIndex = liIndex;
+
+          config.display = config.content || config.text;
+          config.type = 'option';
+          config.index = liIndex;
+          config.option = option;
+          config.selected = !!option.selected;
+          config.disabled = config.disabled || !!option.disabled;
+
+          mainData.push(config);
+        }
+      }
+
+      function addOptgroup (index, selectOptions) {
+        var optgroup = selectOptions[index],
+            // skip placeholder option
+            previous = index - 1 < startIndex ? false : selectOptions[index - 1],
+            next = selectOptions[index + 1],
+            options = optgroup.querySelectorAll('option' + optionSelector);
+
+        if (!options.length) return;
+
+        var config = {
+              display: htmlEscape(optgroup.label),
+              subtext: optgroup.getAttribute('data-subtext'),
+              icon: optgroup.getAttribute('data-icon'),
+              type: 'optgroup-label',
+              optgroupClass: ' ' + (optgroup.className || '')
+            },
+            headerIndex,
+            lastIndex;
+
+        optID++;
+
+        if (previous) {
+          addDivider({ optID: optID });
+        }
+
+        config.optID = optID;
+
+        mainData.push(config);
+
+        for (var j = 0, len = options.length; j < len; j++) {
+          var option = options[j];
+
+          if (j === 0) {
+            headerIndex = mainData.length - 1;
+            lastIndex = headerIndex + len;
+          }
+
+          addOption(option, {
+            headerIndex: headerIndex,
+            lastIndex: lastIndex,
+            optID: config.optID,
+            optgroupClass: config.optgroupClass,
+            disabled: optgroup.disabled
+          });
+        }
+
+        if (next) {
+          addDivider({ optID: optID });
+        }
+      }
+
+      for (var len = selectOptions.length, i = startIndex; i < len; i++) {
+        var item = selectOptions[i];
+
+        if (item.tagName !== 'OPTGROUP') {
+          addOption(item, {});
+        } else {
+          addOptgroup(i, selectOptions);
+        }
+      }
+
+      this.selectpicker.main.data = this.selectpicker.current.data = mainData;
+    },
+
+    buildList: function () {
+      var that = this,
+          selectData = this.selectpicker.main.data,
+          mainElements = [],
+          widestOptionLength = 0;
+
+      if ((that.options.showTick || that.multiple) && !elementTemplates.checkMark.parentNode) {
+        elementTemplates.checkMark.className = this.options.iconBase + ' ' + that.options.tickIcon + ' check-mark';
+        elementTemplates.a.appendChild(elementTemplates.checkMark);
+      }
+
+      function buildElement (item) {
+        var liElement,
+            combinedLength = 0;
+
+        switch (item.type) {
+          case 'divider':
+            liElement = generateOption.li(
+              false,
+              classNames.DIVIDER,
+              (item.optID ? item.optID + 'div' : undefined)
+            );
+
+            break;
+
+          case 'option':
+            liElement = generateOption.li(
+              generateOption.a(
+                generateOption.text.call(that, item),
+                item.optionClass,
+                item.inlineStyle
+              ),
+              '',
+              item.optID
+            );
+
+            if (liElement.firstChild) {
+              liElement.firstChild.id = that.selectId + '-' + item.index;
+            }
+
+            break;
+
+          case 'optgroup-label':
+            liElement = generateOption.li(
+              generateOption.label.call(that, item),
+              'dropdown-header' + item.optgroupClass,
+              item.optID
+            );
+
+            break;
+        }
+
+        item.element = liElement;
+        mainElements.push(liElement);
+
+        // count the number of characters in the option - not perfect, but should work in most cases
+        if (item.display) combinedLength += item.display.length;
+        if (item.subtext) combinedLength += item.subtext.length;
+        // if there is an icon, ensure this option's width is checked
+        if (item.icon) combinedLength += 1;
+
+        if (combinedLength > widestOptionLength) {
+          widestOptionLength = combinedLength;
+
+          // guess which option is the widest
+          // use this when calculating menu width
+          // not perfect, but it's fast, and the width will be updating accordingly when scrolling
+          that.selectpicker.view.widestOption = mainElements[mainElements.length - 1];
+        }
+      }
+
+      for (var len = selectData.length, i = 0; i < len; i++) {
+        var item = selectData[i];
+
+        buildElement(item);
+      }
+
+      this.selectpicker.main.elements = this.selectpicker.current.elements = mainElements;
+    },
+
+    findLis: function () {
+      return this.$menuInner.find('.inner > li');
+    },
+
+    render: function () {
+      var that = this,
+          element = this.$element[0],
+          // ensure titleOption is appended and selected (if necessary) before getting selectedOptions
+          placeholderSelected = this.setPlaceholder() && element.selectedIndex === 0,
+          selectedOptions = getSelectedOptions(element, this.options.hideDisabled),
+          selectedCount = selectedOptions.length,
+          button = this.$button[0],
+          buttonInner = button.querySelector('.filter-option-inner-inner'),
+          multipleSeparator = document.createTextNode(this.options.multipleSeparator),
+          titleFragment = elementTemplates.fragment.cloneNode(false),
+          showCount,
+          countMax,
+          hasContent = false;
+
+      button.classList.toggle('bs-placeholder', that.multiple ? !selectedCount : !getSelectValues(element, selectedOptions));
+
+      if (!that.multiple && selectedOptions.length === 1) {
+        that.selectpicker.view.displayedValue = getSelectValues(element, selectedOptions);
+      }
+
+      if (this.options.selectedTextFormat === 'static') {
+        titleFragment = generateOption.text.call(this, { text: this.options.title }, true);
+      } else {
+        showCount = this.multiple && this.options.selectedTextFormat.indexOf('count') !== -1 && selectedCount > 1;
+
+        // determine if the number of selected options will be shown (showCount === true)
+        if (showCount) {
+          countMax = this.options.selectedTextFormat.split('>');
+          showCount = (countMax.length > 1 && selectedCount > countMax[1]) || (countMax.length === 1 && selectedCount >= 2);
+        }
+
+        // only loop through all selected options if the count won't be shown
+        if (showCount === false) {
+          if (!placeholderSelected) {
+            for (var selectedIndex = 0; selectedIndex < selectedCount; selectedIndex++) {
+              if (selectedIndex < 50) {
+                var option = selectedOptions[selectedIndex],
+                    thisData = this.selectpicker.main.data[option.liIndex],
+                    titleOptions = {};
+
+                if (this.multiple && selectedIndex > 0) {
+                  titleFragment.appendChild(multipleSeparator.cloneNode(false));
+                }
+
+                if (option.title) {
+                  titleOptions.text = option.title;
+                } else if (thisData) {
+                  if (thisData.content && that.options.showContent) {
+                    titleOptions.content = thisData.content.toString();
+                    hasContent = true;
+                  } else {
+                    if (that.options.showIcon) {
+                      titleOptions.icon = thisData.icon;
+                    }
+                    if (that.options.showSubtext && !that.multiple && thisData.subtext) titleOptions.subtext = ' ' + thisData.subtext;
+                    titleOptions.text = option.textContent.trim();
+                  }
+                }
+
+                titleFragment.appendChild(generateOption.text.call(this, titleOptions, true));
+              } else {
+                break;
+              }
+            }
+
+            // add ellipsis
+            if (selectedCount > 49) {
+              titleFragment.appendChild(document.createTextNode('...'));
+            }
+          }
+        } else {
+          var optionSelector = ':not([hidden]):not([data-hidden="true"]):not([data-divider="true"])';
+          if (this.options.hideDisabled) optionSelector += ':not(:disabled)';
+
+          // If this is a multiselect, and selectedTextFormat is count, then show 1 of 2 selected, etc.
+          var totalCount = this.$element[0].querySelectorAll('select > option' + optionSelector + ', optgroup' + optionSelector + ' option' + optionSelector).length,
+              tr8nText = (typeof this.options.countSelectedText === 'function') ? this.options.countSelectedText(selectedCount, totalCount) : this.options.countSelectedText;
+
+          titleFragment = generateOption.text.call(this, {
+            text: tr8nText.replace('{0}', selectedCount.toString()).replace('{1}', totalCount.toString())
+          }, true);
+        }
+      }
+
+      if (this.options.title == undefined) {
+        // use .attr to ensure undefined is returned if title attribute is not set
+        this.options.title = this.$element.attr('title');
+      }
+
+      // If the select doesn't have a title, then use the default, or if nothing is set at all, use noneSelectedText
+      if (!titleFragment.childNodes.length) {
+        titleFragment = generateOption.text.call(this, {
+          text: typeof this.options.title !== 'undefined' ? this.options.title : this.options.noneSelectedText
+        }, true);
+      }
+
+      // strip all HTML tags and trim the result, then unescape any escaped tags
+      button.title = titleFragment.textContent.replace(/<[^>]*>?/g, '').trim();
+
+      if (this.options.sanitize && hasContent) {
+        sanitizeHtml([titleFragment], that.options.whiteList, that.options.sanitizeFn);
+      }
+
+      buttonInner.innerHTML = '';
+      buttonInner.appendChild(titleFragment);
+
+      if (version.major < 4 && this.$newElement[0].classList.contains('bs3-has-addon')) {
+        var filterExpand = button.querySelector('.filter-expand'),
+            clone = buttonInner.cloneNode(true);
+
+        clone.className = 'filter-expand';
+
+        if (filterExpand) {
+          button.replaceChild(clone, filterExpand);
+        } else {
+          button.appendChild(clone);
+        }
+      }
+
+      this.$element.trigger('rendered' + EVENT_KEY);
+    },
+
+    /**
+     * @param [style]
+     * @param [status]
+     */
+    setStyle: function (newStyle, status) {
+      var button = this.$button[0],
+          newElement = this.$newElement[0],
+          style = this.options.style.trim(),
+          buttonClass;
+
+      if (this.$element.attr('class')) {
+        this.$newElement.addClass(this.$element.attr('class').replace(/selectpicker|mobile-device|bs-select-hidden|validate\[.*\]/gi, ''));
+      }
+
+      if (version.major < 4) {
+        newElement.classList.add('bs3');
+
+        if (newElement.parentNode.classList && newElement.parentNode.classList.contains('input-group') &&
+            (newElement.previousElementSibling || newElement.nextElementSibling) &&
+            (newElement.previousElementSibling || newElement.nextElementSibling).classList.contains('input-group-addon')
+        ) {
+          newElement.classList.add('bs3-has-addon');
+        }
+      }
+
+      if (newStyle) {
+        buttonClass = newStyle.trim();
+      } else {
+        buttonClass = style;
+      }
+
+      if (status == 'add') {
+        if (buttonClass) button.classList.add.apply(button.classList, buttonClass.split(' '));
+      } else if (status == 'remove') {
+        if (buttonClass) button.classList.remove.apply(button.classList, buttonClass.split(' '));
+      } else {
+        if (style) button.classList.remove.apply(button.classList, style.split(' '));
+        if (buttonClass) button.classList.add.apply(button.classList, buttonClass.split(' '));
+      }
+    },
+
+    liHeight: function (refresh) {
+      if (!refresh && (this.options.size === false || Object.keys(this.sizeInfo).length)) return;
+
+      var newElement = elementTemplates.div.cloneNode(false),
+          menu = elementTemplates.div.cloneNode(false),
+          menuInner = elementTemplates.div.cloneNode(false),
+          menuInnerInner = document.createElement('ul'),
+          divider = elementTemplates.li.cloneNode(false),
+          dropdownHeader = elementTemplates.li.cloneNode(false),
+          li,
+          a = elementTemplates.a.cloneNode(false),
+          text = elementTemplates.span.cloneNode(false),
+          header = this.options.header && this.$menu.find('.' + classNames.POPOVERHEADER).length > 0 ? this.$menu.find('.' + classNames.POPOVERHEADER)[0].cloneNode(true) : null,
+          search = this.options.liveSearch ? elementTemplates.div.cloneNode(false) : null,
+          actions = this.options.actionsBox && this.multiple && this.$menu.find('.bs-actionsbox').length > 0 ? this.$menu.find('.bs-actionsbox')[0].cloneNode(true) : null,
+          doneButton = this.options.doneButton && this.multiple && this.$menu.find('.bs-donebutton').length > 0 ? this.$menu.find('.bs-donebutton')[0].cloneNode(true) : null,
+          firstOption = this.$element.find('option')[0];
+
+      this.sizeInfo.selectWidth = this.$newElement[0].offsetWidth;
+
+      text.className = 'text';
+      a.className = 'dropdown-item ' + (firstOption ? firstOption.className : '');
+      newElement.className = this.$menu[0].parentNode.className + ' ' + classNames.SHOW;
+      newElement.style.width = 0; // ensure button width doesn't affect natural width of menu when calculating
+      if (this.options.width === 'auto') menu.style.minWidth = 0;
+      menu.className = classNames.MENU + ' ' + classNames.SHOW;
+      menuInner.className = 'inner ' + classNames.SHOW;
+      menuInnerInner.className = classNames.MENU + ' inner ' + (version.major === '4' ? classNames.SHOW : '');
+      divider.className = classNames.DIVIDER;
+      dropdownHeader.className = 'dropdown-header';
+
+      text.appendChild(document.createTextNode('\u200b'));
+
+      if (this.selectpicker.current.data.length) {
+        for (var i = 0; i < this.selectpicker.current.data.length; i++) {
+          var data = this.selectpicker.current.data[i];
+          if (data.type === 'option') {
+            li = data.element;
+            break;
+          }
+        }
+      } else {
+        li = elementTemplates.li.cloneNode(false);
+        a.appendChild(text);
+        li.appendChild(a);
+      }
+
+      dropdownHeader.appendChild(text.cloneNode(true));
+
+      if (this.selectpicker.view.widestOption) {
+        menuInnerInner.appendChild(this.selectpicker.view.widestOption.cloneNode(true));
+      }
+
+      menuInnerInner.appendChild(li);
+      menuInnerInner.appendChild(divider);
+      menuInnerInner.appendChild(dropdownHeader);
+      if (header) menu.appendChild(header);
+      if (search) {
+        var input = document.createElement('input');
+        search.className = 'bs-searchbox';
+        input.className = 'form-control';
+        search.appendChild(input);
+        menu.appendChild(search);
+      }
+      if (actions) menu.appendChild(actions);
+      menuInner.appendChild(menuInnerInner);
+      menu.appendChild(menuInner);
+      if (doneButton) menu.appendChild(doneButton);
+      newElement.appendChild(menu);
+
+      document.body.appendChild(newElement);
+
+      var liHeight = li.offsetHeight,
+          dropdownHeaderHeight = dropdownHeader ? dropdownHeader.offsetHeight : 0,
+          headerHeight = header ? header.offsetHeight : 0,
+          searchHeight = search ? search.offsetHeight : 0,
+          actionsHeight = actions ? actions.offsetHeight : 0,
+          doneButtonHeight = doneButton ? doneButton.offsetHeight : 0,
+          dividerHeight = $(divider).outerHeight(true),
+          // fall back to jQuery if getComputedStyle is not supported
+          menuStyle = window.getComputedStyle ? window.getComputedStyle(menu) : false,
+          menuWidth = menu.offsetWidth,
+          $menu = menuStyle ? null : $(menu),
+          menuPadding = {
+            vert: toInteger(menuStyle ? menuStyle.paddingTop : $menu.css('paddingTop')) +
+                  toInteger(menuStyle ? menuStyle.paddingBottom : $menu.css('paddingBottom')) +
+                  toInteger(menuStyle ? menuStyle.borderTopWidth : $menu.css('borderTopWidth')) +
+                  toInteger(menuStyle ? menuStyle.borderBottomWidth : $menu.css('borderBottomWidth')),
+            horiz: toInteger(menuStyle ? menuStyle.paddingLeft : $menu.css('paddingLeft')) +
+                  toInteger(menuStyle ? menuStyle.paddingRight : $menu.css('paddingRight')) +
+                  toInteger(menuStyle ? menuStyle.borderLeftWidth : $menu.css('borderLeftWidth')) +
+                  toInteger(menuStyle ? menuStyle.borderRightWidth : $menu.css('borderRightWidth'))
+          },
+          menuExtras = {
+            vert: menuPadding.vert +
+                  toInteger(menuStyle ? menuStyle.marginTop : $menu.css('marginTop')) +
+                  toInteger(menuStyle ? menuStyle.marginBottom : $menu.css('marginBottom')) + 2,
+            horiz: menuPadding.horiz +
+                  toInteger(menuStyle ? menuStyle.marginLeft : $menu.css('marginLeft')) +
+                  toInteger(menuStyle ? menuStyle.marginRight : $menu.css('marginRight')) + 2
+          },
+          scrollBarWidth;
+
+      menuInner.style.overflowY = 'scroll';
+
+      scrollBarWidth = menu.offsetWidth - menuWidth;
+
+      document.body.removeChild(newElement);
+
+      this.sizeInfo.liHeight = liHeight;
+      this.sizeInfo.dropdownHeaderHeight = dropdownHeaderHeight;
+      this.sizeInfo.headerHeight = headerHeight;
+      this.sizeInfo.searchHeight = searchHeight;
+      this.sizeInfo.actionsHeight = actionsHeight;
+      this.sizeInfo.doneButtonHeight = doneButtonHeight;
+      this.sizeInfo.dividerHeight = dividerHeight;
+      this.sizeInfo.menuPadding = menuPadding;
+      this.sizeInfo.menuExtras = menuExtras;
+      this.sizeInfo.menuWidth = menuWidth;
+      this.sizeInfo.menuInnerInnerWidth = menuWidth - menuPadding.horiz;
+      this.sizeInfo.totalMenuWidth = this.sizeInfo.menuWidth;
+      this.sizeInfo.scrollBarWidth = scrollBarWidth;
+      this.sizeInfo.selectHeight = this.$newElement[0].offsetHeight;
+
+      this.setPositionData();
+    },
+
+    getSelectPosition: function () {
+      var that = this,
+          $window = $(window),
+          pos = that.$newElement.offset(),
+          $container = $(that.options.container),
+          containerPos;
+
+      if (that.options.container && $container.length && !$container.is('body')) {
+        containerPos = $container.offset();
+        containerPos.top += parseInt($container.css('borderTopWidth'));
+        containerPos.left += parseInt($container.css('borderLeftWidth'));
+      } else {
+        containerPos = { top: 0, left: 0 };
+      }
+
+      var winPad = that.options.windowPadding;
+
+      this.sizeInfo.selectOffsetTop = pos.top - containerPos.top - $window.scrollTop();
+      this.sizeInfo.selectOffsetBot = $window.height() - this.sizeInfo.selectOffsetTop - this.sizeInfo.selectHeight - containerPos.top - winPad[2];
+      this.sizeInfo.selectOffsetLeft = pos.left - containerPos.left - $window.scrollLeft();
+      this.sizeInfo.selectOffsetRight = $window.width() - this.sizeInfo.selectOffsetLeft - this.sizeInfo.selectWidth - containerPos.left - winPad[1];
+      this.sizeInfo.selectOffsetTop -= winPad[0];
+      this.sizeInfo.selectOffsetLeft -= winPad[3];
+    },
+
+    setMenuSize: function (isAuto) {
+      this.getSelectPosition();
+
+      var selectWidth = this.sizeInfo.selectWidth,
+          liHeight = this.sizeInfo.liHeight,
+          headerHeight = this.sizeInfo.headerHeight,
+          searchHeight = this.sizeInfo.searchHeight,
+          actionsHeight = this.sizeInfo.actionsHeight,
+          doneButtonHeight = this.sizeInfo.doneButtonHeight,
+          divHeight = this.sizeInfo.dividerHeight,
+          menuPadding = this.sizeInfo.menuPadding,
+          menuInnerHeight,
+          menuHeight,
+          divLength = 0,
+          minHeight,
+          _minHeight,
+          maxHeight,
+          menuInnerMinHeight,
+          estimate,
+          isDropup;
+
+      if (this.options.dropupAuto) {
+        // Get the estimated height of the menu without scrollbars.
+        // This is useful for smaller menus, where there might be plenty of room
+        // below the button without setting dropup, but we can't know
+        // the exact height of the menu until createView is called later
+        estimate = liHeight * this.selectpicker.current.elements.length + menuPadding.vert;
+
+        isDropup = this.sizeInfo.selectOffsetTop - this.sizeInfo.selectOffsetBot > this.sizeInfo.menuExtras.vert && estimate + this.sizeInfo.menuExtras.vert + 50 > this.sizeInfo.selectOffsetBot;
+
+        // ensure dropup doesn't change while searching (so menu doesn't bounce back and forth)
+        if (this.selectpicker.isSearching === true) {
+          isDropup = this.selectpicker.dropup;
+        }
+
+        this.$newElement.toggleClass(classNames.DROPUP, isDropup);
+        this.selectpicker.dropup = isDropup;
+      }
+
+      if (this.options.size === 'auto') {
+        _minHeight = this.selectpicker.current.elements.length > 3 ? this.sizeInfo.liHeight * 3 + this.sizeInfo.menuExtras.vert - 2 : 0;
+        menuHeight = this.sizeInfo.selectOffsetBot - this.sizeInfo.menuExtras.vert;
+        minHeight = _minHeight + headerHeight + searchHeight + actionsHeight + doneButtonHeight;
+        menuInnerMinHeight = Math.max(_minHeight - menuPadding.vert, 0);
+
+        if (this.$newElement.hasClass(classNames.DROPUP)) {
+          menuHeight = this.sizeInfo.selectOffsetTop - this.sizeInfo.menuExtras.vert;
+        }
+
+        maxHeight = menuHeight;
+        menuInnerHeight = menuHeight - headerHeight - searchHeight - actionsHeight - doneButtonHeight - menuPadding.vert;
+      } else if (this.options.size && this.options.size != 'auto' && this.selectpicker.current.elements.length > this.options.size) {
+        for (var i = 0; i < this.options.size; i++) {
+          if (this.selectpicker.current.data[i].type === 'divider') divLength++;
+        }
+
+        menuHeight = liHeight * this.options.size + divLength * divHeight + menuPadding.vert;
+        menuInnerHeight = menuHeight - menuPadding.vert;
+        maxHeight = menuHeight + headerHeight + searchHeight + actionsHeight + doneButtonHeight;
+        minHeight = menuInnerMinHeight = '';
+      }
+
+      this.$menu.css({
+        'max-height': maxHeight + 'px',
+        'overflow': 'hidden',
+        'min-height': minHeight + 'px'
+      });
+
+      this.$menuInner.css({
+        'max-height': menuInnerHeight + 'px',
+        'overflow-y': 'auto',
+        'min-height': menuInnerMinHeight + 'px'
+      });
+
+      // ensure menuInnerHeight is always a positive number to prevent issues calculating chunkSize in createView
+      this.sizeInfo.menuInnerHeight = Math.max(menuInnerHeight, 1);
+
+      if (this.selectpicker.current.data.length && this.selectpicker.current.data[this.selectpicker.current.data.length - 1].position > this.sizeInfo.menuInnerHeight) {
+        this.sizeInfo.hasScrollBar = true;
+        this.sizeInfo.totalMenuWidth = this.sizeInfo.menuWidth + this.sizeInfo.scrollBarWidth;
+      }
+
+      if (this.options.dropdownAlignRight === 'auto') {
+        this.$menu.toggleClass(classNames.MENURIGHT, this.sizeInfo.selectOffsetLeft > this.sizeInfo.selectOffsetRight && this.sizeInfo.selectOffsetRight < (this.sizeInfo.totalMenuWidth - selectWidth));
+      }
+
+      if (this.dropdown && this.dropdown._popper) this.dropdown._popper.update();
+    },
+
+    setSize: function (refresh) {
+      this.liHeight(refresh);
+
+      if (this.options.header) this.$menu.css('padding-top', 0);
+
+      if (this.options.size !== false) {
+        var that = this,
+            $window = $(window);
+
+        this.setMenuSize();
+
+        if (this.options.liveSearch) {
+          this.$searchbox
+            .off('input.setMenuSize propertychange.setMenuSize')
+            .on('input.setMenuSize propertychange.setMenuSize', function () {
+              return that.setMenuSize();
+            });
+        }
+
+        if (this.options.size === 'auto') {
+          $window
+            .off('resize' + EVENT_KEY + '.' + this.selectId + '.setMenuSize' + ' scroll' + EVENT_KEY + '.' + this.selectId + '.setMenuSize')
+            .on('resize' + EVENT_KEY + '.' + this.selectId + '.setMenuSize' + ' scroll' + EVENT_KEY + '.' + this.selectId + '.setMenuSize', function () {
+              return that.setMenuSize();
+            });
+        } else if (this.options.size && this.options.size != 'auto' && this.selectpicker.current.elements.length > this.options.size) {
+          $window.off('resize' + EVENT_KEY + '.' + this.selectId + '.setMenuSize' + ' scroll' + EVENT_KEY + '.' + this.selectId + '.setMenuSize');
+        }
+      }
+
+      this.createView(false, true, refresh);
+    },
+
+    setWidth: function () {
+      var that = this;
+
+      if (this.options.width === 'auto') {
+        requestAnimationFrame(function () {
+          that.$menu.css('min-width', '0');
+
+          that.$element.on('loaded' + EVENT_KEY, function () {
+            that.liHeight();
+            that.setMenuSize();
+
+            // Get correct width if element is hidden
+            var $selectClone = that.$newElement.clone().appendTo('body'),
+                btnWidth = $selectClone.css('width', 'auto').children('button').outerWidth();
+
+            $selectClone.remove();
+
+            // Set width to whatever's larger, button title or longest option
+            that.sizeInfo.selectWidth = Math.max(that.sizeInfo.totalMenuWidth, btnWidth);
+            that.$newElement.css('width', that.sizeInfo.selectWidth + 'px');
+          });
+        });
+      } else if (this.options.width === 'fit') {
+        // Remove inline min-width so width can be changed from 'auto'
+        this.$menu.css('min-width', '');
+        this.$newElement.css('width', '').addClass('fit-width');
+      } else if (this.options.width) {
+        // Remove inline min-width so width can be changed from 'auto'
+        this.$menu.css('min-width', '');
+        this.$newElement.css('width', this.options.width);
+      } else {
+        // Remove inline min-width/width so width can be changed
+        this.$menu.css('min-width', '');
+        this.$newElement.css('width', '');
+      }
+      // Remove fit-width class if width is changed programmatically
+      if (this.$newElement.hasClass('fit-width') && this.options.width !== 'fit') {
+        this.$newElement[0].classList.remove('fit-width');
+      }
+    },
+
+    selectPosition: function () {
+      this.$bsContainer = $('<div class="bs-container" />');
+
+      var that = this,
+          $container = $(this.options.container),
+          pos,
+          containerPos,
+          actualHeight,
+          getPlacement = function ($element) {
+            var containerPosition = {},
+                // fall back to dropdown's default display setting if display is not manually set
+                display = that.options.display || (
+                  // Bootstrap 3 doesn't have $.fn.dropdown.Constructor.Default
+                  $.fn.dropdown.Constructor.Default ? $.fn.dropdown.Constructor.Default.display
+                  : false
+                );
+
+            that.$bsContainer.addClass($element.attr('class').replace(/form-control|fit-width/gi, '')).toggleClass(classNames.DROPUP, $element.hasClass(classNames.DROPUP));
+            pos = $element.offset();
+
+            if (!$container.is('body')) {
+              containerPos = $container.offset();
+              containerPos.top += parseInt($container.css('borderTopWidth')) - $container.scrollTop();
+              containerPos.left += parseInt($container.css('borderLeftWidth')) - $container.scrollLeft();
+            } else {
+              containerPos = { top: 0, left: 0 };
+            }
+
+            actualHeight = $element.hasClass(classNames.DROPUP) ? 0 : $element[0].offsetHeight;
+
+            // Bootstrap 4+ uses Popper for menu positioning
+            if (version.major < 4 || display === 'static') {
+              containerPosition.top = pos.top - containerPos.top + actualHeight;
+              containerPosition.left = pos.left - containerPos.left;
+            }
+
+            containerPosition.width = $element[0].offsetWidth;
+
+            that.$bsContainer.css(containerPosition);
+          };
+
+      this.$button.on('click.bs.dropdown.data-api', function () {
+        if (that.isDisabled()) {
+          return;
+        }
+
+        getPlacement(that.$newElement);
+
+        that.$bsContainer
+          .appendTo(that.options.container)
+          .toggleClass(classNames.SHOW, !that.$button.hasClass(classNames.SHOW))
+          .append(that.$menu);
+      });
+
+      $(window)
+        .off('resize' + EVENT_KEY + '.' + this.selectId + ' scroll' + EVENT_KEY + '.' + this.selectId)
+        .on('resize' + EVENT_KEY + '.' + this.selectId + ' scroll' + EVENT_KEY + '.' + this.selectId, function () {
+          var isActive = that.$newElement.hasClass(classNames.SHOW);
+
+          if (isActive) getPlacement(that.$newElement);
+        });
+
+      this.$element.on('hide' + EVENT_KEY, function () {
+        that.$menu.data('height', that.$menu.height());
+        that.$bsContainer.detach();
+      });
+    },
+
+    setOptionStatus: function (selectedOnly) {
+      var that = this;
+
+      that.noScroll = false;
+
+      if (that.selectpicker.view.visibleElements && that.selectpicker.view.visibleElements.length) {
+        for (var i = 0; i < that.selectpicker.view.visibleElements.length; i++) {
+          var liData = that.selectpicker.current.data[i + that.selectpicker.view.position0],
+              option = liData.option;
+
+          if (option) {
+            if (selectedOnly !== true) {
+              that.setDisabled(
+                liData.index,
+                liData.disabled
+              );
+            }
+
+            that.setSelected(
+              liData.index,
+              option.selected
+            );
+          }
+        }
+      }
+    },
+
+    /**
+     * @param {number} index - the index of the option that is being changed
+     * @param {boolean} selected - true if the option is being selected, false if being deselected
+     */
+    setSelected: function (index, selected) {
+      var li = this.selectpicker.main.elements[index],
+          liData = this.selectpicker.main.data[index],
+          activeIndexIsSet = this.activeIndex !== undefined,
+          thisIsActive = this.activeIndex === index,
+          prevActive,
+          a,
+          // if current option is already active
+          // OR
+          // if the current option is being selected, it's NOT multiple, and
+          // activeIndex is undefined:
+          //  - when the menu is first being opened, OR
+          //  - after a search has been performed, OR
+          //  - when retainActive is false when selecting a new option (i.e. index of the newly selected option is not the same as the current activeIndex)
+          keepActive = thisIsActive || (selected && !this.multiple && !activeIndexIsSet);
+
+      liData.selected = selected;
+
+      a = li.firstChild;
+
+      if (selected) {
+        this.selectedIndex = index;
+      }
+
+      li.classList.toggle('selected', selected);
+
+      if (keepActive) {
+        this.focusItem(li, liData);
+        this.selectpicker.view.currentActive = li;
+        this.activeIndex = index;
+      } else {
+        this.defocusItem(li);
+      }
+
+      if (a) {
+        a.classList.toggle('selected', selected);
+
+        if (selected) {
+          a.setAttribute('aria-selected', true);
+        } else {
+          if (this.multiple) {
+            a.setAttribute('aria-selected', false);
+          } else {
+            a.removeAttribute('aria-selected');
+          }
+        }
+      }
+
+      if (!keepActive && !activeIndexIsSet && selected && this.prevActiveIndex !== undefined) {
+        prevActive = this.selectpicker.main.elements[this.prevActiveIndex];
+
+        this.defocusItem(prevActive);
+      }
+    },
+
+    /**
+     * @param {number} index - the index of the option that is being disabled
+     * @param {boolean} disabled - true if the option is being disabled, false if being enabled
+     */
+    setDisabled: function (index, disabled) {
+      var li = this.selectpicker.main.elements[index],
+          a;
+
+      this.selectpicker.main.data[index].disabled = disabled;
+
+      a = li.firstChild;
+
+      li.classList.toggle(classNames.DISABLED, disabled);
+
+      if (a) {
+        if (version.major === '4') a.classList.toggle(classNames.DISABLED, disabled);
+
+        if (disabled) {
+          a.setAttribute('aria-disabled', disabled);
+          a.setAttribute('tabindex', -1);
+        } else {
+          a.removeAttribute('aria-disabled');
+          a.setAttribute('tabindex', 0);
+        }
+      }
+    },
+
+    isDisabled: function () {
+      return this.$element[0].disabled;
+    },
+
+    checkDisabled: function () {
+      if (this.isDisabled()) {
+        this.$newElement[0].classList.add(classNames.DISABLED);
+        this.$button.addClass(classNames.DISABLED).attr('aria-disabled', true);
+      } else {
+        if (this.$button[0].classList.contains(classNames.DISABLED)) {
+          this.$newElement[0].classList.remove(classNames.DISABLED);
+          this.$button.removeClass(classNames.DISABLED).attr('aria-disabled', false);
+        }
+      }
+    },
+
+    clickListener: function () {
+      var that = this,
+          $document = $(document);
+
+      $document.data('spaceSelect', false);
+
+      this.$button.on('keyup', function (e) {
+        if (/(32)/.test(e.keyCode.toString(10)) && $document.data('spaceSelect')) {
+          e.preventDefault();
+          $document.data('spaceSelect', false);
+        }
+      });
+
+      this.$newElement.on('show.bs.dropdown', function () {
+        if (version.major > 3 && !that.dropdown) {
+          that.dropdown = that.$button.data('bs.dropdown');
+          that.dropdown._menu = that.$menu[0];
+        }
+      });
+
+      this.$button.on('click.bs.dropdown.data-api', function () {
+        if (!that.$newElement.hasClass(classNames.SHOW)) {
+          that.setSize();
+        }
+      });
+
+      function setFocus () {
+        if (that.options.liveSearch) {
+          that.$searchbox.trigger('focus');
+        } else {
+          that.$menuInner.trigger('focus');
+        }
+      }
+
+      function checkPopperExists () {
+        if (that.dropdown && that.dropdown._popper && that.dropdown._popper.state.isCreated) {
+          setFocus();
+        } else {
+          requestAnimationFrame(checkPopperExists);
+        }
+      }
+
+      this.$element.on('shown' + EVENT_KEY, function () {
+        if (that.$menuInner[0].scrollTop !== that.selectpicker.view.scrollTop) {
+          that.$menuInner[0].scrollTop = that.selectpicker.view.scrollTop;
+        }
+
+        if (version.major > 3) {
+          requestAnimationFrame(checkPopperExists);
+        } else {
+          setFocus();
+        }
+      });
+
+      // ensure posinset and setsize are correct before selecting an option via a click
+      this.$menuInner.on('mouseenter', 'li a', function (e) {
+        var hoverLi = this.parentElement,
+            position0 = that.isVirtual() ? that.selectpicker.view.position0 : 0,
+            index = Array.prototype.indexOf.call(hoverLi.parentElement.children, hoverLi),
+            hoverData = that.selectpicker.current.data[index + position0];
+
+        that.focusItem(hoverLi, hoverData, true);
+      });
+
+      this.$menuInner.on('click', 'li a', function (e, retainActive) {
+        var $this = $(this),
+            element = that.$element[0],
+            position0 = that.isVirtual() ? that.selectpicker.view.position0 : 0,
+            clickedData = that.selectpicker.current.data[$this.parent().index() + position0],
+            clickedIndex = clickedData.index,
+            prevValue = getSelectValues(element),
+            prevIndex = element.selectedIndex,
+            prevOption = element.options[prevIndex],
+            triggerChange = true;
+
+        // Don't close on multi choice menu
+        if (that.multiple && that.options.maxOptions !== 1) {
+          e.stopPropagation();
+        }
+
+        e.preventDefault();
+
+        // Don't run if the select is disabled
+        if (!that.isDisabled() && !$this.parent().hasClass(classNames.DISABLED)) {
+          var option = clickedData.option,
+              $option = $(option),
+              state = option.selected,
+              $optgroup = $option.parent('optgroup'),
+              $optgroupOptions = $optgroup.find('option'),
+              maxOptions = that.options.maxOptions,
+              maxOptionsGrp = $optgroup.data('maxOptions') || false;
+
+          if (clickedIndex === that.activeIndex) retainActive = true;
+
+          if (!retainActive) {
+            that.prevActiveIndex = that.activeIndex;
+            that.activeIndex = undefined;
+          }
+
+          if (!that.multiple) { // Deselect all others if not multi select box
+            if (prevOption) prevOption.selected = false;
+            option.selected = true;
+            that.setSelected(clickedIndex, true);
+          } else { // Toggle the one we have chosen if we are multi select.
+            option.selected = !state;
+
+            that.setSelected(clickedIndex, !state);
+            that.focusedParent.focus();
+
+            if (maxOptions !== false || maxOptionsGrp !== false) {
+              var maxReached = maxOptions < getSelectedOptions(element).length,
+                  maxReachedGrp = maxOptionsGrp < $optgroup.find('option:selected').length;
+
+              if ((maxOptions && maxReached) || (maxOptionsGrp && maxReachedGrp)) {
+                if (maxOptions && maxOptions == 1) {
+                  element.selectedIndex = -1;
+                  option.selected = true;
+                  that.setOptionStatus(true);
+                } else if (maxOptionsGrp && maxOptionsGrp == 1) {
+                  for (var i = 0; i < $optgroupOptions.length; i++) {
+                    var _option = $optgroupOptions[i];
+                    _option.selected = false;
+                    that.setSelected(_option.liIndex, false);
+                  }
+
+                  option.selected = true;
+                  that.setSelected(clickedIndex, true);
+                } else {
+                  var maxOptionsText = typeof that.options.maxOptionsText === 'string' ? [that.options.maxOptionsText, that.options.maxOptionsText] : that.options.maxOptionsText,
+                      maxOptionsArr = typeof maxOptionsText === 'function' ? maxOptionsText(maxOptions, maxOptionsGrp) : maxOptionsText,
+                      maxTxt = maxOptionsArr[0].replace('{n}', maxOptions),
+                      maxTxtGrp = maxOptionsArr[1].replace('{n}', maxOptionsGrp),
+                      $notify = $('<div class="notify"></div>');
+                  // If {var} is set in array, replace it
+                  /** @deprecated */
+                  if (maxOptionsArr[2]) {
+                    maxTxt = maxTxt.replace('{var}', maxOptionsArr[2][maxOptions > 1 ? 0 : 1]);
+                    maxTxtGrp = maxTxtGrp.replace('{var}', maxOptionsArr[2][maxOptionsGrp > 1 ? 0 : 1]);
+                  }
+
+                  option.selected = false;
+
+                  that.$menu.append($notify);
+
+                  if (maxOptions && maxReached) {
+                    $notify.append($('<div>' + maxTxt + '</div>'));
+                    triggerChange = false;
+                    that.$element.trigger('maxReached' + EVENT_KEY);
+                  }
+
+                  if (maxOptionsGrp && maxReachedGrp) {
+                    $notify.append($('<div>' + maxTxtGrp + '</div>'));
+                    triggerChange = false;
+                    that.$element.trigger('maxReachedGrp' + EVENT_KEY);
+                  }
+
+                  setTimeout(function () {
+                    that.setSelected(clickedIndex, false);
+                  }, 10);
+
+                  $notify[0].classList.add('fadeOut');
+
+                  setTimeout(function () {
+                    $notify.remove();
+                  }, 1050);
+                }
+              }
+            }
+          }
+
+          if (!that.multiple || (that.multiple && that.options.maxOptions === 1)) {
+            that.$button.trigger('focus');
+          } else if (that.options.liveSearch) {
+            that.$searchbox.trigger('focus');
+          }
+
+          // Trigger select 'change'
+          if (triggerChange) {
+            if (that.multiple || prevIndex !== element.selectedIndex) {
+              // $option.prop('selected') is current option state (selected/unselected). prevValue is the value of the select prior to being changed.
+              changedArguments = [option.index, $option.prop('selected'), prevValue];
+              that.$element
+                .triggerNative('change');
+            }
+          }
+        }
+      });
+
+      this.$menu.on('click', 'li.' + classNames.DISABLED + ' a, .' + classNames.POPOVERHEADER + ', .' + classNames.POPOVERHEADER + ' :not(.close)', function (e) {
+        if (e.currentTarget == this) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (that.options.liveSearch && !$(e.target).hasClass('close')) {
+            that.$searchbox.trigger('focus');
+          } else {
+            that.$button.trigger('focus');
+          }
+        }
+      });
+
+      this.$menuInner.on('click', '.divider, .dropdown-header', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (that.options.liveSearch) {
+          that.$searchbox.trigger('focus');
+        } else {
+          that.$button.trigger('focus');
+        }
+      });
+
+      this.$menu.on('click', '.' + classNames.POPOVERHEADER + ' .close', function () {
+        that.$button.trigger('click');
+      });
+
+      this.$searchbox.on('click', function (e) {
+        e.stopPropagation();
+      });
+
+      this.$menu.on('click', '.actions-btn', function (e) {
+        if (that.options.liveSearch) {
+          that.$searchbox.trigger('focus');
+        } else {
+          that.$button.trigger('focus');
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        if ($(this).hasClass('bs-select-all')) {
+          that.selectAll();
+        } else {
+          that.deselectAll();
+        }
+      });
+
+      this.$button
+        .on('focus' + EVENT_KEY, function (e) {
+          var tabindex = that.$element[0].getAttribute('tabindex');
+
+          // only change when button is actually focused
+          if (tabindex !== undefined && e.originalEvent && e.originalEvent.isTrusted) {
+            // apply select element's tabindex to ensure correct order is followed when tabbing to the next element
+            this.setAttribute('tabindex', tabindex);
+            // set element's tabindex to -1 to allow for reverse tabbing
+            that.$element[0].setAttribute('tabindex', -1);
+            that.selectpicker.view.tabindex = tabindex;
+          }
+        })
+        .on('blur' + EVENT_KEY, function (e) {
+          // revert everything to original tabindex
+          if (that.selectpicker.view.tabindex !== undefined && e.originalEvent && e.originalEvent.isTrusted) {
+            that.$element[0].setAttribute('tabindex', that.selectpicker.view.tabindex);
+            this.setAttribute('tabindex', -1);
+            that.selectpicker.view.tabindex = undefined;
+          }
+        });
+
+      this.$element
+        .on('change' + EVENT_KEY, function () {
+          that.render();
+          that.$element.trigger('changed' + EVENT_KEY, changedArguments);
+          changedArguments = null;
+        })
+        .on('focus' + EVENT_KEY, function () {
+          if (!that.options.mobile) that.$button[0].focus();
+        });
+    },
+
+    liveSearchListener: function () {
+      var that = this;
+
+      this.$button.on('click.bs.dropdown.data-api', function () {
+        if (!!that.$searchbox.val()) {
+          that.$searchbox.val('');
+          that.selectpicker.search.previousValue = undefined;
+        }
+      });
+
+      this.$searchbox.on('click.bs.dropdown.data-api focus.bs.dropdown.data-api touchend.bs.dropdown.data-api', function (e) {
+        e.stopPropagation();
+      });
+
+      this.$searchbox.on('input propertychange', function () {
+        var searchValue = that.$searchbox[0].value;
+
+        that.selectpicker.search.elements = [];
+        that.selectpicker.search.data = [];
+
+        if (searchValue) {
+          var i,
+              searchMatch = [],
+              q = searchValue.toUpperCase(),
+              cache = {},
+              cacheArr = [],
+              searchStyle = that._searchStyle(),
+              normalizeSearch = that.options.liveSearchNormalize;
+
+          if (normalizeSearch) q = normalizeToBase(q);
+
+          for (var i = 0; i < that.selectpicker.main.data.length; i++) {
+            var li = that.selectpicker.main.data[i];
+
+            if (!cache[i]) {
+              cache[i] = stringSearch(li, q, searchStyle, normalizeSearch);
+            }
+
+            if (cache[i] && li.headerIndex !== undefined && cacheArr.indexOf(li.headerIndex) === -1) {
+              if (li.headerIndex > 0) {
+                cache[li.headerIndex - 1] = true;
+                cacheArr.push(li.headerIndex - 1);
+              }
+
+              cache[li.headerIndex] = true;
+              cacheArr.push(li.headerIndex);
+
+              cache[li.lastIndex + 1] = true;
+            }
+
+            if (cache[i] && li.type !== 'optgroup-label') cacheArr.push(i);
+          }
+
+          for (var i = 0, cacheLen = cacheArr.length; i < cacheLen; i++) {
+            var index = cacheArr[i],
+                prevIndex = cacheArr[i - 1],
+                li = that.selectpicker.main.data[index],
+                liPrev = that.selectpicker.main.data[prevIndex];
+
+            if (li.type !== 'divider' || (li.type === 'divider' && liPrev && liPrev.type !== 'divider' && cacheLen - 1 !== i)) {
+              that.selectpicker.search.data.push(li);
+              searchMatch.push(that.selectpicker.main.elements[index]);
+            }
+          }
+
+          that.activeIndex = undefined;
+          that.noScroll = true;
+          that.$menuInner.scrollTop(0);
+          that.selectpicker.search.elements = searchMatch;
+          that.createView(true);
+          showNoResults.call(that, searchMatch, searchValue);
+        } else if (that.selectpicker.search.previousValue) { // for IE11 (#2402)
+          that.$menuInner.scrollTop(0);
+          that.createView(false);
+        }
+
+        that.selectpicker.search.previousValue =  searchValue;
+      });
+    },
+
+    _searchStyle: function () {
+      return this.options.liveSearchStyle || 'contains';
+    },
+
+    val: function (value) {
+      var element = this.$element[0];
+
+      if (typeof value !== 'undefined') {
+        var prevValue = getSelectValues(element);
+
+        changedArguments = [null, null, prevValue];
+
+        this.$element
+          .val(value)
+          .trigger('changed' + EVENT_KEY, changedArguments);
+
+        if (this.$newElement.hasClass(classNames.SHOW)) {
+          if (this.multiple) {
+            this.setOptionStatus(true);
+          } else {
+            var liSelectedIndex = (element.options[element.selectedIndex] || {}).liIndex;
+
+            if (typeof liSelectedIndex === 'number') {
+              this.setSelected(this.selectedIndex, false);
+              this.setSelected(liSelectedIndex, true);
+            }
+          }
+        }
+
+        this.render();
+
+        changedArguments = null;
+
+        return this.$element;
+      } else {
+        return this.$element.val();
+      }
+    },
+
+    changeAll: function (status) {
+      if (!this.multiple) return;
+      if (typeof status === 'undefined') status = true;
+
+      var element = this.$element[0],
+          previousSelected = 0,
+          currentSelected = 0,
+          prevValue = getSelectValues(element);
+
+      element.classList.add('bs-select-hidden');
+
+      for (var i = 0, data = this.selectpicker.current.data, len = data.length; i < len; i++) {
+        var liData = data[i],
+            option = liData.option;
+
+        if (option && !liData.disabled && liData.type !== 'divider') {
+          if (liData.selected) previousSelected++;
+          option.selected = status;
+          if (status === true) currentSelected++;
+        }
+      }
+
+      element.classList.remove('bs-select-hidden');
+
+      if (previousSelected === currentSelected) return;
+
+      this.setOptionStatus();
+
+      changedArguments = [null, null, prevValue];
+
+      this.$element
+        .triggerNative('change');
+    },
+
+    selectAll: function () {
+      return this.changeAll(true);
+    },
+
+    deselectAll: function () {
+      return this.changeAll(false);
+    },
+
+    toggle: function (e) {
+      e = e || window.event;
+
+      if (e) e.stopPropagation();
+
+      this.$button.trigger('click.bs.dropdown.data-api');
+    },
+
+    keydown: function (e) {
+      var $this = $(this),
+          isToggle = $this.hasClass('dropdown-toggle'),
+          $parent = isToggle ? $this.closest('.dropdown') : $this.closest(Selector.MENU),
+          that = $parent.data('this'),
+          $items = that.findLis(),
+          index,
+          isActive,
+          liActive,
+          activeLi,
+          offset,
+          updateScroll = false,
+          downOnTab = e.which === keyCodes.TAB && !isToggle && !that.options.selectOnTab,
+          isArrowKey = REGEXP_ARROW.test(e.which) || downOnTab,
+          scrollTop = that.$menuInner[0].scrollTop,
+          isVirtual = that.isVirtual(),
+          position0 = isVirtual === true ? that.selectpicker.view.position0 : 0;
+
+      // do nothing if a function key is pressed
+      if (e.which >= 112 && e.which <= 123) return;
+
+      isActive = that.$newElement.hasClass(classNames.SHOW);
+
+      if (
+        !isActive &&
+        (
+          isArrowKey ||
+          (e.which >= 48 && e.which <= 57) ||
+          (e.which >= 96 && e.which <= 105) ||
+          (e.which >= 65 && e.which <= 90)
+        )
+      ) {
+        that.$button.trigger('click.bs.dropdown.data-api');
+
+        if (that.options.liveSearch) {
+          that.$searchbox.trigger('focus');
+          return;
+        }
+      }
+
+      if (e.which === keyCodes.ESCAPE && isActive) {
+        e.preventDefault();
+        that.$button.trigger('click.bs.dropdown.data-api').trigger('focus');
+      }
+
+      if (isArrowKey) { // if up or down
+        if (!$items.length) return;
+
+        liActive = that.selectpicker.main.elements[that.activeIndex];
+        index = liActive ? Array.prototype.indexOf.call(liActive.parentElement.children, liActive) : -1;
+
+        if (index !== -1) {
+          that.defocusItem(liActive);
+        }
+
+        if (e.which === keyCodes.ARROW_UP) { // up
+          if (index !== -1) index--;
+          if (index + position0 < 0) index += $items.length;
+
+          if (!that.selectpicker.view.canHighlight[index + position0]) {
+            index = that.selectpicker.view.canHighlight.slice(0, index + position0).lastIndexOf(true) - position0;
+            if (index === -1) index = $items.length - 1;
+          }
+        } else if (e.which === keyCodes.ARROW_DOWN || downOnTab) { // down
+          index++;
+          if (index + position0 >= that.selectpicker.view.canHighlight.length) index = that.selectpicker.view.firstHighlightIndex;
+
+          if (!that.selectpicker.view.canHighlight[index + position0]) {
+            index = index + 1 + that.selectpicker.view.canHighlight.slice(index + position0 + 1).indexOf(true);
+          }
+        }
+
+        e.preventDefault();
+
+        var liActiveIndex = position0 + index;
+
+        if (e.which === keyCodes.ARROW_UP) { // up
+          // scroll to bottom and highlight last option
+          if (position0 === 0 && index === $items.length - 1) {
+            that.$menuInner[0].scrollTop = that.$menuInner[0].scrollHeight;
+
+            liActiveIndex = that.selectpicker.current.elements.length - 1;
+          } else {
+            activeLi = that.selectpicker.current.data[liActiveIndex];
+            offset = activeLi.position - activeLi.height;
+
+            updateScroll = offset < scrollTop;
+          }
+        } else if (e.which === keyCodes.ARROW_DOWN || downOnTab) { // down
+          // scroll to top and highlight first option
+          if (index === that.selectpicker.view.firstHighlightIndex) {
+            that.$menuInner[0].scrollTop = 0;
+
+            liActiveIndex = that.selectpicker.view.firstHighlightIndex;
+          } else {
+            activeLi = that.selectpicker.current.data[liActiveIndex];
+            offset = activeLi.position - that.sizeInfo.menuInnerHeight;
+
+            updateScroll = offset > scrollTop;
+          }
+        }
+
+        liActive = that.selectpicker.current.elements[liActiveIndex];
+
+        that.activeIndex = that.selectpicker.current.data[liActiveIndex].index;
+
+        that.focusItem(liActive);
+
+        that.selectpicker.view.currentActive = liActive;
+
+        if (updateScroll) that.$menuInner[0].scrollTop = offset;
+
+        if (that.options.liveSearch) {
+          that.$searchbox.trigger('focus');
+        } else {
+          $this.trigger('focus');
+        }
+      } else if (
+        (!$this.is('input') && !REGEXP_TAB_OR_ESCAPE.test(e.which)) ||
+        (e.which === keyCodes.SPACE && that.selectpicker.keydown.keyHistory)
+      ) {
+        var searchMatch,
+            matches = [],
+            keyHistory;
+
+        e.preventDefault();
+
+        that.selectpicker.keydown.keyHistory += keyCodeMap[e.which];
+
+        if (that.selectpicker.keydown.resetKeyHistory.cancel) clearTimeout(that.selectpicker.keydown.resetKeyHistory.cancel);
+        that.selectpicker.keydown.resetKeyHistory.cancel = that.selectpicker.keydown.resetKeyHistory.start();
+
+        keyHistory = that.selectpicker.keydown.keyHistory;
+
+        // if all letters are the same, set keyHistory to just the first character when searching
+        if (/^(.)\1+$/.test(keyHistory)) {
+          keyHistory = keyHistory.charAt(0);
+        }
+
+        // find matches
+        for (var i = 0; i < that.selectpicker.current.data.length; i++) {
+          var li = that.selectpicker.current.data[i],
+              hasMatch;
+
+          hasMatch = stringSearch(li, keyHistory, 'startsWith', true);
+
+          if (hasMatch && that.selectpicker.view.canHighlight[i]) {
+            matches.push(li.index);
+          }
+        }
+
+        if (matches.length) {
+          var matchIndex = 0;
+
+          $items.removeClass('active').find('a').removeClass('active');
+
+          // either only one key has been pressed or they are all the same key
+          if (keyHistory.length === 1) {
+            matchIndex = matches.indexOf(that.activeIndex);
+
+            if (matchIndex === -1 || matchIndex === matches.length - 1) {
+              matchIndex = 0;
+            } else {
+              matchIndex++;
+            }
+          }
+
+          searchMatch = matches[matchIndex];
+
+          activeLi = that.selectpicker.main.data[searchMatch];
+
+          if (scrollTop - activeLi.position > 0) {
+            offset = activeLi.position - activeLi.height;
+            updateScroll = true;
+          } else {
+            offset = activeLi.position - that.sizeInfo.menuInnerHeight;
+            // if the option is already visible at the current scroll position, just keep it the same
+            updateScroll = activeLi.position > scrollTop + that.sizeInfo.menuInnerHeight;
+          }
+
+          liActive = that.selectpicker.main.elements[searchMatch];
+
+          that.activeIndex = matches[matchIndex];
+
+          that.focusItem(liActive);
+
+          if (liActive) liActive.firstChild.focus();
+
+          if (updateScroll) that.$menuInner[0].scrollTop = offset;
+
+          $this.trigger('focus');
+        }
+      }
+
+      // Select focused option if "Enter", "Spacebar" or "Tab" (when selectOnTab is true) are pressed inside the menu.
+      if (
+        isActive &&
+        (
+          (e.which === keyCodes.SPACE && !that.selectpicker.keydown.keyHistory) ||
+          e.which === keyCodes.ENTER ||
+          (e.which === keyCodes.TAB && that.options.selectOnTab)
+        )
+      ) {
+        if (e.which !== keyCodes.SPACE) e.preventDefault();
+
+        if (!that.options.liveSearch || e.which !== keyCodes.SPACE) {
+          that.$menuInner.find('.active a').trigger('click', true); // retain active class
+          $this.trigger('focus');
+
+          if (!that.options.liveSearch) {
+            // Prevent screen from scrolling if the user hits the spacebar
+            e.preventDefault();
+            // Fixes spacebar selection of dropdown items in FF & IE
+            $(document).data('spaceSelect', true);
+          }
+        }
+      }
+    },
+
+    mobile: function () {
+      // ensure mobile is set to true if mobile function is called after init
+      this.options.mobile = true;
+      this.$element[0].classList.add('mobile-device');
+    },
+
+    refresh: function () {
+      // update options if data attributes have been changed
+      var config = $.extend({}, this.options, this.$element.data());
+      this.options = config;
+
+      this.checkDisabled();
+      this.buildData();
+      this.setStyle();
+      this.render();
+      this.buildList();
+      this.setWidth();
+
+      this.setSize(true);
+
+      this.$element.trigger('refreshed' + EVENT_KEY);
+    },
+
+    hide: function () {
+      this.$newElement.hide();
+    },
+
+    show: function () {
+      this.$newElement.show();
+    },
+
+    remove: function () {
+      this.$newElement.remove();
+      this.$element.remove();
+    },
+
+    destroy: function () {
+      this.$newElement.before(this.$element).remove();
+
+      if (this.$bsContainer) {
+        this.$bsContainer.remove();
+      } else {
+        this.$menu.remove();
+      }
+
+      if (this.selectpicker.view.titleOption && this.selectpicker.view.titleOption.parentNode) {
+        this.selectpicker.view.titleOption.parentNode.removeChild(this.selectpicker.view.titleOption);
+      }
+
+      this.$element
+        .off(EVENT_KEY)
+        .removeData('selectpicker')
+        .removeClass('bs-select-hidden selectpicker');
+
+      $(window).off(EVENT_KEY + '.' + this.selectId);
+    }
+  };
+
+  // SELECTPICKER PLUGIN DEFINITION
+  // ==============================
+  function Plugin (option) {
+    // get the args of the outer function..
+    var args = arguments;
+    // The arguments of the function are explicitly re-defined from the argument list, because the shift causes them
+    // to get lost/corrupted in android 2.3 and IE9 #715 #775
+    var _option = option;
+
+    [].shift.apply(args);
+
+    // if the version was not set successfully
+    if (!version.success) {
+      // try to retreive it again
+      try {
+        version.full = ($.fn.dropdown.Constructor.VERSION || '').split(' ')[0].split('.');
+      } catch (err) {
+        // fall back to use BootstrapVersion if set
+        if (Selectpicker.BootstrapVersion) {
+          version.full = Selectpicker.BootstrapVersion.split(' ')[0].split('.');
+        } else {
+          version.full = [version.major, '0', '0'];
+
+          console.warn(
+            'There was an issue retrieving Bootstrap\'s version. ' +
+            'Ensure Bootstrap is being loaded before bootstrap-select and there is no namespace collision. ' +
+            'If loading Bootstrap asynchronously, the version may need to be manually specified via $.fn.selectpicker.Constructor.BootstrapVersion.',
+            err
+          );
+        }
+      }
+
+      version.major = version.full[0];
+      version.success = true;
+    }
+
+    if (version.major === '4') {
+      // some defaults need to be changed if using Bootstrap 4
+      // check to see if they have already been manually changed before forcing them to update
+      var toUpdate = [];
+
+      if (Selectpicker.DEFAULTS.style === classNames.BUTTONCLASS) toUpdate.push({ name: 'style', className: 'BUTTONCLASS' });
+      if (Selectpicker.DEFAULTS.iconBase === classNames.ICONBASE) toUpdate.push({ name: 'iconBase', className: 'ICONBASE' });
+      if (Selectpicker.DEFAULTS.tickIcon === classNames.TICKICON) toUpdate.push({ name: 'tickIcon', className: 'TICKICON' });
+
+      classNames.DIVIDER = 'dropdown-divider';
+      classNames.SHOW = 'show';
+      classNames.BUTTONCLASS = 'btn-light';
+      classNames.POPOVERHEADER = 'popover-header';
+      classNames.ICONBASE = '';
+      classNames.TICKICON = 'bs-ok-default';
+
+      for (var i = 0; i < toUpdate.length; i++) {
+        var option = toUpdate[i];
+        Selectpicker.DEFAULTS[option.name] = classNames[option.className];
+      }
+    }
+
+    var value;
+    var chain = this.each(function () {
+      var $this = $(this);
+      if ($this.is('select')) {
+        var data = $this.data('selectpicker'),
+            options = typeof _option == 'object' && _option;
+
+        if (!data) {
+          var dataAttributes = $this.data();
+
+          for (var dataAttr in dataAttributes) {
+            if (Object.prototype.hasOwnProperty.call(dataAttributes, dataAttr) && $.inArray(dataAttr, DISALLOWED_ATTRIBUTES) !== -1) {
+              delete dataAttributes[dataAttr];
+            }
+          }
+
+          var config = $.extend({}, Selectpicker.DEFAULTS, $.fn.selectpicker.defaults || {}, dataAttributes, options);
+          config.template = $.extend({}, Selectpicker.DEFAULTS.template, ($.fn.selectpicker.defaults ? $.fn.selectpicker.defaults.template : {}), dataAttributes.template, options.template);
+          $this.data('selectpicker', (data = new Selectpicker(this, config)));
+        } else if (options) {
+          for (var i in options) {
+            if (Object.prototype.hasOwnProperty.call(options, i)) {
+              data.options[i] = options[i];
+            }
+          }
+        }
+
+        if (typeof _option == 'string') {
+          if (data[_option] instanceof Function) {
+            value = data[_option].apply(data, args);
+          } else {
+            value = data.options[_option];
+          }
+        }
+      }
+    });
+
+    if (typeof value !== 'undefined') {
+      // noinspection JSUnusedAssignment
+      return value;
+    } else {
+      return chain;
+    }
+  }
+
+  var old = $.fn.selectpicker;
+  $.fn.selectpicker = Plugin;
+  $.fn.selectpicker.Constructor = Selectpicker;
+
+  // SELECTPICKER NO CONFLICT
+  // ========================
+  $.fn.selectpicker.noConflict = function () {
+    $.fn.selectpicker = old;
+    return this;
+  };
+
+  // get Bootstrap's keydown event handler for either Bootstrap 4 or Bootstrap 3
+  function keydownHandler () {
+    if ($.fn.dropdown) {
+      // wait to define until function is called in case Bootstrap isn't loaded yet
+      var bootstrapKeydown = $.fn.dropdown.Constructor._dataApiKeydownHandler || $.fn.dropdown.Constructor.prototype.keydown;
+      return bootstrapKeydown.apply(this, arguments);
+    }
+  }
+
+  $(document)
+    .off('keydown.bs.dropdown.data-api')
+    .on('keydown.bs.dropdown.data-api', ':not(.bootstrap-select) > [data-toggle="dropdown"]', keydownHandler)
+    .on('keydown.bs.dropdown.data-api', ':not(.bootstrap-select) > .dropdown-menu', keydownHandler)
+    .on('keydown' + EVENT_KEY, '.bootstrap-select [data-toggle="dropdown"], .bootstrap-select [role="listbox"], .bootstrap-select .bs-searchbox input', Selectpicker.prototype.keydown)
+    .on('focusin.modal', '.bootstrap-select [data-toggle="dropdown"], .bootstrap-select [role="listbox"], .bootstrap-select .bs-searchbox input', function (e) {
+      e.stopPropagation();
+    });
+
+  // SELECTPICKER DATA-API
+  // =====================
+  $(window).on('load' + EVENT_KEY + '.data-api', function () {
+    $('.selectpicker').each(function () {
+      var $selectpicker = $(this);
+      Plugin.call($selectpicker, $selectpicker.data());
+    })
+  });
+})(jQuery);
+
+
+}));
+//# sourceMappingURL=bootstrap-select.js.map
+
+/***/ }),
+
 /***/ "./node_modules/bootstrap/dist/js/bootstrap.js":
 /*!*****************************************************!*\
   !*** ./node_modules/bootstrap/dist/js/bootstrap.js ***!
@@ -2057,17 +5634,17 @@ document.addEventListener("dragover", function (event) {
 /***/ (function(module, exports, __webpack_require__) {
 
 /*!
-  * Bootstrap v4.4.1 (https://getbootstrap.com/)
-  * Copyright 2011-2019 The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)
-  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
+  * Bootstrap v4.5.2 (https://getbootstrap.com/)
+  * Copyright 2011-2020 The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)
+  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
   */
 (function (global, factory) {
    true ? factory(exports, __webpack_require__(/*! jquery */ "./node_modules/jquery/dist/jquery.js"), __webpack_require__(/*! popper.js */ "./node_modules/popper.js/dist/esm/popper.js")) :
   undefined;
 }(this, (function (exports, $, Popper) { 'use strict';
 
-  $ = $ && $.hasOwnProperty('default') ? $['default'] : $;
-  Popper = Popper && Popper.hasOwnProperty('default') ? Popper['default'] : Popper;
+  $ = $ && Object.prototype.hasOwnProperty.call($, 'default') ? $['default'] : $;
+  Popper = Popper && Object.prototype.hasOwnProperty.call(Popper, 'default') ? Popper['default'] : Popper;
 
   function _defineProperties(target, props) {
     for (var i = 0; i < props.length; i++) {
@@ -2085,53 +5662,22 @@ document.addEventListener("dragover", function (event) {
     return Constructor;
   }
 
-  function _defineProperty(obj, key, value) {
-    if (key in obj) {
-      Object.defineProperty(obj, key, {
-        value: value,
-        enumerable: true,
-        configurable: true,
-        writable: true
-      });
-    } else {
-      obj[key] = value;
-    }
+  function _extends() {
+    _extends = Object.assign || function (target) {
+      for (var i = 1; i < arguments.length; i++) {
+        var source = arguments[i];
 
-    return obj;
-  }
-
-  function ownKeys(object, enumerableOnly) {
-    var keys = Object.keys(object);
-
-    if (Object.getOwnPropertySymbols) {
-      var symbols = Object.getOwnPropertySymbols(object);
-      if (enumerableOnly) symbols = symbols.filter(function (sym) {
-        return Object.getOwnPropertyDescriptor(object, sym).enumerable;
-      });
-      keys.push.apply(keys, symbols);
-    }
-
-    return keys;
-  }
-
-  function _objectSpread2(target) {
-    for (var i = 1; i < arguments.length; i++) {
-      var source = arguments[i] != null ? arguments[i] : {};
-
-      if (i % 2) {
-        ownKeys(Object(source), true).forEach(function (key) {
-          _defineProperty(target, key, source[key]);
-        });
-      } else if (Object.getOwnPropertyDescriptors) {
-        Object.defineProperties(target, Object.getOwnPropertyDescriptors(source));
-      } else {
-        ownKeys(Object(source)).forEach(function (key) {
-          Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key));
-        });
+        for (var key in source) {
+          if (Object.prototype.hasOwnProperty.call(source, key)) {
+            target[key] = source[key];
+          }
+        }
       }
-    }
 
-    return target;
+      return target;
+    };
+
+    return _extends.apply(this, arguments);
   }
 
   function _inheritsLoose(subClass, superClass) {
@@ -2142,8 +5688,8 @@ document.addEventListener("dragover", function (event) {
 
   /**
    * --------------------------------------------------------------------------
-   * Bootstrap (v4.4.1): util.js
-   * Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
+   * Bootstrap (v4.5.2): util.js
+   * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
    * --------------------------------------------------------------------------
    */
   /**
@@ -2157,6 +5703,10 @@ document.addEventListener("dragover", function (event) {
   var MILLISECONDS_MULTIPLIER = 1000; // Shoutout AngusCroll (https://goo.gl/pxwQGp)
 
   function toType(obj) {
+    if (obj === null || typeof obj === 'undefined') {
+      return "" + obj;
+    }
+
     return {}.toString.call(obj).match(/\s([a-z]+)/i)[1].toLowerCase();
   }
 
@@ -2169,7 +5719,7 @@ document.addEventListener("dragover", function (event) {
           return event.handleObj.handler.apply(this, arguments); // eslint-disable-line prefer-rest-params
         }
 
-        return undefined; // eslint-disable-line no-undefined
+        return undefined;
       }
     };
   }
@@ -2319,33 +5869,25 @@ document.addEventListener("dragover", function (event) {
    */
 
   var NAME = 'alert';
-  var VERSION = '4.4.1';
+  var VERSION = '4.5.2';
   var DATA_KEY = 'bs.alert';
   var EVENT_KEY = "." + DATA_KEY;
   var DATA_API_KEY = '.data-api';
   var JQUERY_NO_CONFLICT = $.fn[NAME];
-  var Selector = {
-    DISMISS: '[data-dismiss="alert"]'
-  };
-  var Event = {
-    CLOSE: "close" + EVENT_KEY,
-    CLOSED: "closed" + EVENT_KEY,
-    CLICK_DATA_API: "click" + EVENT_KEY + DATA_API_KEY
-  };
-  var ClassName = {
-    ALERT: 'alert',
-    FADE: 'fade',
-    SHOW: 'show'
-  };
+  var SELECTOR_DISMISS = '[data-dismiss="alert"]';
+  var EVENT_CLOSE = "close" + EVENT_KEY;
+  var EVENT_CLOSED = "closed" + EVENT_KEY;
+  var EVENT_CLICK_DATA_API = "click" + EVENT_KEY + DATA_API_KEY;
+  var CLASS_NAME_ALERT = 'alert';
+  var CLASS_NAME_FADE = 'fade';
+  var CLASS_NAME_SHOW = 'show';
   /**
    * ------------------------------------------------------------------------
    * Class Definition
    * ------------------------------------------------------------------------
    */
 
-  var Alert =
-  /*#__PURE__*/
-  function () {
+  var Alert = /*#__PURE__*/function () {
     function Alert(element) {
       this._element = element;
     } // Getters
@@ -2385,14 +5927,14 @@ document.addEventListener("dragover", function (event) {
       }
 
       if (!parent) {
-        parent = $(element).closest("." + ClassName.ALERT)[0];
+        parent = $(element).closest("." + CLASS_NAME_ALERT)[0];
       }
 
       return parent;
     };
 
     _proto._triggerCloseEvent = function _triggerCloseEvent(element) {
-      var closeEvent = $.Event(Event.CLOSE);
+      var closeEvent = $.Event(EVENT_CLOSE);
       $(element).trigger(closeEvent);
       return closeEvent;
     };
@@ -2400,9 +5942,9 @@ document.addEventListener("dragover", function (event) {
     _proto._removeElement = function _removeElement(element) {
       var _this = this;
 
-      $(element).removeClass(ClassName.SHOW);
+      $(element).removeClass(CLASS_NAME_SHOW);
 
-      if (!$(element).hasClass(ClassName.FADE)) {
+      if (!$(element).hasClass(CLASS_NAME_FADE)) {
         this._destroyElement(element);
 
         return;
@@ -2415,7 +5957,7 @@ document.addEventListener("dragover", function (event) {
     };
 
     _proto._destroyElement = function _destroyElement(element) {
-      $(element).detach().trigger(Event.CLOSED).remove();
+      $(element).detach().trigger(EVENT_CLOSED).remove();
     } // Static
     ;
 
@@ -2461,7 +6003,7 @@ document.addEventListener("dragover", function (event) {
    */
 
 
-  $(document).on(Event.CLICK_DATA_API, Selector.DISMISS, Alert._handleDismiss(new Alert()));
+  $(document).on(EVENT_CLICK_DATA_API, SELECTOR_DISMISS, Alert._handleDismiss(new Alert()));
   /**
    * ------------------------------------------------------------------------
    * jQuery
@@ -2483,39 +6025,31 @@ document.addEventListener("dragover", function (event) {
    */
 
   var NAME$1 = 'button';
-  var VERSION$1 = '4.4.1';
+  var VERSION$1 = '4.5.2';
   var DATA_KEY$1 = 'bs.button';
   var EVENT_KEY$1 = "." + DATA_KEY$1;
   var DATA_API_KEY$1 = '.data-api';
   var JQUERY_NO_CONFLICT$1 = $.fn[NAME$1];
-  var ClassName$1 = {
-    ACTIVE: 'active',
-    BUTTON: 'btn',
-    FOCUS: 'focus'
-  };
-  var Selector$1 = {
-    DATA_TOGGLE_CARROT: '[data-toggle^="button"]',
-    DATA_TOGGLES: '[data-toggle="buttons"]',
-    DATA_TOGGLE: '[data-toggle="button"]',
-    DATA_TOGGLES_BUTTONS: '[data-toggle="buttons"] .btn',
-    INPUT: 'input:not([type="hidden"])',
-    ACTIVE: '.active',
-    BUTTON: '.btn'
-  };
-  var Event$1 = {
-    CLICK_DATA_API: "click" + EVENT_KEY$1 + DATA_API_KEY$1,
-    FOCUS_BLUR_DATA_API: "focus" + EVENT_KEY$1 + DATA_API_KEY$1 + " " + ("blur" + EVENT_KEY$1 + DATA_API_KEY$1),
-    LOAD_DATA_API: "load" + EVENT_KEY$1 + DATA_API_KEY$1
-  };
+  var CLASS_NAME_ACTIVE = 'active';
+  var CLASS_NAME_BUTTON = 'btn';
+  var CLASS_NAME_FOCUS = 'focus';
+  var SELECTOR_DATA_TOGGLE_CARROT = '[data-toggle^="button"]';
+  var SELECTOR_DATA_TOGGLES = '[data-toggle="buttons"]';
+  var SELECTOR_DATA_TOGGLE = '[data-toggle="button"]';
+  var SELECTOR_DATA_TOGGLES_BUTTONS = '[data-toggle="buttons"] .btn';
+  var SELECTOR_INPUT = 'input:not([type="hidden"])';
+  var SELECTOR_ACTIVE = '.active';
+  var SELECTOR_BUTTON = '.btn';
+  var EVENT_CLICK_DATA_API$1 = "click" + EVENT_KEY$1 + DATA_API_KEY$1;
+  var EVENT_FOCUS_BLUR_DATA_API = "focus" + EVENT_KEY$1 + DATA_API_KEY$1 + " " + ("blur" + EVENT_KEY$1 + DATA_API_KEY$1);
+  var EVENT_LOAD_DATA_API = "load" + EVENT_KEY$1 + DATA_API_KEY$1;
   /**
    * ------------------------------------------------------------------------
    * Class Definition
    * ------------------------------------------------------------------------
    */
 
-  var Button =
-  /*#__PURE__*/
-  function () {
+  var Button = /*#__PURE__*/function () {
     function Button(element) {
       this._element = element;
     } // Getters
@@ -2527,33 +6061,30 @@ document.addEventListener("dragover", function (event) {
     _proto.toggle = function toggle() {
       var triggerChangeEvent = true;
       var addAriaPressed = true;
-      var rootElement = $(this._element).closest(Selector$1.DATA_TOGGLES)[0];
+      var rootElement = $(this._element).closest(SELECTOR_DATA_TOGGLES)[0];
 
       if (rootElement) {
-        var input = this._element.querySelector(Selector$1.INPUT);
+        var input = this._element.querySelector(SELECTOR_INPUT);
 
         if (input) {
           if (input.type === 'radio') {
-            if (input.checked && this._element.classList.contains(ClassName$1.ACTIVE)) {
+            if (input.checked && this._element.classList.contains(CLASS_NAME_ACTIVE)) {
               triggerChangeEvent = false;
             } else {
-              var activeElement = rootElement.querySelector(Selector$1.ACTIVE);
+              var activeElement = rootElement.querySelector(SELECTOR_ACTIVE);
 
               if (activeElement) {
-                $(activeElement).removeClass(ClassName$1.ACTIVE);
+                $(activeElement).removeClass(CLASS_NAME_ACTIVE);
               }
             }
-          } else if (input.type === 'checkbox') {
-            if (this._element.tagName === 'LABEL' && input.checked === this._element.classList.contains(ClassName$1.ACTIVE)) {
-              triggerChangeEvent = false;
-            }
-          } else {
-            // if it's not a radio button or checkbox don't add a pointless/invalid checked property to the input
-            triggerChangeEvent = false;
           }
 
           if (triggerChangeEvent) {
-            input.checked = !this._element.classList.contains(ClassName$1.ACTIVE);
+            // if it's not a radio button or checkbox don't add a pointless/invalid checked property to the input
+            if (input.type === 'checkbox' || input.type === 'radio') {
+              input.checked = !this._element.classList.contains(CLASS_NAME_ACTIVE);
+            }
+
             $(input).trigger('change');
           }
 
@@ -2564,11 +6095,11 @@ document.addEventListener("dragover", function (event) {
 
       if (!(this._element.hasAttribute('disabled') || this._element.classList.contains('disabled'))) {
         if (addAriaPressed) {
-          this._element.setAttribute('aria-pressed', !this._element.classList.contains(ClassName$1.ACTIVE));
+          this._element.setAttribute('aria-pressed', !this._element.classList.contains(CLASS_NAME_ACTIVE));
         }
 
         if (triggerChangeEvent) {
-          $(this._element).toggleClass(ClassName$1.ACTIVE);
+          $(this._element).toggleClass(CLASS_NAME_ACTIVE);
         }
       }
     };
@@ -2610,17 +6141,18 @@ document.addEventListener("dragover", function (event) {
    */
 
 
-  $(document).on(Event$1.CLICK_DATA_API, Selector$1.DATA_TOGGLE_CARROT, function (event) {
+  $(document).on(EVENT_CLICK_DATA_API$1, SELECTOR_DATA_TOGGLE_CARROT, function (event) {
     var button = event.target;
+    var initialButton = button;
 
-    if (!$(button).hasClass(ClassName$1.BUTTON)) {
-      button = $(button).closest(Selector$1.BUTTON)[0];
+    if (!$(button).hasClass(CLASS_NAME_BUTTON)) {
+      button = $(button).closest(SELECTOR_BUTTON)[0];
     }
 
     if (!button || button.hasAttribute('disabled') || button.classList.contains('disabled')) {
       event.preventDefault(); // work around Firefox bug #1540995
     } else {
-      var inputBtn = button.querySelector(Selector$1.INPUT);
+      var inputBtn = button.querySelector(SELECTOR_INPUT);
 
       if (inputBtn && (inputBtn.hasAttribute('disabled') || inputBtn.classList.contains('disabled'))) {
         event.preventDefault(); // work around Firefox bug #1540995
@@ -2628,38 +6160,40 @@ document.addEventListener("dragover", function (event) {
         return;
       }
 
-      Button._jQueryInterface.call($(button), 'toggle');
+      if (initialButton.tagName !== 'LABEL' || inputBtn && inputBtn.type !== 'checkbox') {
+        Button._jQueryInterface.call($(button), 'toggle');
+      }
     }
-  }).on(Event$1.FOCUS_BLUR_DATA_API, Selector$1.DATA_TOGGLE_CARROT, function (event) {
-    var button = $(event.target).closest(Selector$1.BUTTON)[0];
-    $(button).toggleClass(ClassName$1.FOCUS, /^focus(in)?$/.test(event.type));
+  }).on(EVENT_FOCUS_BLUR_DATA_API, SELECTOR_DATA_TOGGLE_CARROT, function (event) {
+    var button = $(event.target).closest(SELECTOR_BUTTON)[0];
+    $(button).toggleClass(CLASS_NAME_FOCUS, /^focus(in)?$/.test(event.type));
   });
-  $(window).on(Event$1.LOAD_DATA_API, function () {
+  $(window).on(EVENT_LOAD_DATA_API, function () {
     // ensure correct active class is set to match the controls' actual values/states
     // find all checkboxes/readio buttons inside data-toggle groups
-    var buttons = [].slice.call(document.querySelectorAll(Selector$1.DATA_TOGGLES_BUTTONS));
+    var buttons = [].slice.call(document.querySelectorAll(SELECTOR_DATA_TOGGLES_BUTTONS));
 
     for (var i = 0, len = buttons.length; i < len; i++) {
       var button = buttons[i];
-      var input = button.querySelector(Selector$1.INPUT);
+      var input = button.querySelector(SELECTOR_INPUT);
 
       if (input.checked || input.hasAttribute('checked')) {
-        button.classList.add(ClassName$1.ACTIVE);
+        button.classList.add(CLASS_NAME_ACTIVE);
       } else {
-        button.classList.remove(ClassName$1.ACTIVE);
+        button.classList.remove(CLASS_NAME_ACTIVE);
       }
     } // find all button toggles
 
 
-    buttons = [].slice.call(document.querySelectorAll(Selector$1.DATA_TOGGLE));
+    buttons = [].slice.call(document.querySelectorAll(SELECTOR_DATA_TOGGLE));
 
     for (var _i = 0, _len = buttons.length; _i < _len; _i++) {
       var _button = buttons[_i];
 
       if (_button.getAttribute('aria-pressed') === 'true') {
-        _button.classList.add(ClassName$1.ACTIVE);
+        _button.classList.add(CLASS_NAME_ACTIVE);
       } else {
-        _button.classList.remove(ClassName$1.ACTIVE);
+        _button.classList.remove(CLASS_NAME_ACTIVE);
       }
     }
   });
@@ -2684,7 +6218,7 @@ document.addEventListener("dragover", function (event) {
    */
 
   var NAME$2 = 'carousel';
-  var VERSION$2 = '4.4.1';
+  var VERSION$2 = '4.5.2';
   var DATA_KEY$2 = 'bs.carousel';
   var EVENT_KEY$2 = "." + DATA_KEY$2;
   var DATA_API_KEY$2 = '.data-api';
@@ -2712,48 +6246,39 @@ document.addEventListener("dragover", function (event) {
     wrap: 'boolean',
     touch: 'boolean'
   };
-  var Direction = {
-    NEXT: 'next',
-    PREV: 'prev',
-    LEFT: 'left',
-    RIGHT: 'right'
-  };
-  var Event$2 = {
-    SLIDE: "slide" + EVENT_KEY$2,
-    SLID: "slid" + EVENT_KEY$2,
-    KEYDOWN: "keydown" + EVENT_KEY$2,
-    MOUSEENTER: "mouseenter" + EVENT_KEY$2,
-    MOUSELEAVE: "mouseleave" + EVENT_KEY$2,
-    TOUCHSTART: "touchstart" + EVENT_KEY$2,
-    TOUCHMOVE: "touchmove" + EVENT_KEY$2,
-    TOUCHEND: "touchend" + EVENT_KEY$2,
-    POINTERDOWN: "pointerdown" + EVENT_KEY$2,
-    POINTERUP: "pointerup" + EVENT_KEY$2,
-    DRAG_START: "dragstart" + EVENT_KEY$2,
-    LOAD_DATA_API: "load" + EVENT_KEY$2 + DATA_API_KEY$2,
-    CLICK_DATA_API: "click" + EVENT_KEY$2 + DATA_API_KEY$2
-  };
-  var ClassName$2 = {
-    CAROUSEL: 'carousel',
-    ACTIVE: 'active',
-    SLIDE: 'slide',
-    RIGHT: 'carousel-item-right',
-    LEFT: 'carousel-item-left',
-    NEXT: 'carousel-item-next',
-    PREV: 'carousel-item-prev',
-    ITEM: 'carousel-item',
-    POINTER_EVENT: 'pointer-event'
-  };
-  var Selector$2 = {
-    ACTIVE: '.active',
-    ACTIVE_ITEM: '.active.carousel-item',
-    ITEM: '.carousel-item',
-    ITEM_IMG: '.carousel-item img',
-    NEXT_PREV: '.carousel-item-next, .carousel-item-prev',
-    INDICATORS: '.carousel-indicators',
-    DATA_SLIDE: '[data-slide], [data-slide-to]',
-    DATA_RIDE: '[data-ride="carousel"]'
-  };
+  var DIRECTION_NEXT = 'next';
+  var DIRECTION_PREV = 'prev';
+  var DIRECTION_LEFT = 'left';
+  var DIRECTION_RIGHT = 'right';
+  var EVENT_SLIDE = "slide" + EVENT_KEY$2;
+  var EVENT_SLID = "slid" + EVENT_KEY$2;
+  var EVENT_KEYDOWN = "keydown" + EVENT_KEY$2;
+  var EVENT_MOUSEENTER = "mouseenter" + EVENT_KEY$2;
+  var EVENT_MOUSELEAVE = "mouseleave" + EVENT_KEY$2;
+  var EVENT_TOUCHSTART = "touchstart" + EVENT_KEY$2;
+  var EVENT_TOUCHMOVE = "touchmove" + EVENT_KEY$2;
+  var EVENT_TOUCHEND = "touchend" + EVENT_KEY$2;
+  var EVENT_POINTERDOWN = "pointerdown" + EVENT_KEY$2;
+  var EVENT_POINTERUP = "pointerup" + EVENT_KEY$2;
+  var EVENT_DRAG_START = "dragstart" + EVENT_KEY$2;
+  var EVENT_LOAD_DATA_API$1 = "load" + EVENT_KEY$2 + DATA_API_KEY$2;
+  var EVENT_CLICK_DATA_API$2 = "click" + EVENT_KEY$2 + DATA_API_KEY$2;
+  var CLASS_NAME_CAROUSEL = 'carousel';
+  var CLASS_NAME_ACTIVE$1 = 'active';
+  var CLASS_NAME_SLIDE = 'slide';
+  var CLASS_NAME_RIGHT = 'carousel-item-right';
+  var CLASS_NAME_LEFT = 'carousel-item-left';
+  var CLASS_NAME_NEXT = 'carousel-item-next';
+  var CLASS_NAME_PREV = 'carousel-item-prev';
+  var CLASS_NAME_POINTER_EVENT = 'pointer-event';
+  var SELECTOR_ACTIVE$1 = '.active';
+  var SELECTOR_ACTIVE_ITEM = '.active.carousel-item';
+  var SELECTOR_ITEM = '.carousel-item';
+  var SELECTOR_ITEM_IMG = '.carousel-item img';
+  var SELECTOR_NEXT_PREV = '.carousel-item-next, .carousel-item-prev';
+  var SELECTOR_INDICATORS = '.carousel-indicators';
+  var SELECTOR_DATA_SLIDE = '[data-slide], [data-slide-to]';
+  var SELECTOR_DATA_RIDE = '[data-ride="carousel"]';
   var PointerType = {
     TOUCH: 'touch',
     PEN: 'pen'
@@ -2764,9 +6289,7 @@ document.addEventListener("dragover", function (event) {
    * ------------------------------------------------------------------------
    */
 
-  var Carousel =
-  /*#__PURE__*/
-  function () {
+  var Carousel = /*#__PURE__*/function () {
     function Carousel(element, config) {
       this._items = null;
       this._interval = null;
@@ -2778,7 +6301,7 @@ document.addEventListener("dragover", function (event) {
       this.touchDeltaX = 0;
       this._config = this._getConfig(config);
       this._element = element;
-      this._indicatorsElement = this._element.querySelector(Selector$2.INDICATORS);
+      this._indicatorsElement = this._element.querySelector(SELECTOR_INDICATORS);
       this._touchSupported = 'ontouchstart' in document.documentElement || navigator.maxTouchPoints > 0;
       this._pointerEvent = Boolean(window.PointerEvent || window.MSPointerEvent);
 
@@ -2791,7 +6314,7 @@ document.addEventListener("dragover", function (event) {
     // Public
     _proto.next = function next() {
       if (!this._isSliding) {
-        this._slide(Direction.NEXT);
+        this._slide(DIRECTION_NEXT);
       }
     };
 
@@ -2805,7 +6328,7 @@ document.addEventListener("dragover", function (event) {
 
     _proto.prev = function prev() {
       if (!this._isSliding) {
-        this._slide(Direction.PREV);
+        this._slide(DIRECTION_PREV);
       }
     };
 
@@ -2814,7 +6337,7 @@ document.addEventListener("dragover", function (event) {
         this._isPaused = true;
       }
 
-      if (this._element.querySelector(Selector$2.NEXT_PREV)) {
+      if (this._element.querySelector(SELECTOR_NEXT_PREV)) {
         Util.triggerTransitionEnd(this._element);
         this.cycle(true);
       }
@@ -2841,7 +6364,7 @@ document.addEventListener("dragover", function (event) {
     _proto.to = function to(index) {
       var _this = this;
 
-      this._activeElement = this._element.querySelector(Selector$2.ACTIVE_ITEM);
+      this._activeElement = this._element.querySelector(SELECTOR_ACTIVE_ITEM);
 
       var activeIndex = this._getItemIndex(this._activeElement);
 
@@ -2850,7 +6373,7 @@ document.addEventListener("dragover", function (event) {
       }
 
       if (this._isSliding) {
-        $(this._element).one(Event$2.SLID, function () {
+        $(this._element).one(EVENT_SLID, function () {
           return _this.to(index);
         });
         return;
@@ -2862,7 +6385,7 @@ document.addEventListener("dragover", function (event) {
         return;
       }
 
-      var direction = index > activeIndex ? Direction.NEXT : Direction.PREV;
+      var direction = index > activeIndex ? DIRECTION_NEXT : DIRECTION_PREV;
 
       this._slide(direction, this._items[index]);
     };
@@ -2882,7 +6405,7 @@ document.addEventListener("dragover", function (event) {
     ;
 
     _proto._getConfig = function _getConfig(config) {
-      config = _objectSpread2({}, Default, {}, config);
+      config = _extends({}, Default, config);
       Util.typeCheckConfig(NAME$2, config, DefaultType);
       return config;
     };
@@ -2911,15 +6434,15 @@ document.addEventListener("dragover", function (event) {
       var _this2 = this;
 
       if (this._config.keyboard) {
-        $(this._element).on(Event$2.KEYDOWN, function (event) {
+        $(this._element).on(EVENT_KEYDOWN, function (event) {
           return _this2._keydown(event);
         });
       }
 
       if (this._config.pause === 'hover') {
-        $(this._element).on(Event$2.MOUSEENTER, function (event) {
+        $(this._element).on(EVENT_MOUSEENTER, function (event) {
           return _this2.pause(event);
-        }).on(Event$2.MOUSELEAVE, function (event) {
+        }).on(EVENT_MOUSELEAVE, function (event) {
           return _this2.cycle(event);
         });
       }
@@ -2980,27 +6503,27 @@ document.addEventListener("dragover", function (event) {
         }
       };
 
-      $(this._element.querySelectorAll(Selector$2.ITEM_IMG)).on(Event$2.DRAG_START, function (e) {
+      $(this._element.querySelectorAll(SELECTOR_ITEM_IMG)).on(EVENT_DRAG_START, function (e) {
         return e.preventDefault();
       });
 
       if (this._pointerEvent) {
-        $(this._element).on(Event$2.POINTERDOWN, function (event) {
+        $(this._element).on(EVENT_POINTERDOWN, function (event) {
           return start(event);
         });
-        $(this._element).on(Event$2.POINTERUP, function (event) {
+        $(this._element).on(EVENT_POINTERUP, function (event) {
           return end(event);
         });
 
-        this._element.classList.add(ClassName$2.POINTER_EVENT);
+        this._element.classList.add(CLASS_NAME_POINTER_EVENT);
       } else {
-        $(this._element).on(Event$2.TOUCHSTART, function (event) {
+        $(this._element).on(EVENT_TOUCHSTART, function (event) {
           return start(event);
         });
-        $(this._element).on(Event$2.TOUCHMOVE, function (event) {
+        $(this._element).on(EVENT_TOUCHMOVE, function (event) {
           return move(event);
         });
-        $(this._element).on(Event$2.TOUCHEND, function (event) {
+        $(this._element).on(EVENT_TOUCHEND, function (event) {
           return end(event);
         });
       }
@@ -3025,13 +6548,13 @@ document.addEventListener("dragover", function (event) {
     };
 
     _proto._getItemIndex = function _getItemIndex(element) {
-      this._items = element && element.parentNode ? [].slice.call(element.parentNode.querySelectorAll(Selector$2.ITEM)) : [];
+      this._items = element && element.parentNode ? [].slice.call(element.parentNode.querySelectorAll(SELECTOR_ITEM)) : [];
       return this._items.indexOf(element);
     };
 
     _proto._getItemByDirection = function _getItemByDirection(direction, activeElement) {
-      var isNextDirection = direction === Direction.NEXT;
-      var isPrevDirection = direction === Direction.PREV;
+      var isNextDirection = direction === DIRECTION_NEXT;
+      var isPrevDirection = direction === DIRECTION_PREV;
 
       var activeIndex = this._getItemIndex(activeElement);
 
@@ -3042,7 +6565,7 @@ document.addEventListener("dragover", function (event) {
         return activeElement;
       }
 
-      var delta = direction === Direction.PREV ? -1 : 1;
+      var delta = direction === DIRECTION_PREV ? -1 : 1;
       var itemIndex = (activeIndex + delta) % this._items.length;
       return itemIndex === -1 ? this._items[this._items.length - 1] : this._items[itemIndex];
     };
@@ -3050,9 +6573,9 @@ document.addEventListener("dragover", function (event) {
     _proto._triggerSlideEvent = function _triggerSlideEvent(relatedTarget, eventDirectionName) {
       var targetIndex = this._getItemIndex(relatedTarget);
 
-      var fromIndex = this._getItemIndex(this._element.querySelector(Selector$2.ACTIVE_ITEM));
+      var fromIndex = this._getItemIndex(this._element.querySelector(SELECTOR_ACTIVE_ITEM));
 
-      var slideEvent = $.Event(Event$2.SLIDE, {
+      var slideEvent = $.Event(EVENT_SLIDE, {
         relatedTarget: relatedTarget,
         direction: eventDirectionName,
         from: fromIndex,
@@ -3064,13 +6587,13 @@ document.addEventListener("dragover", function (event) {
 
     _proto._setActiveIndicatorElement = function _setActiveIndicatorElement(element) {
       if (this._indicatorsElement) {
-        var indicators = [].slice.call(this._indicatorsElement.querySelectorAll(Selector$2.ACTIVE));
-        $(indicators).removeClass(ClassName$2.ACTIVE);
+        var indicators = [].slice.call(this._indicatorsElement.querySelectorAll(SELECTOR_ACTIVE$1));
+        $(indicators).removeClass(CLASS_NAME_ACTIVE$1);
 
         var nextIndicator = this._indicatorsElement.children[this._getItemIndex(element)];
 
         if (nextIndicator) {
-          $(nextIndicator).addClass(ClassName$2.ACTIVE);
+          $(nextIndicator).addClass(CLASS_NAME_ACTIVE$1);
         }
       }
     };
@@ -3078,7 +6601,7 @@ document.addEventListener("dragover", function (event) {
     _proto._slide = function _slide(direction, element) {
       var _this4 = this;
 
-      var activeElement = this._element.querySelector(Selector$2.ACTIVE_ITEM);
+      var activeElement = this._element.querySelector(SELECTOR_ACTIVE_ITEM);
 
       var activeElementIndex = this._getItemIndex(activeElement);
 
@@ -3091,17 +6614,17 @@ document.addEventListener("dragover", function (event) {
       var orderClassName;
       var eventDirectionName;
 
-      if (direction === Direction.NEXT) {
-        directionalClassName = ClassName$2.LEFT;
-        orderClassName = ClassName$2.NEXT;
-        eventDirectionName = Direction.LEFT;
+      if (direction === DIRECTION_NEXT) {
+        directionalClassName = CLASS_NAME_LEFT;
+        orderClassName = CLASS_NAME_NEXT;
+        eventDirectionName = DIRECTION_LEFT;
       } else {
-        directionalClassName = ClassName$2.RIGHT;
-        orderClassName = ClassName$2.PREV;
-        eventDirectionName = Direction.RIGHT;
+        directionalClassName = CLASS_NAME_RIGHT;
+        orderClassName = CLASS_NAME_PREV;
+        eventDirectionName = DIRECTION_RIGHT;
       }
 
-      if (nextElement && $(nextElement).hasClass(ClassName$2.ACTIVE)) {
+      if (nextElement && $(nextElement).hasClass(CLASS_NAME_ACTIVE$1)) {
         this._isSliding = false;
         return;
       }
@@ -3125,14 +6648,14 @@ document.addEventListener("dragover", function (event) {
 
       this._setActiveIndicatorElement(nextElement);
 
-      var slidEvent = $.Event(Event$2.SLID, {
+      var slidEvent = $.Event(EVENT_SLID, {
         relatedTarget: nextElement,
         direction: eventDirectionName,
         from: activeElementIndex,
         to: nextElementIndex
       });
 
-      if ($(this._element).hasClass(ClassName$2.SLIDE)) {
+      if ($(this._element).hasClass(CLASS_NAME_SLIDE)) {
         $(nextElement).addClass(orderClassName);
         Util.reflow(nextElement);
         $(activeElement).addClass(directionalClassName);
@@ -3148,16 +6671,16 @@ document.addEventListener("dragover", function (event) {
 
         var transitionDuration = Util.getTransitionDurationFromElement(activeElement);
         $(activeElement).one(Util.TRANSITION_END, function () {
-          $(nextElement).removeClass(directionalClassName + " " + orderClassName).addClass(ClassName$2.ACTIVE);
-          $(activeElement).removeClass(ClassName$2.ACTIVE + " " + orderClassName + " " + directionalClassName);
+          $(nextElement).removeClass(directionalClassName + " " + orderClassName).addClass(CLASS_NAME_ACTIVE$1);
+          $(activeElement).removeClass(CLASS_NAME_ACTIVE$1 + " " + orderClassName + " " + directionalClassName);
           _this4._isSliding = false;
           setTimeout(function () {
             return $(_this4._element).trigger(slidEvent);
           }, 0);
         }).emulateTransitionEnd(transitionDuration);
       } else {
-        $(activeElement).removeClass(ClassName$2.ACTIVE);
-        $(nextElement).addClass(ClassName$2.ACTIVE);
+        $(activeElement).removeClass(CLASS_NAME_ACTIVE$1);
+        $(nextElement).addClass(CLASS_NAME_ACTIVE$1);
         this._isSliding = false;
         $(this._element).trigger(slidEvent);
       }
@@ -3172,10 +6695,10 @@ document.addEventListener("dragover", function (event) {
       return this.each(function () {
         var data = $(this).data(DATA_KEY$2);
 
-        var _config = _objectSpread2({}, Default, {}, $(this).data());
+        var _config = _extends({}, Default, $(this).data());
 
         if (typeof config === 'object') {
-          _config = _objectSpread2({}, _config, {}, config);
+          _config = _extends({}, _config, config);
         }
 
         var action = typeof config === 'string' ? config : _config.slide;
@@ -3209,11 +6732,11 @@ document.addEventListener("dragover", function (event) {
 
       var target = $(selector)[0];
 
-      if (!target || !$(target).hasClass(ClassName$2.CAROUSEL)) {
+      if (!target || !$(target).hasClass(CLASS_NAME_CAROUSEL)) {
         return;
       }
 
-      var config = _objectSpread2({}, $(target).data(), {}, $(this).data());
+      var config = _extends({}, $(target).data(), $(this).data());
 
       var slideIndex = this.getAttribute('data-slide-to');
 
@@ -3251,9 +6774,9 @@ document.addEventListener("dragover", function (event) {
    */
 
 
-  $(document).on(Event$2.CLICK_DATA_API, Selector$2.DATA_SLIDE, Carousel._dataApiClickHandler);
-  $(window).on(Event$2.LOAD_DATA_API, function () {
-    var carousels = [].slice.call(document.querySelectorAll(Selector$2.DATA_RIDE));
+  $(document).on(EVENT_CLICK_DATA_API$2, SELECTOR_DATA_SLIDE, Carousel._dataApiClickHandler);
+  $(window).on(EVENT_LOAD_DATA_API$1, function () {
+    var carousels = [].slice.call(document.querySelectorAll(SELECTOR_DATA_RIDE));
 
     for (var i = 0, len = carousels.length; i < len; i++) {
       var $carousel = $(carousels[i]);
@@ -3282,7 +6805,7 @@ document.addEventListener("dragover", function (event) {
    */
 
   var NAME$3 = 'collapse';
-  var VERSION$3 = '4.4.1';
+  var VERSION$3 = '4.5.2';
   var DATA_KEY$3 = 'bs.collapse';
   var EVENT_KEY$3 = "." + DATA_KEY$3;
   var DATA_API_KEY$3 = '.data-api';
@@ -3295,42 +6818,32 @@ document.addEventListener("dragover", function (event) {
     toggle: 'boolean',
     parent: '(string|element)'
   };
-  var Event$3 = {
-    SHOW: "show" + EVENT_KEY$3,
-    SHOWN: "shown" + EVENT_KEY$3,
-    HIDE: "hide" + EVENT_KEY$3,
-    HIDDEN: "hidden" + EVENT_KEY$3,
-    CLICK_DATA_API: "click" + EVENT_KEY$3 + DATA_API_KEY$3
-  };
-  var ClassName$3 = {
-    SHOW: 'show',
-    COLLAPSE: 'collapse',
-    COLLAPSING: 'collapsing',
-    COLLAPSED: 'collapsed'
-  };
-  var Dimension = {
-    WIDTH: 'width',
-    HEIGHT: 'height'
-  };
-  var Selector$3 = {
-    ACTIVES: '.show, .collapsing',
-    DATA_TOGGLE: '[data-toggle="collapse"]'
-  };
+  var EVENT_SHOW = "show" + EVENT_KEY$3;
+  var EVENT_SHOWN = "shown" + EVENT_KEY$3;
+  var EVENT_HIDE = "hide" + EVENT_KEY$3;
+  var EVENT_HIDDEN = "hidden" + EVENT_KEY$3;
+  var EVENT_CLICK_DATA_API$3 = "click" + EVENT_KEY$3 + DATA_API_KEY$3;
+  var CLASS_NAME_SHOW$1 = 'show';
+  var CLASS_NAME_COLLAPSE = 'collapse';
+  var CLASS_NAME_COLLAPSING = 'collapsing';
+  var CLASS_NAME_COLLAPSED = 'collapsed';
+  var DIMENSION_WIDTH = 'width';
+  var DIMENSION_HEIGHT = 'height';
+  var SELECTOR_ACTIVES = '.show, .collapsing';
+  var SELECTOR_DATA_TOGGLE$1 = '[data-toggle="collapse"]';
   /**
    * ------------------------------------------------------------------------
    * Class Definition
    * ------------------------------------------------------------------------
    */
 
-  var Collapse =
-  /*#__PURE__*/
-  function () {
+  var Collapse = /*#__PURE__*/function () {
     function Collapse(element, config) {
       this._isTransitioning = false;
       this._element = element;
       this._config = this._getConfig(config);
       this._triggerArray = [].slice.call(document.querySelectorAll("[data-toggle=\"collapse\"][href=\"#" + element.id + "\"]," + ("[data-toggle=\"collapse\"][data-target=\"#" + element.id + "\"]")));
-      var toggleList = [].slice.call(document.querySelectorAll(Selector$3.DATA_TOGGLE));
+      var toggleList = [].slice.call(document.querySelectorAll(SELECTOR_DATA_TOGGLE$1));
 
       for (var i = 0, len = toggleList.length; i < len; i++) {
         var elem = toggleList[i];
@@ -3362,7 +6875,7 @@ document.addEventListener("dragover", function (event) {
 
     // Public
     _proto.toggle = function toggle() {
-      if ($(this._element).hasClass(ClassName$3.SHOW)) {
+      if ($(this._element).hasClass(CLASS_NAME_SHOW$1)) {
         this.hide();
       } else {
         this.show();
@@ -3372,7 +6885,7 @@ document.addEventListener("dragover", function (event) {
     _proto.show = function show() {
       var _this = this;
 
-      if (this._isTransitioning || $(this._element).hasClass(ClassName$3.SHOW)) {
+      if (this._isTransitioning || $(this._element).hasClass(CLASS_NAME_SHOW$1)) {
         return;
       }
 
@@ -3380,12 +6893,12 @@ document.addEventListener("dragover", function (event) {
       var activesData;
 
       if (this._parent) {
-        actives = [].slice.call(this._parent.querySelectorAll(Selector$3.ACTIVES)).filter(function (elem) {
+        actives = [].slice.call(this._parent.querySelectorAll(SELECTOR_ACTIVES)).filter(function (elem) {
           if (typeof _this._config.parent === 'string') {
             return elem.getAttribute('data-parent') === _this._config.parent;
           }
 
-          return elem.classList.contains(ClassName$3.COLLAPSE);
+          return elem.classList.contains(CLASS_NAME_COLLAPSE);
         });
 
         if (actives.length === 0) {
@@ -3401,7 +6914,7 @@ document.addEventListener("dragover", function (event) {
         }
       }
 
-      var startEvent = $.Event(Event$3.SHOW);
+      var startEvent = $.Event(EVENT_SHOW);
       $(this._element).trigger(startEvent);
 
       if (startEvent.isDefaultPrevented()) {
@@ -3418,22 +6931,22 @@ document.addEventListener("dragover", function (event) {
 
       var dimension = this._getDimension();
 
-      $(this._element).removeClass(ClassName$3.COLLAPSE).addClass(ClassName$3.COLLAPSING);
+      $(this._element).removeClass(CLASS_NAME_COLLAPSE).addClass(CLASS_NAME_COLLAPSING);
       this._element.style[dimension] = 0;
 
       if (this._triggerArray.length) {
-        $(this._triggerArray).removeClass(ClassName$3.COLLAPSED).attr('aria-expanded', true);
+        $(this._triggerArray).removeClass(CLASS_NAME_COLLAPSED).attr('aria-expanded', true);
       }
 
       this.setTransitioning(true);
 
       var complete = function complete() {
-        $(_this._element).removeClass(ClassName$3.COLLAPSING).addClass(ClassName$3.COLLAPSE).addClass(ClassName$3.SHOW);
+        $(_this._element).removeClass(CLASS_NAME_COLLAPSING).addClass(CLASS_NAME_COLLAPSE + " " + CLASS_NAME_SHOW$1);
         _this._element.style[dimension] = '';
 
         _this.setTransitioning(false);
 
-        $(_this._element).trigger(Event$3.SHOWN);
+        $(_this._element).trigger(EVENT_SHOWN);
       };
 
       var capitalizedDimension = dimension[0].toUpperCase() + dimension.slice(1);
@@ -3446,11 +6959,11 @@ document.addEventListener("dragover", function (event) {
     _proto.hide = function hide() {
       var _this2 = this;
 
-      if (this._isTransitioning || !$(this._element).hasClass(ClassName$3.SHOW)) {
+      if (this._isTransitioning || !$(this._element).hasClass(CLASS_NAME_SHOW$1)) {
         return;
       }
 
-      var startEvent = $.Event(Event$3.HIDE);
+      var startEvent = $.Event(EVENT_HIDE);
       $(this._element).trigger(startEvent);
 
       if (startEvent.isDefaultPrevented()) {
@@ -3461,7 +6974,7 @@ document.addEventListener("dragover", function (event) {
 
       this._element.style[dimension] = this._element.getBoundingClientRect()[dimension] + "px";
       Util.reflow(this._element);
-      $(this._element).addClass(ClassName$3.COLLAPSING).removeClass(ClassName$3.COLLAPSE).removeClass(ClassName$3.SHOW);
+      $(this._element).addClass(CLASS_NAME_COLLAPSING).removeClass(CLASS_NAME_COLLAPSE + " " + CLASS_NAME_SHOW$1);
       var triggerArrayLength = this._triggerArray.length;
 
       if (triggerArrayLength > 0) {
@@ -3472,8 +6985,8 @@ document.addEventListener("dragover", function (event) {
           if (selector !== null) {
             var $elem = $([].slice.call(document.querySelectorAll(selector)));
 
-            if (!$elem.hasClass(ClassName$3.SHOW)) {
-              $(trigger).addClass(ClassName$3.COLLAPSED).attr('aria-expanded', false);
+            if (!$elem.hasClass(CLASS_NAME_SHOW$1)) {
+              $(trigger).addClass(CLASS_NAME_COLLAPSED).attr('aria-expanded', false);
             }
           }
         }
@@ -3484,7 +6997,7 @@ document.addEventListener("dragover", function (event) {
       var complete = function complete() {
         _this2.setTransitioning(false);
 
-        $(_this2._element).removeClass(ClassName$3.COLLAPSING).addClass(ClassName$3.COLLAPSE).trigger(Event$3.HIDDEN);
+        $(_this2._element).removeClass(CLASS_NAME_COLLAPSING).addClass(CLASS_NAME_COLLAPSE).trigger(EVENT_HIDDEN);
       };
 
       this._element.style[dimension] = '';
@@ -3507,7 +7020,7 @@ document.addEventListener("dragover", function (event) {
     ;
 
     _proto._getConfig = function _getConfig(config) {
-      config = _objectSpread2({}, Default$1, {}, config);
+      config = _extends({}, Default$1, config);
       config.toggle = Boolean(config.toggle); // Coerce string values
 
       Util.typeCheckConfig(NAME$3, config, DefaultType$1);
@@ -3515,8 +7028,8 @@ document.addEventListener("dragover", function (event) {
     };
 
     _proto._getDimension = function _getDimension() {
-      var hasWidth = $(this._element).hasClass(Dimension.WIDTH);
-      return hasWidth ? Dimension.WIDTH : Dimension.HEIGHT;
+      var hasWidth = $(this._element).hasClass(DIMENSION_WIDTH);
+      return hasWidth ? DIMENSION_WIDTH : DIMENSION_HEIGHT;
     };
 
     _proto._getParent = function _getParent() {
@@ -3543,10 +7056,10 @@ document.addEventListener("dragover", function (event) {
     };
 
     _proto._addAriaAndCollapsedClass = function _addAriaAndCollapsedClass(element, triggerArray) {
-      var isOpen = $(element).hasClass(ClassName$3.SHOW);
+      var isOpen = $(element).hasClass(CLASS_NAME_SHOW$1);
 
       if (triggerArray.length) {
-        $(triggerArray).toggleClass(ClassName$3.COLLAPSED, !isOpen).attr('aria-expanded', isOpen);
+        $(triggerArray).toggleClass(CLASS_NAME_COLLAPSED, !isOpen).attr('aria-expanded', isOpen);
       }
     } // Static
     ;
@@ -3561,9 +7074,9 @@ document.addEventListener("dragover", function (event) {
         var $this = $(this);
         var data = $this.data(DATA_KEY$3);
 
-        var _config = _objectSpread2({}, Default$1, {}, $this.data(), {}, typeof config === 'object' && config ? config : {});
+        var _config = _extends({}, Default$1, $this.data(), typeof config === 'object' && config ? config : {});
 
-        if (!data && _config.toggle && /show|hide/.test(config)) {
+        if (!data && _config.toggle && typeof config === 'string' && /show|hide/.test(config)) {
           _config.toggle = false;
         }
 
@@ -3603,7 +7116,7 @@ document.addEventListener("dragover", function (event) {
    */
 
 
-  $(document).on(Event$3.CLICK_DATA_API, Selector$3.DATA_TOGGLE, function (event) {
+  $(document).on(EVENT_CLICK_DATA_API$3, SELECTOR_DATA_TOGGLE$1, function (event) {
     // preventDefault only for <a> elements (which change the URL) not inside the collapsible element
     if (event.currentTarget.tagName === 'A') {
       event.preventDefault();
@@ -3641,7 +7154,7 @@ document.addEventListener("dragover", function (event) {
    */
 
   var NAME$4 = 'dropdown';
-  var VERSION$4 = '4.4.1';
+  var VERSION$4 = '4.5.2';
   var DATA_KEY$4 = 'bs.dropdown';
   var EVENT_KEY$4 = "." + DATA_KEY$4;
   var DATA_API_KEY$4 = '.data-api';
@@ -3659,43 +7172,32 @@ document.addEventListener("dragover", function (event) {
   var RIGHT_MOUSE_BUTTON_WHICH = 3; // MouseEvent.which value for the right button (assuming a right-handed mouse)
 
   var REGEXP_KEYDOWN = new RegExp(ARROW_UP_KEYCODE + "|" + ARROW_DOWN_KEYCODE + "|" + ESCAPE_KEYCODE);
-  var Event$4 = {
-    HIDE: "hide" + EVENT_KEY$4,
-    HIDDEN: "hidden" + EVENT_KEY$4,
-    SHOW: "show" + EVENT_KEY$4,
-    SHOWN: "shown" + EVENT_KEY$4,
-    CLICK: "click" + EVENT_KEY$4,
-    CLICK_DATA_API: "click" + EVENT_KEY$4 + DATA_API_KEY$4,
-    KEYDOWN_DATA_API: "keydown" + EVENT_KEY$4 + DATA_API_KEY$4,
-    KEYUP_DATA_API: "keyup" + EVENT_KEY$4 + DATA_API_KEY$4
-  };
-  var ClassName$4 = {
-    DISABLED: 'disabled',
-    SHOW: 'show',
-    DROPUP: 'dropup',
-    DROPRIGHT: 'dropright',
-    DROPLEFT: 'dropleft',
-    MENURIGHT: 'dropdown-menu-right',
-    MENULEFT: 'dropdown-menu-left',
-    POSITION_STATIC: 'position-static'
-  };
-  var Selector$4 = {
-    DATA_TOGGLE: '[data-toggle="dropdown"]',
-    FORM_CHILD: '.dropdown form',
-    MENU: '.dropdown-menu',
-    NAVBAR_NAV: '.navbar-nav',
-    VISIBLE_ITEMS: '.dropdown-menu .dropdown-item:not(.disabled):not(:disabled)'
-  };
-  var AttachmentMap = {
-    TOP: 'top-start',
-    TOPEND: 'top-end',
-    BOTTOM: 'bottom-start',
-    BOTTOMEND: 'bottom-end',
-    RIGHT: 'right-start',
-    RIGHTEND: 'right-end',
-    LEFT: 'left-start',
-    LEFTEND: 'left-end'
-  };
+  var EVENT_HIDE$1 = "hide" + EVENT_KEY$4;
+  var EVENT_HIDDEN$1 = "hidden" + EVENT_KEY$4;
+  var EVENT_SHOW$1 = "show" + EVENT_KEY$4;
+  var EVENT_SHOWN$1 = "shown" + EVENT_KEY$4;
+  var EVENT_CLICK = "click" + EVENT_KEY$4;
+  var EVENT_CLICK_DATA_API$4 = "click" + EVENT_KEY$4 + DATA_API_KEY$4;
+  var EVENT_KEYDOWN_DATA_API = "keydown" + EVENT_KEY$4 + DATA_API_KEY$4;
+  var EVENT_KEYUP_DATA_API = "keyup" + EVENT_KEY$4 + DATA_API_KEY$4;
+  var CLASS_NAME_DISABLED = 'disabled';
+  var CLASS_NAME_SHOW$2 = 'show';
+  var CLASS_NAME_DROPUP = 'dropup';
+  var CLASS_NAME_DROPRIGHT = 'dropright';
+  var CLASS_NAME_DROPLEFT = 'dropleft';
+  var CLASS_NAME_MENURIGHT = 'dropdown-menu-right';
+  var CLASS_NAME_POSITION_STATIC = 'position-static';
+  var SELECTOR_DATA_TOGGLE$2 = '[data-toggle="dropdown"]';
+  var SELECTOR_FORM_CHILD = '.dropdown form';
+  var SELECTOR_MENU = '.dropdown-menu';
+  var SELECTOR_NAVBAR_NAV = '.navbar-nav';
+  var SELECTOR_VISIBLE_ITEMS = '.dropdown-menu .dropdown-item:not(.disabled):not(:disabled)';
+  var PLACEMENT_TOP = 'top-start';
+  var PLACEMENT_TOPEND = 'top-end';
+  var PLACEMENT_BOTTOM = 'bottom-start';
+  var PLACEMENT_BOTTOMEND = 'bottom-end';
+  var PLACEMENT_RIGHT = 'right-start';
+  var PLACEMENT_LEFT = 'left-start';
   var Default$2 = {
     offset: 0,
     flip: true,
@@ -3718,9 +7220,7 @@ document.addEventListener("dragover", function (event) {
    * ------------------------------------------------------------------------
    */
 
-  var Dropdown =
-  /*#__PURE__*/
-  function () {
+  var Dropdown = /*#__PURE__*/function () {
     function Dropdown(element, config) {
       this._element = element;
       this._popper = null;
@@ -3736,11 +7236,11 @@ document.addEventListener("dragover", function (event) {
 
     // Public
     _proto.toggle = function toggle() {
-      if (this._element.disabled || $(this._element).hasClass(ClassName$4.DISABLED)) {
+      if (this._element.disabled || $(this._element).hasClass(CLASS_NAME_DISABLED)) {
         return;
       }
 
-      var isActive = $(this._menu).hasClass(ClassName$4.SHOW);
+      var isActive = $(this._menu).hasClass(CLASS_NAME_SHOW$2);
 
       Dropdown._clearMenus();
 
@@ -3756,14 +7256,14 @@ document.addEventListener("dragover", function (event) {
         usePopper = false;
       }
 
-      if (this._element.disabled || $(this._element).hasClass(ClassName$4.DISABLED) || $(this._menu).hasClass(ClassName$4.SHOW)) {
+      if (this._element.disabled || $(this._element).hasClass(CLASS_NAME_DISABLED) || $(this._menu).hasClass(CLASS_NAME_SHOW$2)) {
         return;
       }
 
       var relatedTarget = {
         relatedTarget: this._element
       };
-      var showEvent = $.Event(Event$4.SHOW, relatedTarget);
+      var showEvent = $.Event(EVENT_SHOW$1, relatedTarget);
 
       var parent = Dropdown._getParentFromElement(this._element);
 
@@ -3799,7 +7299,7 @@ document.addEventListener("dragover", function (event) {
 
 
         if (this._config.boundary !== 'scrollParent') {
-          $(parent).addClass(ClassName$4.POSITION_STATIC);
+          $(parent).addClass(CLASS_NAME_POSITION_STATIC);
         }
 
         this._popper = new Popper(referenceElement, this._menu, this._getPopperConfig());
@@ -3809,7 +7309,7 @@ document.addEventListener("dragover", function (event) {
       // https://www.quirksmode.org/blog/archives/2014/02/mouse_event_bub.html
 
 
-      if ('ontouchstart' in document.documentElement && $(parent).closest(Selector$4.NAVBAR_NAV).length === 0) {
+      if ('ontouchstart' in document.documentElement && $(parent).closest(SELECTOR_NAVBAR_NAV).length === 0) {
         $(document.body).children().on('mouseover', null, $.noop);
       }
 
@@ -3817,19 +7317,19 @@ document.addEventListener("dragover", function (event) {
 
       this._element.setAttribute('aria-expanded', true);
 
-      $(this._menu).toggleClass(ClassName$4.SHOW);
-      $(parent).toggleClass(ClassName$4.SHOW).trigger($.Event(Event$4.SHOWN, relatedTarget));
+      $(this._menu).toggleClass(CLASS_NAME_SHOW$2);
+      $(parent).toggleClass(CLASS_NAME_SHOW$2).trigger($.Event(EVENT_SHOWN$1, relatedTarget));
     };
 
     _proto.hide = function hide() {
-      if (this._element.disabled || $(this._element).hasClass(ClassName$4.DISABLED) || !$(this._menu).hasClass(ClassName$4.SHOW)) {
+      if (this._element.disabled || $(this._element).hasClass(CLASS_NAME_DISABLED) || !$(this._menu).hasClass(CLASS_NAME_SHOW$2)) {
         return;
       }
 
       var relatedTarget = {
         relatedTarget: this._element
       };
-      var hideEvent = $.Event(Event$4.HIDE, relatedTarget);
+      var hideEvent = $.Event(EVENT_HIDE$1, relatedTarget);
 
       var parent = Dropdown._getParentFromElement(this._element);
 
@@ -3843,8 +7343,8 @@ document.addEventListener("dragover", function (event) {
         this._popper.destroy();
       }
 
-      $(this._menu).toggleClass(ClassName$4.SHOW);
-      $(parent).toggleClass(ClassName$4.SHOW).trigger($.Event(Event$4.HIDDEN, relatedTarget));
+      $(this._menu).toggleClass(CLASS_NAME_SHOW$2);
+      $(parent).toggleClass(CLASS_NAME_SHOW$2).trigger($.Event(EVENT_HIDDEN$1, relatedTarget));
     };
 
     _proto.dispose = function dispose() {
@@ -3872,7 +7372,7 @@ document.addEventListener("dragover", function (event) {
     _proto._addEventListeners = function _addEventListeners() {
       var _this = this;
 
-      $(this._element).on(Event$4.CLICK, function (event) {
+      $(this._element).on(EVENT_CLICK, function (event) {
         event.preventDefault();
         event.stopPropagation();
 
@@ -3881,7 +7381,7 @@ document.addEventListener("dragover", function (event) {
     };
 
     _proto._getConfig = function _getConfig(config) {
-      config = _objectSpread2({}, this.constructor.Default, {}, $(this._element).data(), {}, config);
+      config = _extends({}, this.constructor.Default, $(this._element).data(), config);
       Util.typeCheckConfig(NAME$4, config, this.constructor.DefaultType);
       return config;
     };
@@ -3891,7 +7391,7 @@ document.addEventListener("dragover", function (event) {
         var parent = Dropdown._getParentFromElement(this._element);
 
         if (parent) {
-          this._menu = parent.querySelector(Selector$4.MENU);
+          this._menu = parent.querySelector(SELECTOR_MENU);
         }
       }
 
@@ -3900,20 +7400,16 @@ document.addEventListener("dragover", function (event) {
 
     _proto._getPlacement = function _getPlacement() {
       var $parentDropdown = $(this._element.parentNode);
-      var placement = AttachmentMap.BOTTOM; // Handle dropup
+      var placement = PLACEMENT_BOTTOM; // Handle dropup
 
-      if ($parentDropdown.hasClass(ClassName$4.DROPUP)) {
-        placement = AttachmentMap.TOP;
-
-        if ($(this._menu).hasClass(ClassName$4.MENURIGHT)) {
-          placement = AttachmentMap.TOPEND;
-        }
-      } else if ($parentDropdown.hasClass(ClassName$4.DROPRIGHT)) {
-        placement = AttachmentMap.RIGHT;
-      } else if ($parentDropdown.hasClass(ClassName$4.DROPLEFT)) {
-        placement = AttachmentMap.LEFT;
-      } else if ($(this._menu).hasClass(ClassName$4.MENURIGHT)) {
-        placement = AttachmentMap.BOTTOMEND;
+      if ($parentDropdown.hasClass(CLASS_NAME_DROPUP)) {
+        placement = $(this._menu).hasClass(CLASS_NAME_MENURIGHT) ? PLACEMENT_TOPEND : PLACEMENT_TOP;
+      } else if ($parentDropdown.hasClass(CLASS_NAME_DROPRIGHT)) {
+        placement = PLACEMENT_RIGHT;
+      } else if ($parentDropdown.hasClass(CLASS_NAME_DROPLEFT)) {
+        placement = PLACEMENT_LEFT;
+      } else if ($(this._menu).hasClass(CLASS_NAME_MENURIGHT)) {
+        placement = PLACEMENT_BOTTOMEND;
       }
 
       return placement;
@@ -3930,7 +7426,7 @@ document.addEventListener("dragover", function (event) {
 
       if (typeof this._config.offset === 'function') {
         offset.fn = function (data) {
-          data.offsets = _objectSpread2({}, data.offsets, {}, _this2._config.offset(data.offsets, _this2._element) || {});
+          data.offsets = _extends({}, data.offsets, _this2._config.offset(data.offsets, _this2._element) || {});
           return data;
         };
       } else {
@@ -3960,7 +7456,7 @@ document.addEventListener("dragover", function (event) {
         };
       }
 
-      return _objectSpread2({}, popperConfig, {}, this._config.popperConfig);
+      return _extends({}, popperConfig, this._config.popperConfig);
     } // Static
     ;
 
@@ -3990,7 +7486,7 @@ document.addEventListener("dragover", function (event) {
         return;
       }
 
-      var toggles = [].slice.call(document.querySelectorAll(Selector$4.DATA_TOGGLE));
+      var toggles = [].slice.call(document.querySelectorAll(SELECTOR_DATA_TOGGLE$2));
 
       for (var i = 0, len = toggles.length; i < len; i++) {
         var parent = Dropdown._getParentFromElement(toggles[i]);
@@ -4010,7 +7506,7 @@ document.addEventListener("dragover", function (event) {
 
         var dropdownMenu = context._menu;
 
-        if (!$(parent).hasClass(ClassName$4.SHOW)) {
+        if (!$(parent).hasClass(CLASS_NAME_SHOW$2)) {
           continue;
         }
 
@@ -4018,7 +7514,7 @@ document.addEventListener("dragover", function (event) {
           continue;
         }
 
-        var hideEvent = $.Event(Event$4.HIDE, relatedTarget);
+        var hideEvent = $.Event(EVENT_HIDE$1, relatedTarget);
         $(parent).trigger(hideEvent);
 
         if (hideEvent.isDefaultPrevented()) {
@@ -4037,8 +7533,8 @@ document.addEventListener("dragover", function (event) {
           context._popper.destroy();
         }
 
-        $(dropdownMenu).removeClass(ClassName$4.SHOW);
-        $(parent).removeClass(ClassName$4.SHOW).trigger($.Event(Event$4.HIDDEN, relatedTarget));
+        $(dropdownMenu).removeClass(CLASS_NAME_SHOW$2);
+        $(parent).removeClass(CLASS_NAME_SHOW$2).trigger($.Event(EVENT_HIDDEN$1, relatedTarget));
       }
     };
 
@@ -4062,36 +7558,35 @@ document.addEventListener("dragover", function (event) {
       //  - If key is other than escape
       //    - If key is not up or down => not a dropdown command
       //    - If trigger inside the menu => not a dropdown command
-      if (/input|textarea/i.test(event.target.tagName) ? event.which === SPACE_KEYCODE || event.which !== ESCAPE_KEYCODE && (event.which !== ARROW_DOWN_KEYCODE && event.which !== ARROW_UP_KEYCODE || $(event.target).closest(Selector$4.MENU).length) : !REGEXP_KEYDOWN.test(event.which)) {
+      if (/input|textarea/i.test(event.target.tagName) ? event.which === SPACE_KEYCODE || event.which !== ESCAPE_KEYCODE && (event.which !== ARROW_DOWN_KEYCODE && event.which !== ARROW_UP_KEYCODE || $(event.target).closest(SELECTOR_MENU).length) : !REGEXP_KEYDOWN.test(event.which)) {
+        return;
+      }
+
+      if (this.disabled || $(this).hasClass(CLASS_NAME_DISABLED)) {
+        return;
+      }
+
+      var parent = Dropdown._getParentFromElement(this);
+
+      var isActive = $(parent).hasClass(CLASS_NAME_SHOW$2);
+
+      if (!isActive && event.which === ESCAPE_KEYCODE) {
         return;
       }
 
       event.preventDefault();
       event.stopPropagation();
 
-      if (this.disabled || $(this).hasClass(ClassName$4.DISABLED)) {
-        return;
-      }
-
-      var parent = Dropdown._getParentFromElement(this);
-
-      var isActive = $(parent).hasClass(ClassName$4.SHOW);
-
-      if (!isActive && event.which === ESCAPE_KEYCODE) {
-        return;
-      }
-
       if (!isActive || isActive && (event.which === ESCAPE_KEYCODE || event.which === SPACE_KEYCODE)) {
         if (event.which === ESCAPE_KEYCODE) {
-          var toggle = parent.querySelector(Selector$4.DATA_TOGGLE);
-          $(toggle).trigger('focus');
+          $(parent.querySelector(SELECTOR_DATA_TOGGLE$2)).trigger('focus');
         }
 
         $(this).trigger('click');
         return;
       }
 
-      var items = [].slice.call(parent.querySelectorAll(Selector$4.VISIBLE_ITEMS)).filter(function (item) {
+      var items = [].slice.call(parent.querySelectorAll(SELECTOR_VISIBLE_ITEMS)).filter(function (item) {
         return $(item).is(':visible');
       });
 
@@ -4144,12 +7639,12 @@ document.addEventListener("dragover", function (event) {
    */
 
 
-  $(document).on(Event$4.KEYDOWN_DATA_API, Selector$4.DATA_TOGGLE, Dropdown._dataApiKeydownHandler).on(Event$4.KEYDOWN_DATA_API, Selector$4.MENU, Dropdown._dataApiKeydownHandler).on(Event$4.CLICK_DATA_API + " " + Event$4.KEYUP_DATA_API, Dropdown._clearMenus).on(Event$4.CLICK_DATA_API, Selector$4.DATA_TOGGLE, function (event) {
+  $(document).on(EVENT_KEYDOWN_DATA_API, SELECTOR_DATA_TOGGLE$2, Dropdown._dataApiKeydownHandler).on(EVENT_KEYDOWN_DATA_API, SELECTOR_MENU, Dropdown._dataApiKeydownHandler).on(EVENT_CLICK_DATA_API$4 + " " + EVENT_KEYUP_DATA_API, Dropdown._clearMenus).on(EVENT_CLICK_DATA_API$4, SELECTOR_DATA_TOGGLE$2, function (event) {
     event.preventDefault();
     event.stopPropagation();
 
     Dropdown._jQueryInterface.call($(this), 'toggle');
-  }).on(Event$4.CLICK_DATA_API, Selector$4.FORM_CHILD, function (e) {
+  }).on(EVENT_CLICK_DATA_API$4, SELECTOR_FORM_CHILD, function (e) {
     e.stopPropagation();
   });
   /**
@@ -4173,7 +7668,7 @@ document.addEventListener("dragover", function (event) {
    */
 
   var NAME$5 = 'modal';
-  var VERSION$5 = '4.4.1';
+  var VERSION$5 = '4.5.2';
   var DATA_KEY$5 = 'bs.modal';
   var EVENT_KEY$5 = "." + DATA_KEY$5;
   var DATA_API_KEY$5 = '.data-api';
@@ -4192,50 +7687,42 @@ document.addEventListener("dragover", function (event) {
     focus: 'boolean',
     show: 'boolean'
   };
-  var Event$5 = {
-    HIDE: "hide" + EVENT_KEY$5,
-    HIDE_PREVENTED: "hidePrevented" + EVENT_KEY$5,
-    HIDDEN: "hidden" + EVENT_KEY$5,
-    SHOW: "show" + EVENT_KEY$5,
-    SHOWN: "shown" + EVENT_KEY$5,
-    FOCUSIN: "focusin" + EVENT_KEY$5,
-    RESIZE: "resize" + EVENT_KEY$5,
-    CLICK_DISMISS: "click.dismiss" + EVENT_KEY$5,
-    KEYDOWN_DISMISS: "keydown.dismiss" + EVENT_KEY$5,
-    MOUSEUP_DISMISS: "mouseup.dismiss" + EVENT_KEY$5,
-    MOUSEDOWN_DISMISS: "mousedown.dismiss" + EVENT_KEY$5,
-    CLICK_DATA_API: "click" + EVENT_KEY$5 + DATA_API_KEY$5
-  };
-  var ClassName$5 = {
-    SCROLLABLE: 'modal-dialog-scrollable',
-    SCROLLBAR_MEASURER: 'modal-scrollbar-measure',
-    BACKDROP: 'modal-backdrop',
-    OPEN: 'modal-open',
-    FADE: 'fade',
-    SHOW: 'show',
-    STATIC: 'modal-static'
-  };
-  var Selector$5 = {
-    DIALOG: '.modal-dialog',
-    MODAL_BODY: '.modal-body',
-    DATA_TOGGLE: '[data-toggle="modal"]',
-    DATA_DISMISS: '[data-dismiss="modal"]',
-    FIXED_CONTENT: '.fixed-top, .fixed-bottom, .is-fixed, .sticky-top',
-    STICKY_CONTENT: '.sticky-top'
-  };
+  var EVENT_HIDE$2 = "hide" + EVENT_KEY$5;
+  var EVENT_HIDE_PREVENTED = "hidePrevented" + EVENT_KEY$5;
+  var EVENT_HIDDEN$2 = "hidden" + EVENT_KEY$5;
+  var EVENT_SHOW$2 = "show" + EVENT_KEY$5;
+  var EVENT_SHOWN$2 = "shown" + EVENT_KEY$5;
+  var EVENT_FOCUSIN = "focusin" + EVENT_KEY$5;
+  var EVENT_RESIZE = "resize" + EVENT_KEY$5;
+  var EVENT_CLICK_DISMISS = "click.dismiss" + EVENT_KEY$5;
+  var EVENT_KEYDOWN_DISMISS = "keydown.dismiss" + EVENT_KEY$5;
+  var EVENT_MOUSEUP_DISMISS = "mouseup.dismiss" + EVENT_KEY$5;
+  var EVENT_MOUSEDOWN_DISMISS = "mousedown.dismiss" + EVENT_KEY$5;
+  var EVENT_CLICK_DATA_API$5 = "click" + EVENT_KEY$5 + DATA_API_KEY$5;
+  var CLASS_NAME_SCROLLABLE = 'modal-dialog-scrollable';
+  var CLASS_NAME_SCROLLBAR_MEASURER = 'modal-scrollbar-measure';
+  var CLASS_NAME_BACKDROP = 'modal-backdrop';
+  var CLASS_NAME_OPEN = 'modal-open';
+  var CLASS_NAME_FADE$1 = 'fade';
+  var CLASS_NAME_SHOW$3 = 'show';
+  var CLASS_NAME_STATIC = 'modal-static';
+  var SELECTOR_DIALOG = '.modal-dialog';
+  var SELECTOR_MODAL_BODY = '.modal-body';
+  var SELECTOR_DATA_TOGGLE$3 = '[data-toggle="modal"]';
+  var SELECTOR_DATA_DISMISS = '[data-dismiss="modal"]';
+  var SELECTOR_FIXED_CONTENT = '.fixed-top, .fixed-bottom, .is-fixed, .sticky-top';
+  var SELECTOR_STICKY_CONTENT = '.sticky-top';
   /**
    * ------------------------------------------------------------------------
    * Class Definition
    * ------------------------------------------------------------------------
    */
 
-  var Modal =
-  /*#__PURE__*/
-  function () {
+  var Modal = /*#__PURE__*/function () {
     function Modal(element, config) {
       this._config = this._getConfig(config);
       this._element = element;
-      this._dialog = element.querySelector(Selector$5.DIALOG);
+      this._dialog = element.querySelector(SELECTOR_DIALOG);
       this._backdrop = null;
       this._isShown = false;
       this._isBodyOverflowing = false;
@@ -4259,11 +7746,11 @@ document.addEventListener("dragover", function (event) {
         return;
       }
 
-      if ($(this._element).hasClass(ClassName$5.FADE)) {
+      if ($(this._element).hasClass(CLASS_NAME_FADE$1)) {
         this._isTransitioning = true;
       }
 
-      var showEvent = $.Event(Event$5.SHOW, {
+      var showEvent = $.Event(EVENT_SHOW$2, {
         relatedTarget: relatedTarget
       });
       $(this._element).trigger(showEvent);
@@ -4284,11 +7771,11 @@ document.addEventListener("dragover", function (event) {
 
       this._setResizeEvent();
 
-      $(this._element).on(Event$5.CLICK_DISMISS, Selector$5.DATA_DISMISS, function (event) {
+      $(this._element).on(EVENT_CLICK_DISMISS, SELECTOR_DATA_DISMISS, function (event) {
         return _this.hide(event);
       });
-      $(this._dialog).on(Event$5.MOUSEDOWN_DISMISS, function () {
-        $(_this._element).one(Event$5.MOUSEUP_DISMISS, function (event) {
+      $(this._dialog).on(EVENT_MOUSEDOWN_DISMISS, function () {
+        $(_this._element).one(EVENT_MOUSEUP_DISMISS, function (event) {
           if ($(event.target).is(_this._element)) {
             _this._ignoreBackdropClick = true;
           }
@@ -4311,7 +7798,7 @@ document.addEventListener("dragover", function (event) {
         return;
       }
 
-      var hideEvent = $.Event(Event$5.HIDE);
+      var hideEvent = $.Event(EVENT_HIDE$2);
       $(this._element).trigger(hideEvent);
 
       if (!this._isShown || hideEvent.isDefaultPrevented()) {
@@ -4319,7 +7806,7 @@ document.addEventListener("dragover", function (event) {
       }
 
       this._isShown = false;
-      var transition = $(this._element).hasClass(ClassName$5.FADE);
+      var transition = $(this._element).hasClass(CLASS_NAME_FADE$1);
 
       if (transition) {
         this._isTransitioning = true;
@@ -4329,10 +7816,10 @@ document.addEventListener("dragover", function (event) {
 
       this._setResizeEvent();
 
-      $(document).off(Event$5.FOCUSIN);
-      $(this._element).removeClass(ClassName$5.SHOW);
-      $(this._element).off(Event$5.CLICK_DISMISS);
-      $(this._dialog).off(Event$5.MOUSEDOWN_DISMISS);
+      $(document).off(EVENT_FOCUSIN);
+      $(this._element).removeClass(CLASS_NAME_SHOW$3);
+      $(this._element).off(EVENT_CLICK_DISMISS);
+      $(this._dialog).off(EVENT_MOUSEDOWN_DISMISS);
 
       if (transition) {
         var transitionDuration = Util.getTransitionDurationFromElement(this._element);
@@ -4349,12 +7836,12 @@ document.addEventListener("dragover", function (event) {
         return $(htmlElement).off(EVENT_KEY$5);
       });
       /**
-       * `document` has 2 events `Event.FOCUSIN` and `Event.CLICK_DATA_API`
+       * `document` has 2 events `EVENT_FOCUSIN` and `EVENT_CLICK_DATA_API`
        * Do not move `document` in `htmlElements` array
-       * It will remove `Event.CLICK_DATA_API` event that should remain
+       * It will remove `EVENT_CLICK_DATA_API` event that should remain
        */
 
-      $(document).off(Event$5.FOCUSIN);
+      $(document).off(EVENT_FOCUSIN);
       $.removeData(this._element, DATA_KEY$5);
       this._config = null;
       this._element = null;
@@ -4373,7 +7860,7 @@ document.addEventListener("dragover", function (event) {
     ;
 
     _proto._getConfig = function _getConfig(config) {
-      config = _objectSpread2({}, Default$3, {}, config);
+      config = _extends({}, Default$3, config);
       Util.typeCheckConfig(NAME$5, config, DefaultType$3);
       return config;
     };
@@ -4382,18 +7869,31 @@ document.addEventListener("dragover", function (event) {
       var _this3 = this;
 
       if (this._config.backdrop === 'static') {
-        var hideEventPrevented = $.Event(Event$5.HIDE_PREVENTED);
+        var hideEventPrevented = $.Event(EVENT_HIDE_PREVENTED);
         $(this._element).trigger(hideEventPrevented);
 
         if (hideEventPrevented.defaultPrevented) {
           return;
         }
 
-        this._element.classList.add(ClassName$5.STATIC);
+        var isModalOverflowing = this._element.scrollHeight > document.documentElement.clientHeight;
 
-        var modalTransitionDuration = Util.getTransitionDurationFromElement(this._element);
+        if (!isModalOverflowing) {
+          this._element.style.overflowY = 'hidden';
+        }
+
+        this._element.classList.add(CLASS_NAME_STATIC);
+
+        var modalTransitionDuration = Util.getTransitionDurationFromElement(this._dialog);
+        $(this._element).off(Util.TRANSITION_END);
         $(this._element).one(Util.TRANSITION_END, function () {
-          _this3._element.classList.remove(ClassName$5.STATIC);
+          _this3._element.classList.remove(CLASS_NAME_STATIC);
+
+          if (!isModalOverflowing) {
+            $(_this3._element).one(Util.TRANSITION_END, function () {
+              _this3._element.style.overflowY = '';
+            }).emulateTransitionEnd(_this3._element, modalTransitionDuration);
+          }
         }).emulateTransitionEnd(modalTransitionDuration);
 
         this._element.focus();
@@ -4405,8 +7905,8 @@ document.addEventListener("dragover", function (event) {
     _proto._showElement = function _showElement(relatedTarget) {
       var _this4 = this;
 
-      var transition = $(this._element).hasClass(ClassName$5.FADE);
-      var modalBody = this._dialog ? this._dialog.querySelector(Selector$5.MODAL_BODY) : null;
+      var transition = $(this._element).hasClass(CLASS_NAME_FADE$1);
+      var modalBody = this._dialog ? this._dialog.querySelector(SELECTOR_MODAL_BODY) : null;
 
       if (!this._element.parentNode || this._element.parentNode.nodeType !== Node.ELEMENT_NODE) {
         // Don't move modal's DOM position
@@ -4419,7 +7919,9 @@ document.addEventListener("dragover", function (event) {
 
       this._element.setAttribute('aria-modal', true);
 
-      if ($(this._dialog).hasClass(ClassName$5.SCROLLABLE) && modalBody) {
+      this._element.setAttribute('role', 'dialog');
+
+      if ($(this._dialog).hasClass(CLASS_NAME_SCROLLABLE) && modalBody) {
         modalBody.scrollTop = 0;
       } else {
         this._element.scrollTop = 0;
@@ -4429,13 +7931,13 @@ document.addEventListener("dragover", function (event) {
         Util.reflow(this._element);
       }
 
-      $(this._element).addClass(ClassName$5.SHOW);
+      $(this._element).addClass(CLASS_NAME_SHOW$3);
 
       if (this._config.focus) {
         this._enforceFocus();
       }
 
-      var shownEvent = $.Event(Event$5.SHOWN, {
+      var shownEvent = $.Event(EVENT_SHOWN$2, {
         relatedTarget: relatedTarget
       });
 
@@ -4459,8 +7961,8 @@ document.addEventListener("dragover", function (event) {
     _proto._enforceFocus = function _enforceFocus() {
       var _this5 = this;
 
-      $(document).off(Event$5.FOCUSIN) // Guard against infinite focus loop
-      .on(Event$5.FOCUSIN, function (event) {
+      $(document).off(EVENT_FOCUSIN) // Guard against infinite focus loop
+      .on(EVENT_FOCUSIN, function (event) {
         if (document !== event.target && _this5._element !== event.target && $(_this5._element).has(event.target).length === 0) {
           _this5._element.focus();
         }
@@ -4470,14 +7972,18 @@ document.addEventListener("dragover", function (event) {
     _proto._setEscapeEvent = function _setEscapeEvent() {
       var _this6 = this;
 
-      if (this._isShown && this._config.keyboard) {
-        $(this._element).on(Event$5.KEYDOWN_DISMISS, function (event) {
-          if (event.which === ESCAPE_KEYCODE$1) {
+      if (this._isShown) {
+        $(this._element).on(EVENT_KEYDOWN_DISMISS, function (event) {
+          if (_this6._config.keyboard && event.which === ESCAPE_KEYCODE$1) {
+            event.preventDefault();
+
+            _this6.hide();
+          } else if (!_this6._config.keyboard && event.which === ESCAPE_KEYCODE$1) {
             _this6._triggerBackdropTransition();
           }
         });
       } else if (!this._isShown) {
-        $(this._element).off(Event$5.KEYDOWN_DISMISS);
+        $(this._element).off(EVENT_KEYDOWN_DISMISS);
       }
     };
 
@@ -4485,11 +7991,11 @@ document.addEventListener("dragover", function (event) {
       var _this7 = this;
 
       if (this._isShown) {
-        $(window).on(Event$5.RESIZE, function (event) {
+        $(window).on(EVENT_RESIZE, function (event) {
           return _this7.handleUpdate(event);
         });
       } else {
-        $(window).off(Event$5.RESIZE);
+        $(window).off(EVENT_RESIZE);
       }
     };
 
@@ -4502,16 +8008,18 @@ document.addEventListener("dragover", function (event) {
 
       this._element.removeAttribute('aria-modal');
 
+      this._element.removeAttribute('role');
+
       this._isTransitioning = false;
 
       this._showBackdrop(function () {
-        $(document.body).removeClass(ClassName$5.OPEN);
+        $(document.body).removeClass(CLASS_NAME_OPEN);
 
         _this8._resetAdjustments();
 
         _this8._resetScrollbar();
 
-        $(_this8._element).trigger(Event$5.HIDDEN);
+        $(_this8._element).trigger(EVENT_HIDDEN$2);
       });
     };
 
@@ -4525,18 +8033,18 @@ document.addEventListener("dragover", function (event) {
     _proto._showBackdrop = function _showBackdrop(callback) {
       var _this9 = this;
 
-      var animate = $(this._element).hasClass(ClassName$5.FADE) ? ClassName$5.FADE : '';
+      var animate = $(this._element).hasClass(CLASS_NAME_FADE$1) ? CLASS_NAME_FADE$1 : '';
 
       if (this._isShown && this._config.backdrop) {
         this._backdrop = document.createElement('div');
-        this._backdrop.className = ClassName$5.BACKDROP;
+        this._backdrop.className = CLASS_NAME_BACKDROP;
 
         if (animate) {
           this._backdrop.classList.add(animate);
         }
 
         $(this._backdrop).appendTo(document.body);
-        $(this._element).on(Event$5.CLICK_DISMISS, function (event) {
+        $(this._element).on(EVENT_CLICK_DISMISS, function (event) {
           if (_this9._ignoreBackdropClick) {
             _this9._ignoreBackdropClick = false;
             return;
@@ -4553,7 +8061,7 @@ document.addEventListener("dragover", function (event) {
           Util.reflow(this._backdrop);
         }
 
-        $(this._backdrop).addClass(ClassName$5.SHOW);
+        $(this._backdrop).addClass(CLASS_NAME_SHOW$3);
 
         if (!callback) {
           return;
@@ -4567,7 +8075,7 @@ document.addEventListener("dragover", function (event) {
         var backdropTransitionDuration = Util.getTransitionDurationFromElement(this._backdrop);
         $(this._backdrop).one(Util.TRANSITION_END, callback).emulateTransitionEnd(backdropTransitionDuration);
       } else if (!this._isShown && this._backdrop) {
-        $(this._backdrop).removeClass(ClassName$5.SHOW);
+        $(this._backdrop).removeClass(CLASS_NAME_SHOW$3);
 
         var callbackRemove = function callbackRemove() {
           _this9._removeBackdrop();
@@ -4577,7 +8085,7 @@ document.addEventListener("dragover", function (event) {
           }
         };
 
-        if ($(this._element).hasClass(ClassName$5.FADE)) {
+        if ($(this._element).hasClass(CLASS_NAME_FADE$1)) {
           var _backdropTransitionDuration = Util.getTransitionDurationFromElement(this._backdrop);
 
           $(this._backdrop).one(Util.TRANSITION_END, callbackRemove).emulateTransitionEnd(_backdropTransitionDuration);
@@ -4612,7 +8120,7 @@ document.addEventListener("dragover", function (event) {
 
     _proto._checkScrollbar = function _checkScrollbar() {
       var rect = document.body.getBoundingClientRect();
-      this._isBodyOverflowing = rect.left + rect.right < window.innerWidth;
+      this._isBodyOverflowing = Math.round(rect.left + rect.right) < window.innerWidth;
       this._scrollbarWidth = this._getScrollbarWidth();
     };
 
@@ -4622,8 +8130,8 @@ document.addEventListener("dragover", function (event) {
       if (this._isBodyOverflowing) {
         // Note: DOMNode.style.paddingRight returns the actual value or '' if not set
         //   while $(DOMNode).css('padding-right') returns the calculated value or 0 if not set
-        var fixedContent = [].slice.call(document.querySelectorAll(Selector$5.FIXED_CONTENT));
-        var stickyContent = [].slice.call(document.querySelectorAll(Selector$5.STICKY_CONTENT)); // Adjust fixed content padding
+        var fixedContent = [].slice.call(document.querySelectorAll(SELECTOR_FIXED_CONTENT));
+        var stickyContent = [].slice.call(document.querySelectorAll(SELECTOR_STICKY_CONTENT)); // Adjust fixed content padding
 
         $(fixedContent).each(function (index, element) {
           var actualPadding = element.style.paddingRight;
@@ -4642,19 +8150,19 @@ document.addEventListener("dragover", function (event) {
         $(document.body).data('padding-right', actualPadding).css('padding-right', parseFloat(calculatedPadding) + this._scrollbarWidth + "px");
       }
 
-      $(document.body).addClass(ClassName$5.OPEN);
+      $(document.body).addClass(CLASS_NAME_OPEN);
     };
 
     _proto._resetScrollbar = function _resetScrollbar() {
       // Restore fixed content padding
-      var fixedContent = [].slice.call(document.querySelectorAll(Selector$5.FIXED_CONTENT));
+      var fixedContent = [].slice.call(document.querySelectorAll(SELECTOR_FIXED_CONTENT));
       $(fixedContent).each(function (index, element) {
         var padding = $(element).data('padding-right');
         $(element).removeData('padding-right');
         element.style.paddingRight = padding ? padding : '';
       }); // Restore sticky content
 
-      var elements = [].slice.call(document.querySelectorAll("" + Selector$5.STICKY_CONTENT));
+      var elements = [].slice.call(document.querySelectorAll("" + SELECTOR_STICKY_CONTENT));
       $(elements).each(function (index, element) {
         var margin = $(element).data('margin-right');
 
@@ -4671,7 +8179,7 @@ document.addEventListener("dragover", function (event) {
     _proto._getScrollbarWidth = function _getScrollbarWidth() {
       // thx d.walsh
       var scrollDiv = document.createElement('div');
-      scrollDiv.className = ClassName$5.SCROLLBAR_MEASURER;
+      scrollDiv.className = CLASS_NAME_SCROLLBAR_MEASURER;
       document.body.appendChild(scrollDiv);
       var scrollbarWidth = scrollDiv.getBoundingClientRect().width - scrollDiv.clientWidth;
       document.body.removeChild(scrollDiv);
@@ -4683,7 +8191,7 @@ document.addEventListener("dragover", function (event) {
       return this.each(function () {
         var data = $(this).data(DATA_KEY$5);
 
-        var _config = _objectSpread2({}, Default$3, {}, $(this).data(), {}, typeof config === 'object' && config ? config : {});
+        var _config = _extends({}, Default$3, $(this).data(), typeof config === 'object' && config ? config : {});
 
         if (!data) {
           data = new Modal(this, _config);
@@ -4723,7 +8231,7 @@ document.addEventListener("dragover", function (event) {
    */
 
 
-  $(document).on(Event$5.CLICK_DATA_API, Selector$5.DATA_TOGGLE, function (event) {
+  $(document).on(EVENT_CLICK_DATA_API$5, SELECTOR_DATA_TOGGLE$3, function (event) {
     var _this11 = this;
 
     var target;
@@ -4733,19 +8241,19 @@ document.addEventListener("dragover", function (event) {
       target = document.querySelector(selector);
     }
 
-    var config = $(target).data(DATA_KEY$5) ? 'toggle' : _objectSpread2({}, $(target).data(), {}, $(this).data());
+    var config = $(target).data(DATA_KEY$5) ? 'toggle' : _extends({}, $(target).data(), $(this).data());
 
     if (this.tagName === 'A' || this.tagName === 'AREA') {
       event.preventDefault();
     }
 
-    var $target = $(target).one(Event$5.SHOW, function (showEvent) {
+    var $target = $(target).one(EVENT_SHOW$2, function (showEvent) {
       if (showEvent.isDefaultPrevented()) {
         // Only register focus restorer if modal will actually get shown
         return;
       }
 
-      $target.one(Event$5.HIDDEN, function () {
+      $target.one(EVENT_HIDDEN$2, function () {
         if ($(_this11).is(':visible')) {
           _this11.focus();
         }
@@ -4770,8 +8278,8 @@ document.addEventListener("dragover", function (event) {
 
   /**
    * --------------------------------------------------------------------------
-   * Bootstrap (v4.4.1): tools/sanitizer.js
-   * Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
+   * Bootstrap (v4.5.2): tools/sanitizer.js
+   * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
    * --------------------------------------------------------------------------
    */
   var uriAttrs = ['background', 'cite', 'href', 'itemtype', 'longdesc', 'poster', 'src', 'xlink:href'];
@@ -4795,7 +8303,7 @@ document.addEventListener("dragover", function (event) {
     h5: [],
     h6: [],
     i: [],
-    img: ['src', 'alt', 'title', 'width', 'height'],
+    img: ['src', 'srcset', 'alt', 'title', 'width', 'height'],
     li: [],
     ol: [],
     p: [],
@@ -4815,14 +8323,14 @@ document.addEventListener("dragover", function (event) {
    * Shoutout to Angular 7 https://github.com/angular/angular/blob/7.2.4/packages/core/src/sanitization/url_sanitizer.ts
    */
 
-  var SAFE_URL_PATTERN = /^(?:(?:https?|mailto|ftp|tel|file):|[^&:/?#]*(?:[/?#]|$))/gi;
+  var SAFE_URL_PATTERN = /^(?:(?:https?|mailto|ftp|tel|file):|[^#&/:?]*(?:[#/?]|$))/gi;
   /**
    * A pattern that matches safe data URLs. Only matches image, video and audio types.
    *
    * Shoutout to Angular 7 https://github.com/angular/angular/blob/7.2.4/packages/core/src/sanitization/url_sanitizer.ts
    */
 
-  var DATA_URL_PATTERN = /^data:(?:image\/(?:bmp|gif|jpeg|jpg|png|tiff|webp)|video\/(?:mpeg|mp4|ogg|webm)|audio\/(?:mp3|oga|ogg|opus));base64,[a-z0-9+/]+=*$/i;
+  var DATA_URL_PATTERN = /^data:(?:image\/(?:bmp|gif|jpeg|jpg|png|tiff|webp)|video\/(?:mpeg|mp4|ogg|webm)|audio\/(?:mp3|oga|ogg|opus));base64,[\d+/a-z]+=*$/i;
 
   function allowedAttribute(attr, allowedAttributeList) {
     var attrName = attr.nodeName.toLowerCase();
@@ -4839,7 +8347,7 @@ document.addEventListener("dragover", function (event) {
       return attrRegex instanceof RegExp;
     }); // Check if a regular expression validates the attribute.
 
-    for (var i = 0, l = regExp.length; i < l; i++) {
+    for (var i = 0, len = regExp.length; i < len; i++) {
       if (attrName.match(regExp[i])) {
         return true;
       }
@@ -4896,7 +8404,7 @@ document.addEventListener("dragover", function (event) {
    */
 
   var NAME$6 = 'tooltip';
-  var VERSION$6 = '4.4.1';
+  var VERSION$6 = '4.5.2';
   var DATA_KEY$6 = 'bs.tooltip';
   var EVENT_KEY$6 = "." + DATA_KEY$6;
   var JQUERY_NO_CONFLICT$6 = $.fn[NAME$6];
@@ -4921,7 +8429,7 @@ document.addEventListener("dragover", function (event) {
     whiteList: 'object',
     popperConfig: '(null|object)'
   };
-  var AttachmentMap$1 = {
+  var AttachmentMap = {
     AUTO: 'auto',
     TOP: 'top',
     RIGHT: 'right',
@@ -4946,11 +8454,9 @@ document.addEventListener("dragover", function (event) {
     whiteList: DefaultWhitelist,
     popperConfig: null
   };
-  var HoverState = {
-    SHOW: 'show',
-    OUT: 'out'
-  };
-  var Event$6 = {
+  var HOVER_STATE_SHOW = 'show';
+  var HOVER_STATE_OUT = 'out';
+  var Event = {
     HIDE: "hide" + EVENT_KEY$6,
     HIDDEN: "hidden" + EVENT_KEY$6,
     SHOW: "show" + EVENT_KEY$6,
@@ -4962,30 +8468,21 @@ document.addEventListener("dragover", function (event) {
     MOUSEENTER: "mouseenter" + EVENT_KEY$6,
     MOUSELEAVE: "mouseleave" + EVENT_KEY$6
   };
-  var ClassName$6 = {
-    FADE: 'fade',
-    SHOW: 'show'
-  };
-  var Selector$6 = {
-    TOOLTIP: '.tooltip',
-    TOOLTIP_INNER: '.tooltip-inner',
-    ARROW: '.arrow'
-  };
-  var Trigger = {
-    HOVER: 'hover',
-    FOCUS: 'focus',
-    CLICK: 'click',
-    MANUAL: 'manual'
-  };
+  var CLASS_NAME_FADE$2 = 'fade';
+  var CLASS_NAME_SHOW$4 = 'show';
+  var SELECTOR_TOOLTIP_INNER = '.tooltip-inner';
+  var SELECTOR_ARROW = '.arrow';
+  var TRIGGER_HOVER = 'hover';
+  var TRIGGER_FOCUS = 'focus';
+  var TRIGGER_CLICK = 'click';
+  var TRIGGER_MANUAL = 'manual';
   /**
    * ------------------------------------------------------------------------
    * Class Definition
    * ------------------------------------------------------------------------
    */
 
-  var Tooltip =
-  /*#__PURE__*/
-  function () {
+  var Tooltip = /*#__PURE__*/function () {
     function Tooltip(element, config) {
       if (typeof Popper === 'undefined') {
         throw new TypeError('Bootstrap\'s tooltips require Popper.js (https://popper.js.org/)');
@@ -5043,7 +8540,7 @@ document.addEventListener("dragover", function (event) {
           context._leave(null, context);
         }
       } else {
-        if ($(this.getTipElement()).hasClass(ClassName$6.SHOW)) {
+        if ($(this.getTipElement()).hasClass(CLASS_NAME_SHOW$4)) {
           this._leave(null, this);
 
           return;
@@ -5103,7 +8600,7 @@ document.addEventListener("dragover", function (event) {
         this.setContent();
 
         if (this.config.animation) {
-          $(tip).addClass(ClassName$6.FADE);
+          $(tip).addClass(CLASS_NAME_FADE$2);
         }
 
         var placement = typeof this.config.placement === 'function' ? this.config.placement.call(this, tip, this.element) : this.config.placement;
@@ -5122,7 +8619,7 @@ document.addEventListener("dragover", function (event) {
 
         $(this.element).trigger(this.constructor.Event.INSERTED);
         this._popper = new Popper(this.element, tip, this._getPopperConfig(attachment));
-        $(tip).addClass(ClassName$6.SHOW); // If this is a touch-enabled device we add extra
+        $(tip).addClass(CLASS_NAME_SHOW$4); // If this is a touch-enabled device we add extra
         // empty mouseover listeners to the body's immediate children;
         // only needed because of broken event delegation on iOS
         // https://www.quirksmode.org/blog/archives/2014/02/mouse_event_bub.html
@@ -5140,12 +8637,12 @@ document.addEventListener("dragover", function (event) {
           _this._hoverState = null;
           $(_this.element).trigger(_this.constructor.Event.SHOWN);
 
-          if (prevHoverState === HoverState.OUT) {
+          if (prevHoverState === HOVER_STATE_OUT) {
             _this._leave(null, _this);
           }
         };
 
-        if ($(this.tip).hasClass(ClassName$6.FADE)) {
+        if ($(this.tip).hasClass(CLASS_NAME_FADE$2)) {
           var transitionDuration = Util.getTransitionDurationFromElement(this.tip);
           $(this.tip).one(Util.TRANSITION_END, complete).emulateTransitionEnd(transitionDuration);
         } else {
@@ -5161,7 +8658,7 @@ document.addEventListener("dragover", function (event) {
       var hideEvent = $.Event(this.constructor.Event.HIDE);
 
       var complete = function complete() {
-        if (_this2._hoverState !== HoverState.SHOW && tip.parentNode) {
+        if (_this2._hoverState !== HOVER_STATE_SHOW && tip.parentNode) {
           tip.parentNode.removeChild(tip);
         }
 
@@ -5186,18 +8683,18 @@ document.addEventListener("dragover", function (event) {
         return;
       }
 
-      $(tip).removeClass(ClassName$6.SHOW); // If this is a touch-enabled device we remove the extra
+      $(tip).removeClass(CLASS_NAME_SHOW$4); // If this is a touch-enabled device we remove the extra
       // empty mouseover listeners we added for iOS support
 
       if ('ontouchstart' in document.documentElement) {
         $(document.body).children().off('mouseover', null, $.noop);
       }
 
-      this._activeTrigger[Trigger.CLICK] = false;
-      this._activeTrigger[Trigger.FOCUS] = false;
-      this._activeTrigger[Trigger.HOVER] = false;
+      this._activeTrigger[TRIGGER_CLICK] = false;
+      this._activeTrigger[TRIGGER_FOCUS] = false;
+      this._activeTrigger[TRIGGER_HOVER] = false;
 
-      if ($(this.tip).hasClass(ClassName$6.FADE)) {
+      if ($(this.tip).hasClass(CLASS_NAME_FADE$2)) {
         var transitionDuration = Util.getTransitionDurationFromElement(tip);
         $(tip).one(Util.TRANSITION_END, complete).emulateTransitionEnd(transitionDuration);
       } else {
@@ -5229,8 +8726,8 @@ document.addEventListener("dragover", function (event) {
 
     _proto.setContent = function setContent() {
       var tip = this.getTipElement();
-      this.setElementContent($(tip.querySelectorAll(Selector$6.TOOLTIP_INNER)), this.getTitle());
-      $(tip).removeClass(ClassName$6.FADE + " " + ClassName$6.SHOW);
+      this.setElementContent($(tip.querySelectorAll(SELECTOR_TOOLTIP_INNER)), this.getTitle());
+      $(tip).removeClass(CLASS_NAME_FADE$2 + " " + CLASS_NAME_SHOW$4);
     };
 
     _proto.setElementContent = function setElementContent($element, content) {
@@ -5280,7 +8777,7 @@ document.addEventListener("dragover", function (event) {
             behavior: this.config.fallbackPlacement
           },
           arrow: {
-            element: Selector$6.ARROW
+            element: SELECTOR_ARROW
           },
           preventOverflow: {
             boundariesElement: this.config.boundary
@@ -5295,7 +8792,7 @@ document.addEventListener("dragover", function (event) {
           return _this3._handlePopperPlacementChange(data);
         }
       };
-      return _objectSpread2({}, defaultBsConfig, {}, this.config.popperConfig);
+      return _extends({}, defaultBsConfig, this.config.popperConfig);
     };
 
     _proto._getOffset = function _getOffset() {
@@ -5305,7 +8802,7 @@ document.addEventListener("dragover", function (event) {
 
       if (typeof this.config.offset === 'function') {
         offset.fn = function (data) {
-          data.offsets = _objectSpread2({}, data.offsets, {}, _this4.config.offset(data.offsets, _this4.element) || {});
+          data.offsets = _extends({}, data.offsets, _this4.config.offset(data.offsets, _this4.element) || {});
           return data;
         };
       } else {
@@ -5328,7 +8825,7 @@ document.addEventListener("dragover", function (event) {
     };
 
     _proto._getAttachment = function _getAttachment(placement) {
-      return AttachmentMap$1[placement.toUpperCase()];
+      return AttachmentMap[placement.toUpperCase()];
     };
 
     _proto._setListeners = function _setListeners() {
@@ -5340,9 +8837,9 @@ document.addEventListener("dragover", function (event) {
           $(_this5.element).on(_this5.constructor.Event.CLICK, _this5.config.selector, function (event) {
             return _this5.toggle(event);
           });
-        } else if (trigger !== Trigger.MANUAL) {
-          var eventIn = trigger === Trigger.HOVER ? _this5.constructor.Event.MOUSEENTER : _this5.constructor.Event.FOCUSIN;
-          var eventOut = trigger === Trigger.HOVER ? _this5.constructor.Event.MOUSELEAVE : _this5.constructor.Event.FOCUSOUT;
+        } else if (trigger !== TRIGGER_MANUAL) {
+          var eventIn = trigger === TRIGGER_HOVER ? _this5.constructor.Event.MOUSEENTER : _this5.constructor.Event.FOCUSIN;
+          var eventOut = trigger === TRIGGER_HOVER ? _this5.constructor.Event.MOUSELEAVE : _this5.constructor.Event.FOCUSOUT;
           $(_this5.element).on(eventIn, _this5.config.selector, function (event) {
             return _this5._enter(event);
           }).on(eventOut, _this5.config.selector, function (event) {
@@ -5360,7 +8857,7 @@ document.addEventListener("dragover", function (event) {
       $(this.element).closest('.modal').on('hide.bs.modal', this._hideModalHandler);
 
       if (this.config.selector) {
-        this.config = _objectSpread2({}, this.config, {
+        this.config = _extends({}, this.config, {
           trigger: 'manual',
           selector: ''
         });
@@ -5388,16 +8885,16 @@ document.addEventListener("dragover", function (event) {
       }
 
       if (event) {
-        context._activeTrigger[event.type === 'focusin' ? Trigger.FOCUS : Trigger.HOVER] = true;
+        context._activeTrigger[event.type === 'focusin' ? TRIGGER_FOCUS : TRIGGER_HOVER] = true;
       }
 
-      if ($(context.getTipElement()).hasClass(ClassName$6.SHOW) || context._hoverState === HoverState.SHOW) {
-        context._hoverState = HoverState.SHOW;
+      if ($(context.getTipElement()).hasClass(CLASS_NAME_SHOW$4) || context._hoverState === HOVER_STATE_SHOW) {
+        context._hoverState = HOVER_STATE_SHOW;
         return;
       }
 
       clearTimeout(context._timeout);
-      context._hoverState = HoverState.SHOW;
+      context._hoverState = HOVER_STATE_SHOW;
 
       if (!context.config.delay || !context.config.delay.show) {
         context.show();
@@ -5405,7 +8902,7 @@ document.addEventListener("dragover", function (event) {
       }
 
       context._timeout = setTimeout(function () {
-        if (context._hoverState === HoverState.SHOW) {
+        if (context._hoverState === HOVER_STATE_SHOW) {
           context.show();
         }
       }, context.config.delay.show);
@@ -5421,7 +8918,7 @@ document.addEventListener("dragover", function (event) {
       }
 
       if (event) {
-        context._activeTrigger[event.type === 'focusout' ? Trigger.FOCUS : Trigger.HOVER] = false;
+        context._activeTrigger[event.type === 'focusout' ? TRIGGER_FOCUS : TRIGGER_HOVER] = false;
       }
 
       if (context._isWithActiveTrigger()) {
@@ -5429,7 +8926,7 @@ document.addEventListener("dragover", function (event) {
       }
 
       clearTimeout(context._timeout);
-      context._hoverState = HoverState.OUT;
+      context._hoverState = HOVER_STATE_OUT;
 
       if (!context.config.delay || !context.config.delay.hide) {
         context.hide();
@@ -5437,7 +8934,7 @@ document.addEventListener("dragover", function (event) {
       }
 
       context._timeout = setTimeout(function () {
-        if (context._hoverState === HoverState.OUT) {
+        if (context._hoverState === HOVER_STATE_OUT) {
           context.hide();
         }
       }, context.config.delay.hide);
@@ -5460,7 +8957,7 @@ document.addEventListener("dragover", function (event) {
           delete dataAttributes[dataAttr];
         }
       });
-      config = _objectSpread2({}, this.constructor.Default, {}, dataAttributes, {}, typeof config === 'object' && config ? config : {});
+      config = _extends({}, this.constructor.Default, dataAttributes, typeof config === 'object' && config ? config : {});
 
       if (typeof config.delay === 'number') {
         config.delay = {
@@ -5510,8 +9007,7 @@ document.addEventListener("dragover", function (event) {
     };
 
     _proto._handlePopperPlacementChange = function _handlePopperPlacementChange(popperData) {
-      var popperInstance = popperData.instance;
-      this.tip = popperInstance.popper;
+      this.tip = popperData.instance.popper;
 
       this._cleanTipClass();
 
@@ -5526,7 +9022,7 @@ document.addEventListener("dragover", function (event) {
         return;
       }
 
-      $(tip).removeClass(ClassName$6.FADE);
+      $(tip).removeClass(CLASS_NAME_FADE$2);
       this.config.animation = false;
       this.hide();
       this.show();
@@ -5582,7 +9078,7 @@ document.addEventListener("dragover", function (event) {
     }, {
       key: "Event",
       get: function get() {
-        return Event$6;
+        return Event;
       }
     }, {
       key: "EVENT_KEY",
@@ -5620,33 +9116,29 @@ document.addEventListener("dragover", function (event) {
    */
 
   var NAME$7 = 'popover';
-  var VERSION$7 = '4.4.1';
+  var VERSION$7 = '4.5.2';
   var DATA_KEY$7 = 'bs.popover';
   var EVENT_KEY$7 = "." + DATA_KEY$7;
   var JQUERY_NO_CONFLICT$7 = $.fn[NAME$7];
   var CLASS_PREFIX$1 = 'bs-popover';
   var BSCLS_PREFIX_REGEX$1 = new RegExp("(^|\\s)" + CLASS_PREFIX$1 + "\\S+", 'g');
 
-  var Default$5 = _objectSpread2({}, Tooltip.Default, {
+  var Default$5 = _extends({}, Tooltip.Default, {
     placement: 'right',
     trigger: 'click',
     content: '',
     template: '<div class="popover" role="tooltip">' + '<div class="arrow"></div>' + '<h3 class="popover-header"></h3>' + '<div class="popover-body"></div></div>'
   });
 
-  var DefaultType$5 = _objectSpread2({}, Tooltip.DefaultType, {
+  var DefaultType$5 = _extends({}, Tooltip.DefaultType, {
     content: '(string|element|function)'
   });
 
-  var ClassName$7 = {
-    FADE: 'fade',
-    SHOW: 'show'
-  };
-  var Selector$7 = {
-    TITLE: '.popover-header',
-    CONTENT: '.popover-body'
-  };
-  var Event$7 = {
+  var CLASS_NAME_FADE$3 = 'fade';
+  var CLASS_NAME_SHOW$5 = 'show';
+  var SELECTOR_TITLE = '.popover-header';
+  var SELECTOR_CONTENT = '.popover-body';
+  var Event$1 = {
     HIDE: "hide" + EVENT_KEY$7,
     HIDDEN: "hidden" + EVENT_KEY$7,
     SHOW: "show" + EVENT_KEY$7,
@@ -5664,9 +9156,7 @@ document.addEventListener("dragover", function (event) {
    * ------------------------------------------------------------------------
    */
 
-  var Popover =
-  /*#__PURE__*/
-  function (_Tooltip) {
+  var Popover = /*#__PURE__*/function (_Tooltip) {
     _inheritsLoose(Popover, _Tooltip);
 
     function Popover() {
@@ -5692,7 +9182,7 @@ document.addEventListener("dragover", function (event) {
     _proto.setContent = function setContent() {
       var $tip = $(this.getTipElement()); // We use append for html objects to maintain js events
 
-      this.setElementContent($tip.find(Selector$7.TITLE), this.getTitle());
+      this.setElementContent($tip.find(SELECTOR_TITLE), this.getTitle());
 
       var content = this._getContent();
 
@@ -5700,8 +9190,8 @@ document.addEventListener("dragover", function (event) {
         content = content.call(this.element);
       }
 
-      this.setElementContent($tip.find(Selector$7.CONTENT), content);
-      $tip.removeClass(ClassName$7.FADE + " " + ClassName$7.SHOW);
+      this.setElementContent($tip.find(SELECTOR_CONTENT), content);
+      $tip.removeClass(CLASS_NAME_FADE$3 + " " + CLASS_NAME_SHOW$5);
     } // Private
     ;
 
@@ -5768,7 +9258,7 @@ document.addEventListener("dragover", function (event) {
     }, {
       key: "Event",
       get: function get() {
-        return Event$7;
+        return Event$1;
       }
     }, {
       key: "EVENT_KEY",
@@ -5806,7 +9296,7 @@ document.addEventListener("dragover", function (event) {
    */
 
   var NAME$8 = 'scrollspy';
-  var VERSION$8 = '4.4.1';
+  var VERSION$8 = '4.5.2';
   var DATA_KEY$8 = 'bs.scrollspy';
   var EVENT_KEY$8 = "." + DATA_KEY$8;
   var DATA_API_KEY$6 = '.data-api';
@@ -5821,52 +9311,40 @@ document.addEventListener("dragover", function (event) {
     method: 'string',
     target: '(string|element)'
   };
-  var Event$8 = {
-    ACTIVATE: "activate" + EVENT_KEY$8,
-    SCROLL: "scroll" + EVENT_KEY$8,
-    LOAD_DATA_API: "load" + EVENT_KEY$8 + DATA_API_KEY$6
-  };
-  var ClassName$8 = {
-    DROPDOWN_ITEM: 'dropdown-item',
-    DROPDOWN_MENU: 'dropdown-menu',
-    ACTIVE: 'active'
-  };
-  var Selector$8 = {
-    DATA_SPY: '[data-spy="scroll"]',
-    ACTIVE: '.active',
-    NAV_LIST_GROUP: '.nav, .list-group',
-    NAV_LINKS: '.nav-link',
-    NAV_ITEMS: '.nav-item',
-    LIST_ITEMS: '.list-group-item',
-    DROPDOWN: '.dropdown',
-    DROPDOWN_ITEMS: '.dropdown-item',
-    DROPDOWN_TOGGLE: '.dropdown-toggle'
-  };
-  var OffsetMethod = {
-    OFFSET: 'offset',
-    POSITION: 'position'
-  };
+  var EVENT_ACTIVATE = "activate" + EVENT_KEY$8;
+  var EVENT_SCROLL = "scroll" + EVENT_KEY$8;
+  var EVENT_LOAD_DATA_API$2 = "load" + EVENT_KEY$8 + DATA_API_KEY$6;
+  var CLASS_NAME_DROPDOWN_ITEM = 'dropdown-item';
+  var CLASS_NAME_ACTIVE$2 = 'active';
+  var SELECTOR_DATA_SPY = '[data-spy="scroll"]';
+  var SELECTOR_NAV_LIST_GROUP = '.nav, .list-group';
+  var SELECTOR_NAV_LINKS = '.nav-link';
+  var SELECTOR_NAV_ITEMS = '.nav-item';
+  var SELECTOR_LIST_ITEMS = '.list-group-item';
+  var SELECTOR_DROPDOWN = '.dropdown';
+  var SELECTOR_DROPDOWN_ITEMS = '.dropdown-item';
+  var SELECTOR_DROPDOWN_TOGGLE = '.dropdown-toggle';
+  var METHOD_OFFSET = 'offset';
+  var METHOD_POSITION = 'position';
   /**
    * ------------------------------------------------------------------------
    * Class Definition
    * ------------------------------------------------------------------------
    */
 
-  var ScrollSpy =
-  /*#__PURE__*/
-  function () {
+  var ScrollSpy = /*#__PURE__*/function () {
     function ScrollSpy(element, config) {
       var _this = this;
 
       this._element = element;
       this._scrollElement = element.tagName === 'BODY' ? window : element;
       this._config = this._getConfig(config);
-      this._selector = this._config.target + " " + Selector$8.NAV_LINKS + "," + (this._config.target + " " + Selector$8.LIST_ITEMS + ",") + (this._config.target + " " + Selector$8.DROPDOWN_ITEMS);
+      this._selector = this._config.target + " " + SELECTOR_NAV_LINKS + "," + (this._config.target + " " + SELECTOR_LIST_ITEMS + ",") + (this._config.target + " " + SELECTOR_DROPDOWN_ITEMS);
       this._offsets = [];
       this._targets = [];
       this._activeTarget = null;
       this._scrollHeight = 0;
-      $(this._scrollElement).on(Event$8.SCROLL, function (event) {
+      $(this._scrollElement).on(EVENT_SCROLL, function (event) {
         return _this._process(event);
       });
       this.refresh();
@@ -5881,9 +9359,9 @@ document.addEventListener("dragover", function (event) {
     _proto.refresh = function refresh() {
       var _this2 = this;
 
-      var autoMethod = this._scrollElement === this._scrollElement.window ? OffsetMethod.OFFSET : OffsetMethod.POSITION;
+      var autoMethod = this._scrollElement === this._scrollElement.window ? METHOD_OFFSET : METHOD_POSITION;
       var offsetMethod = this._config.method === 'auto' ? autoMethod : this._config.method;
-      var offsetBase = offsetMethod === OffsetMethod.POSITION ? this._getScrollTop() : 0;
+      var offsetBase = offsetMethod === METHOD_POSITION ? this._getScrollTop() : 0;
       this._offsets = [];
       this._targets = [];
       this._scrollHeight = this._getScrollHeight();
@@ -5932,9 +9410,9 @@ document.addEventListener("dragover", function (event) {
     ;
 
     _proto._getConfig = function _getConfig(config) {
-      config = _objectSpread2({}, Default$6, {}, typeof config === 'object' && config ? config : {});
+      config = _extends({}, Default$6, typeof config === 'object' && config ? config : {});
 
-      if (typeof config.target !== 'string') {
+      if (typeof config.target !== 'string' && Util.isElement(config.target)) {
         var id = $(config.target).attr('id');
 
         if (!id) {
@@ -5990,9 +9468,7 @@ document.addEventListener("dragover", function (event) {
         return;
       }
 
-      var offsetLength = this._offsets.length;
-
-      for (var i = offsetLength; i--;) {
+      for (var i = this._offsets.length; i--;) {
         var isActiveTarget = this._activeTarget !== this._targets[i] && scrollTop >= this._offsets[i] && (typeof this._offsets[i + 1] === 'undefined' || scrollTop < this._offsets[i + 1]);
 
         if (isActiveTarget) {
@@ -6012,29 +9488,29 @@ document.addEventListener("dragover", function (event) {
 
       var $link = $([].slice.call(document.querySelectorAll(queries.join(','))));
 
-      if ($link.hasClass(ClassName$8.DROPDOWN_ITEM)) {
-        $link.closest(Selector$8.DROPDOWN).find(Selector$8.DROPDOWN_TOGGLE).addClass(ClassName$8.ACTIVE);
-        $link.addClass(ClassName$8.ACTIVE);
+      if ($link.hasClass(CLASS_NAME_DROPDOWN_ITEM)) {
+        $link.closest(SELECTOR_DROPDOWN).find(SELECTOR_DROPDOWN_TOGGLE).addClass(CLASS_NAME_ACTIVE$2);
+        $link.addClass(CLASS_NAME_ACTIVE$2);
       } else {
         // Set triggered link as active
-        $link.addClass(ClassName$8.ACTIVE); // Set triggered links parents as active
+        $link.addClass(CLASS_NAME_ACTIVE$2); // Set triggered links parents as active
         // With both <ul> and <nav> markup a parent is the previous sibling of any nav ancestor
 
-        $link.parents(Selector$8.NAV_LIST_GROUP).prev(Selector$8.NAV_LINKS + ", " + Selector$8.LIST_ITEMS).addClass(ClassName$8.ACTIVE); // Handle special case when .nav-link is inside .nav-item
+        $link.parents(SELECTOR_NAV_LIST_GROUP).prev(SELECTOR_NAV_LINKS + ", " + SELECTOR_LIST_ITEMS).addClass(CLASS_NAME_ACTIVE$2); // Handle special case when .nav-link is inside .nav-item
 
-        $link.parents(Selector$8.NAV_LIST_GROUP).prev(Selector$8.NAV_ITEMS).children(Selector$8.NAV_LINKS).addClass(ClassName$8.ACTIVE);
+        $link.parents(SELECTOR_NAV_LIST_GROUP).prev(SELECTOR_NAV_ITEMS).children(SELECTOR_NAV_LINKS).addClass(CLASS_NAME_ACTIVE$2);
       }
 
-      $(this._scrollElement).trigger(Event$8.ACTIVATE, {
+      $(this._scrollElement).trigger(EVENT_ACTIVATE, {
         relatedTarget: target
       });
     };
 
     _proto._clear = function _clear() {
       [].slice.call(document.querySelectorAll(this._selector)).filter(function (node) {
-        return node.classList.contains(ClassName$8.ACTIVE);
+        return node.classList.contains(CLASS_NAME_ACTIVE$2);
       }).forEach(function (node) {
-        return node.classList.remove(ClassName$8.ACTIVE);
+        return node.classList.remove(CLASS_NAME_ACTIVE$2);
       });
     } // Static
     ;
@@ -6081,8 +9557,8 @@ document.addEventListener("dragover", function (event) {
    */
 
 
-  $(window).on(Event$8.LOAD_DATA_API, function () {
-    var scrollSpys = [].slice.call(document.querySelectorAll(Selector$8.DATA_SPY));
+  $(window).on(EVENT_LOAD_DATA_API$2, function () {
+    var scrollSpys = [].slice.call(document.querySelectorAll(SELECTOR_DATA_SPY));
     var scrollSpysLength = scrollSpys.length;
 
     for (var i = scrollSpysLength; i--;) {
@@ -6112,43 +9588,35 @@ document.addEventListener("dragover", function (event) {
    */
 
   var NAME$9 = 'tab';
-  var VERSION$9 = '4.4.1';
+  var VERSION$9 = '4.5.2';
   var DATA_KEY$9 = 'bs.tab';
   var EVENT_KEY$9 = "." + DATA_KEY$9;
   var DATA_API_KEY$7 = '.data-api';
   var JQUERY_NO_CONFLICT$9 = $.fn[NAME$9];
-  var Event$9 = {
-    HIDE: "hide" + EVENT_KEY$9,
-    HIDDEN: "hidden" + EVENT_KEY$9,
-    SHOW: "show" + EVENT_KEY$9,
-    SHOWN: "shown" + EVENT_KEY$9,
-    CLICK_DATA_API: "click" + EVENT_KEY$9 + DATA_API_KEY$7
-  };
-  var ClassName$9 = {
-    DROPDOWN_MENU: 'dropdown-menu',
-    ACTIVE: 'active',
-    DISABLED: 'disabled',
-    FADE: 'fade',
-    SHOW: 'show'
-  };
-  var Selector$9 = {
-    DROPDOWN: '.dropdown',
-    NAV_LIST_GROUP: '.nav, .list-group',
-    ACTIVE: '.active',
-    ACTIVE_UL: '> li > .active',
-    DATA_TOGGLE: '[data-toggle="tab"], [data-toggle="pill"], [data-toggle="list"]',
-    DROPDOWN_TOGGLE: '.dropdown-toggle',
-    DROPDOWN_ACTIVE_CHILD: '> .dropdown-menu .active'
-  };
+  var EVENT_HIDE$3 = "hide" + EVENT_KEY$9;
+  var EVENT_HIDDEN$3 = "hidden" + EVENT_KEY$9;
+  var EVENT_SHOW$3 = "show" + EVENT_KEY$9;
+  var EVENT_SHOWN$3 = "shown" + EVENT_KEY$9;
+  var EVENT_CLICK_DATA_API$6 = "click" + EVENT_KEY$9 + DATA_API_KEY$7;
+  var CLASS_NAME_DROPDOWN_MENU = 'dropdown-menu';
+  var CLASS_NAME_ACTIVE$3 = 'active';
+  var CLASS_NAME_DISABLED$1 = 'disabled';
+  var CLASS_NAME_FADE$4 = 'fade';
+  var CLASS_NAME_SHOW$6 = 'show';
+  var SELECTOR_DROPDOWN$1 = '.dropdown';
+  var SELECTOR_NAV_LIST_GROUP$1 = '.nav, .list-group';
+  var SELECTOR_ACTIVE$2 = '.active';
+  var SELECTOR_ACTIVE_UL = '> li > .active';
+  var SELECTOR_DATA_TOGGLE$4 = '[data-toggle="tab"], [data-toggle="pill"], [data-toggle="list"]';
+  var SELECTOR_DROPDOWN_TOGGLE$1 = '.dropdown-toggle';
+  var SELECTOR_DROPDOWN_ACTIVE_CHILD = '> .dropdown-menu .active';
   /**
    * ------------------------------------------------------------------------
    * Class Definition
    * ------------------------------------------------------------------------
    */
 
-  var Tab =
-  /*#__PURE__*/
-  function () {
+  var Tab = /*#__PURE__*/function () {
     function Tab(element) {
       this._element = element;
     } // Getters
@@ -6160,25 +9628,25 @@ document.addEventListener("dragover", function (event) {
     _proto.show = function show() {
       var _this = this;
 
-      if (this._element.parentNode && this._element.parentNode.nodeType === Node.ELEMENT_NODE && $(this._element).hasClass(ClassName$9.ACTIVE) || $(this._element).hasClass(ClassName$9.DISABLED)) {
+      if (this._element.parentNode && this._element.parentNode.nodeType === Node.ELEMENT_NODE && $(this._element).hasClass(CLASS_NAME_ACTIVE$3) || $(this._element).hasClass(CLASS_NAME_DISABLED$1)) {
         return;
       }
 
       var target;
       var previous;
-      var listElement = $(this._element).closest(Selector$9.NAV_LIST_GROUP)[0];
+      var listElement = $(this._element).closest(SELECTOR_NAV_LIST_GROUP$1)[0];
       var selector = Util.getSelectorFromElement(this._element);
 
       if (listElement) {
-        var itemSelector = listElement.nodeName === 'UL' || listElement.nodeName === 'OL' ? Selector$9.ACTIVE_UL : Selector$9.ACTIVE;
+        var itemSelector = listElement.nodeName === 'UL' || listElement.nodeName === 'OL' ? SELECTOR_ACTIVE_UL : SELECTOR_ACTIVE$2;
         previous = $.makeArray($(listElement).find(itemSelector));
         previous = previous[previous.length - 1];
       }
 
-      var hideEvent = $.Event(Event$9.HIDE, {
+      var hideEvent = $.Event(EVENT_HIDE$3, {
         relatedTarget: this._element
       });
-      var showEvent = $.Event(Event$9.SHOW, {
+      var showEvent = $.Event(EVENT_SHOW$3, {
         relatedTarget: previous
       });
 
@@ -6199,10 +9667,10 @@ document.addEventListener("dragover", function (event) {
       this._activate(this._element, listElement);
 
       var complete = function complete() {
-        var hiddenEvent = $.Event(Event$9.HIDDEN, {
+        var hiddenEvent = $.Event(EVENT_HIDDEN$3, {
           relatedTarget: _this._element
         });
-        var shownEvent = $.Event(Event$9.SHOWN, {
+        var shownEvent = $.Event(EVENT_SHOWN$3, {
           relatedTarget: previous
         });
         $(previous).trigger(hiddenEvent);
@@ -6225,9 +9693,9 @@ document.addEventListener("dragover", function (event) {
     _proto._activate = function _activate(element, container, callback) {
       var _this2 = this;
 
-      var activeElements = container && (container.nodeName === 'UL' || container.nodeName === 'OL') ? $(container).find(Selector$9.ACTIVE_UL) : $(container).children(Selector$9.ACTIVE);
+      var activeElements = container && (container.nodeName === 'UL' || container.nodeName === 'OL') ? $(container).find(SELECTOR_ACTIVE_UL) : $(container).children(SELECTOR_ACTIVE$2);
       var active = activeElements[0];
-      var isTransitioning = callback && active && $(active).hasClass(ClassName$9.FADE);
+      var isTransitioning = callback && active && $(active).hasClass(CLASS_NAME_FADE$4);
 
       var complete = function complete() {
         return _this2._transitionComplete(element, active, callback);
@@ -6235,7 +9703,7 @@ document.addEventListener("dragover", function (event) {
 
       if (active && isTransitioning) {
         var transitionDuration = Util.getTransitionDurationFromElement(active);
-        $(active).removeClass(ClassName$9.SHOW).one(Util.TRANSITION_END, complete).emulateTransitionEnd(transitionDuration);
+        $(active).removeClass(CLASS_NAME_SHOW$6).one(Util.TRANSITION_END, complete).emulateTransitionEnd(transitionDuration);
       } else {
         complete();
       }
@@ -6243,11 +9711,11 @@ document.addEventListener("dragover", function (event) {
 
     _proto._transitionComplete = function _transitionComplete(element, active, callback) {
       if (active) {
-        $(active).removeClass(ClassName$9.ACTIVE);
-        var dropdownChild = $(active.parentNode).find(Selector$9.DROPDOWN_ACTIVE_CHILD)[0];
+        $(active).removeClass(CLASS_NAME_ACTIVE$3);
+        var dropdownChild = $(active.parentNode).find(SELECTOR_DROPDOWN_ACTIVE_CHILD)[0];
 
         if (dropdownChild) {
-          $(dropdownChild).removeClass(ClassName$9.ACTIVE);
+          $(dropdownChild).removeClass(CLASS_NAME_ACTIVE$3);
         }
 
         if (active.getAttribute('role') === 'tab') {
@@ -6255,7 +9723,7 @@ document.addEventListener("dragover", function (event) {
         }
       }
 
-      $(element).addClass(ClassName$9.ACTIVE);
+      $(element).addClass(CLASS_NAME_ACTIVE$3);
 
       if (element.getAttribute('role') === 'tab') {
         element.setAttribute('aria-selected', true);
@@ -6263,16 +9731,16 @@ document.addEventListener("dragover", function (event) {
 
       Util.reflow(element);
 
-      if (element.classList.contains(ClassName$9.FADE)) {
-        element.classList.add(ClassName$9.SHOW);
+      if (element.classList.contains(CLASS_NAME_FADE$4)) {
+        element.classList.add(CLASS_NAME_SHOW$6);
       }
 
-      if (element.parentNode && $(element.parentNode).hasClass(ClassName$9.DROPDOWN_MENU)) {
-        var dropdownElement = $(element).closest(Selector$9.DROPDOWN)[0];
+      if (element.parentNode && $(element.parentNode).hasClass(CLASS_NAME_DROPDOWN_MENU)) {
+        var dropdownElement = $(element).closest(SELECTOR_DROPDOWN$1)[0];
 
         if (dropdownElement) {
-          var dropdownToggleList = [].slice.call(dropdownElement.querySelectorAll(Selector$9.DROPDOWN_TOGGLE));
-          $(dropdownToggleList).addClass(ClassName$9.ACTIVE);
+          var dropdownToggleList = [].slice.call(dropdownElement.querySelectorAll(SELECTOR_DROPDOWN_TOGGLE$1));
+          $(dropdownToggleList).addClass(CLASS_NAME_ACTIVE$3);
         }
 
         element.setAttribute('aria-expanded', true);
@@ -6320,7 +9788,7 @@ document.addEventListener("dragover", function (event) {
    */
 
 
-  $(document).on(Event$9.CLICK_DATA_API, Selector$9.DATA_TOGGLE, function (event) {
+  $(document).on(EVENT_CLICK_DATA_API$6, SELECTOR_DATA_TOGGLE$4, function (event) {
     event.preventDefault();
 
     Tab._jQueryInterface.call($(this), 'show');
@@ -6346,23 +9814,19 @@ document.addEventListener("dragover", function (event) {
    */
 
   var NAME$a = 'toast';
-  var VERSION$a = '4.4.1';
+  var VERSION$a = '4.5.2';
   var DATA_KEY$a = 'bs.toast';
   var EVENT_KEY$a = "." + DATA_KEY$a;
   var JQUERY_NO_CONFLICT$a = $.fn[NAME$a];
-  var Event$a = {
-    CLICK_DISMISS: "click.dismiss" + EVENT_KEY$a,
-    HIDE: "hide" + EVENT_KEY$a,
-    HIDDEN: "hidden" + EVENT_KEY$a,
-    SHOW: "show" + EVENT_KEY$a,
-    SHOWN: "shown" + EVENT_KEY$a
-  };
-  var ClassName$a = {
-    FADE: 'fade',
-    HIDE: 'hide',
-    SHOW: 'show',
-    SHOWING: 'showing'
-  };
+  var EVENT_CLICK_DISMISS$1 = "click.dismiss" + EVENT_KEY$a;
+  var EVENT_HIDE$4 = "hide" + EVENT_KEY$a;
+  var EVENT_HIDDEN$4 = "hidden" + EVENT_KEY$a;
+  var EVENT_SHOW$4 = "show" + EVENT_KEY$a;
+  var EVENT_SHOWN$4 = "shown" + EVENT_KEY$a;
+  var CLASS_NAME_FADE$5 = 'fade';
+  var CLASS_NAME_HIDE = 'hide';
+  var CLASS_NAME_SHOW$7 = 'show';
+  var CLASS_NAME_SHOWING = 'showing';
   var DefaultType$7 = {
     animation: 'boolean',
     autohide: 'boolean',
@@ -6373,18 +9837,14 @@ document.addEventListener("dragover", function (event) {
     autohide: true,
     delay: 500
   };
-  var Selector$a = {
-    DATA_DISMISS: '[data-dismiss="toast"]'
-  };
+  var SELECTOR_DATA_DISMISS$1 = '[data-dismiss="toast"]';
   /**
    * ------------------------------------------------------------------------
    * Class Definition
    * ------------------------------------------------------------------------
    */
 
-  var Toast =
-  /*#__PURE__*/
-  function () {
+  var Toast = /*#__PURE__*/function () {
     function Toast(element, config) {
       this._element = element;
       this._config = this._getConfig(config);
@@ -6400,23 +9860,25 @@ document.addEventListener("dragover", function (event) {
     _proto.show = function show() {
       var _this = this;
 
-      var showEvent = $.Event(Event$a.SHOW);
+      var showEvent = $.Event(EVENT_SHOW$4);
       $(this._element).trigger(showEvent);
 
       if (showEvent.isDefaultPrevented()) {
         return;
       }
 
+      this._clearTimeout();
+
       if (this._config.animation) {
-        this._element.classList.add(ClassName$a.FADE);
+        this._element.classList.add(CLASS_NAME_FADE$5);
       }
 
       var complete = function complete() {
-        _this._element.classList.remove(ClassName$a.SHOWING);
+        _this._element.classList.remove(CLASS_NAME_SHOWING);
 
-        _this._element.classList.add(ClassName$a.SHOW);
+        _this._element.classList.add(CLASS_NAME_SHOW$7);
 
-        $(_this._element).trigger(Event$a.SHOWN);
+        $(_this._element).trigger(EVENT_SHOWN$4);
 
         if (_this._config.autohide) {
           _this._timeout = setTimeout(function () {
@@ -6425,11 +9887,11 @@ document.addEventListener("dragover", function (event) {
         }
       };
 
-      this._element.classList.remove(ClassName$a.HIDE);
+      this._element.classList.remove(CLASS_NAME_HIDE);
 
       Util.reflow(this._element);
 
-      this._element.classList.add(ClassName$a.SHOWING);
+      this._element.classList.add(CLASS_NAME_SHOWING);
 
       if (this._config.animation) {
         var transitionDuration = Util.getTransitionDurationFromElement(this._element);
@@ -6440,11 +9902,11 @@ document.addEventListener("dragover", function (event) {
     };
 
     _proto.hide = function hide() {
-      if (!this._element.classList.contains(ClassName$a.SHOW)) {
+      if (!this._element.classList.contains(CLASS_NAME_SHOW$7)) {
         return;
       }
 
-      var hideEvent = $.Event(Event$a.HIDE);
+      var hideEvent = $.Event(EVENT_HIDE$4);
       $(this._element).trigger(hideEvent);
 
       if (hideEvent.isDefaultPrevented()) {
@@ -6455,14 +9917,13 @@ document.addEventListener("dragover", function (event) {
     };
 
     _proto.dispose = function dispose() {
-      clearTimeout(this._timeout);
-      this._timeout = null;
+      this._clearTimeout();
 
-      if (this._element.classList.contains(ClassName$a.SHOW)) {
-        this._element.classList.remove(ClassName$a.SHOW);
+      if (this._element.classList.contains(CLASS_NAME_SHOW$7)) {
+        this._element.classList.remove(CLASS_NAME_SHOW$7);
       }
 
-      $(this._element).off(Event$a.CLICK_DISMISS);
+      $(this._element).off(EVENT_CLICK_DISMISS$1);
       $.removeData(this._element, DATA_KEY$a);
       this._element = null;
       this._config = null;
@@ -6470,7 +9931,7 @@ document.addEventListener("dragover", function (event) {
     ;
 
     _proto._getConfig = function _getConfig(config) {
-      config = _objectSpread2({}, Default$7, {}, $(this._element).data(), {}, typeof config === 'object' && config ? config : {});
+      config = _extends({}, Default$7, $(this._element).data(), typeof config === 'object' && config ? config : {});
       Util.typeCheckConfig(NAME$a, config, this.constructor.DefaultType);
       return config;
     };
@@ -6478,7 +9939,7 @@ document.addEventListener("dragover", function (event) {
     _proto._setListeners = function _setListeners() {
       var _this2 = this;
 
-      $(this._element).on(Event$a.CLICK_DISMISS, Selector$a.DATA_DISMISS, function () {
+      $(this._element).on(EVENT_CLICK_DISMISS$1, SELECTOR_DATA_DISMISS$1, function () {
         return _this2.hide();
       });
     };
@@ -6487,12 +9948,12 @@ document.addEventListener("dragover", function (event) {
       var _this3 = this;
 
       var complete = function complete() {
-        _this3._element.classList.add(ClassName$a.HIDE);
+        _this3._element.classList.add(CLASS_NAME_HIDE);
 
-        $(_this3._element).trigger(Event$a.HIDDEN);
+        $(_this3._element).trigger(EVENT_HIDDEN$4);
       };
 
-      this._element.classList.remove(ClassName$a.SHOW);
+      this._element.classList.remove(CLASS_NAME_SHOW$7);
 
       if (this._config.animation) {
         var transitionDuration = Util.getTransitionDurationFromElement(this._element);
@@ -6500,6 +9961,11 @@ document.addEventListener("dragover", function (event) {
       } else {
         complete();
       }
+    };
+
+    _proto._clearTimeout = function _clearTimeout() {
+      clearTimeout(this._timeout);
+      this._timeout = null;
     } // Static
     ;
 
@@ -6580,25 +10046,6 @@ document.addEventListener("dragover", function (event) {
 
 /***/ }),
 
-/***/ "./node_modules/css-loader/index.js!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/sass-loader/dist/cjs.js?!./node_modules/vue-loader/lib/index.js?!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss&":
-/*!**************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/css-loader!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--7-2!./node_modules/sass-loader/dist/cjs.js??ref--7-3!./node_modules/vue-loader/lib??vue-loader-options!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss& ***!
-  \**************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-exports = module.exports = __webpack_require__(/*! ../../css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
-// imports
-
-
-// module
-exports.push([module.i, ".vue-simple-context-menu {\n  top: 0;\n  left: 0;\n  margin: 0;\n  padding: 0;\n  display: none;\n  list-style: none;\n  position: absolute;\n  z-index: 1000000;\n  background-color: #ecf0f1;\n  border-bottom-width: 0px;\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Roboto\", \"Oxygen\", \"Ubuntu\", \"Cantarell\", \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif;\n  box-shadow: 0 3px 6px 0 rgba(51, 51, 51, 0.2);\n  border-radius: 4px;\n}\n.vue-simple-context-menu--active {\n  display: block;\n}\n.vue-simple-context-menu__item {\n  display: flex;\n  color: #333;\n  cursor: pointer;\n  padding: 5px 15px;\n  align-items: center;\n}\n.vue-simple-context-menu__item:hover {\n  background-color: #007aff;\n  color: #fff;\n}\n.vue-simple-context-menu li:first-of-type {\n  margin-top: 4px;\n}\n.vue-simple-context-menu li:last-of-type {\n  margin-bottom: 4px;\n}", ""]);
-
-// exports
-
-
-/***/ }),
-
 /***/ "./node_modules/css-loader/index.js?!./node_modules/postcss-loader/src/index.js?!./node_modules/jexcel/dist/jexcel.css":
 /*!*****************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/postcss-loader/src??ref--6-2!./node_modules/jexcel/dist/jexcel.css ***!
@@ -6611,7 +10058,7 @@ exports = module.exports = __webpack_require__(/*! ../../css-loader/lib/css-base
 
 
 // module
-exports.push([module.i, ":root {\n    --jexcel-border-color:#000;\n}\n\n.jexcel_container {\n    display:inline-block;\n    padding-right:2px;\n    box-sizing: border-box;\n    -ms-scroll-chaining: none;\n        overscroll-behavior: contain;\n}\n\n.jexcel_container.fullscreen {\n    position:fixed;\n    top:0px;\n    left:0px;\n    width:100%;\n    height:100%;\n    z-index:21;\n}\n\n.jexcel_container.fullscreen .jexcel_content {\n    overflow:auto;\n    width:100%;\n    height:100%;\n    background-color:#ffffff;\n}\n\n.jexcel_container.fullscreen.with-toolbar {\n    height: calc(100% - 46px);\n}\n\n.jexcel_content {\n    display:inline-block;\n    box-sizing: border-box;\n    padding-right:3px;\n    padding-bottom:3px;\n    position:relative;\n    scrollbar-width: thin;\n    scrollbar-color: #666 transparent;\n}\n\n@supports (-moz-appearance:none) {\n    .jexcel_content { padding-right:10px; } \n}\n\n.jexcel_content::-webkit-scrollbar {\n    width: 5px;\n    height: 5px;\n}\n\n.jexcel_content::-webkit-scrollbar-track {\n    background: #eee;\n}\n \n.jexcel_content::-webkit-scrollbar-thumb {\n  background: #666; \n}\n\n.jexcel {\n    border-collapse: separate;\n    table-layout: fixed;\n    white-space:  nowrap;\n    empty-cells: show;\n    border: 0px;\n    background-color: #fff;\n    width: 0;\n\n    border-top: 1px solid transparent;\n    border-left: 1px solid transparent;\n    border-right: 1px solid #ccc;\n    border-bottom: 1px solid #ccc;\n}\n\n.jexcel > thead > tr > td\n{\n    border-top: 1px solid #ccc;\n    border-left: 1px solid #ccc;\n    border-right: 1px solid transparent;\n    border-bottom: 1px solid transparent;\n    background-color: #f3f3f3;\n    padding: 2px;\n    cursor: pointer;\n    box-sizing: border-box;\n    overflow: hidden;\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    z-index:2;\n}\n\n.with-toolbar .jexcel > thead > tr > td\n{\n    top:42px;\n}\n\n.jexcel > thead > tr > td.dragging\n{\n    background-color:#fff;\n    opacity:0.5;\n}\n\n.jexcel > thead > tr > td.selected\n{\n    background-color:#dcdcdc;\n}\n\n.jexcel > thead > tr > td.arrow-up\n{\n    background-repeat:no-repeat;\n    background-position:center right 5px;\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 14l5-5 5 5H7z' fill='gray'/%3E%3C/svg%3E\");\n    text-decoration:underline;\n}\n\n.jexcel > thead > tr > td.arrow-down\n{\n    background-repeat:no-repeat;\n    background-position:center right 5px;\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 10l5 5 5-5H7z' fill='gray'/%3E%3C/svg%3E\");\n    text-decoration:underline;\n}\n\n.jexcel > tbody > tr > td:first-child\n{\n    position:relative;\n    background-color:#f3f3f3;\n    text-align:center;\n}\n\n.jexcel > tbody.resizable > tr > td:first-child::before\n{\n    content:'\\A0';\n    width:100%;\n    height:3px;\n    position:absolute;\n    bottom:0px;\n    left:0px;\n    cursor:row-resize;\n}\n\n.jexcel > tbody.draggable > tr > td:first-child::after\n{\n    content:'\\A0';\n    width:3px;\n    height:100%;\n    position:absolute;\n    top:0px;\n    right:0px;\n    cursor:move;\n}\n\n.jexcel > tbody > tr.dragging > td\n{\n    background-color:#eee;\n    opacity:0.5;\n}\n\n.jexcel > tbody > tr > td\n{\n    border-top:1px solid #ccc;\n    border-left:1px solid #ccc;\n    border-right:1px solid transparent;\n    border-bottom:1px solid transparent;\n    padding:4px;\n    white-space: nowrap;\n    box-sizing: border-box;\n    line-height:1em;\n}\n\n.jexcel > tbody > tr > td:last-child\n{\n    overflow:hidden;\n}\n\n.jexcel > tbody > tr > td > img\n{\n    display:inline-block;\n    max-width:100px;\n}\n\n.jexcel > tbody > tr > td.readonly\n{\n    color:rgba(0,0,0,0.3)\n}\n.jexcel > tbody > tr.selected > td:first-child\n{\n    background-color:#dcdcdc;\n}\n.jexcel > tbody > tr > td > select,\n.jexcel > tbody > tr > td > input,\n.jexcel > tbody > tr > td > textarea\n{\n    border:0px;\n    border-radius:0px;\n    outline:0px;\n    width:100%;\n    margin:0px;\n    padding:0px;\n    background-color:transparent;\n    box-sizing: border-box;\n}\n\n.jexcel > tbody > tr > td > textarea\n{\n    resize: none;\n    padding-top:6px !important;\n}\n\n.jexcel > tbody > tr > td > input[type=checkbox]\n{\n    width:12px;\n    margin-top:2px;\n}\n.jexcel > tbody > tr > td > input[type=radio]\n{\n    width:12px;\n    margin-top:2px;\n}\n\n.jexcel > tbody > tr > td > select\n{\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background-repeat: no-repeat;\n    background-position-x: 100%;\n    background-position-y: 40%;\n    background-image: url(data:image/svg+xml;base64,PHN2ZyBmaWxsPSdibGFjaycgaGVpZ2h0PScyNCcgdmlld0JveD0nMCAwIDI0IDI0JyB3aWR0aD0nMjQnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zyc+PHBhdGggZD0nTTcgMTBsNSA1IDUtNXonLz48cGF0aCBkPSdNMCAwaDI0djI0SDB6JyBmaWxsPSdub25lJy8+PC9zdmc+);\n}\n\n.jexcel > tbody > tr > td.jexcel_dropdown\n{\n    background-repeat: no-repeat;\n    background-position:top 50% right 5px;\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 10l5 5 5-5H7z' fill='lightgray'/%3E%3C/svg%3E\");\n    text-overflow: ellipsis;\n    overflow-x:hidden;\n}\n\n.jexcel > tbody > tr > td.jexcel_dropdown.jexcel_comments\n{\n    background:url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 10l5 5 5-5H7z' fill='lightgray'/%3E%3C/svg%3E\") top 50% right 5px no-repeat, url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFuGlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxNDUgNzkuMTYzNDk5LCAyMDE4LzA4LzEzLTE2OjQwOjIyICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdEV2dD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlRXZlbnQjIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxOSAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDE5LTAxLTMxVDE4OjU1OjA4WiIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAxOS0wMS0zMVQxODo1NTowOFoiIHhtcDpNb2RpZnlEYXRlPSIyMDE5LTAxLTMxVDE4OjU1OjA4WiIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDphMTlhZDJmOC1kMDI2LTI1NDItODhjOS1iZTRkYjkyMmQ0MmQiIHhtcE1NOkRvY3VtZW50SUQ9ImFkb2JlOmRvY2lkOnBob3Rvc2hvcDpkOGI5NDUyMS00ZjEwLWQ5NDktYjUwNC0wZmU1N2I3Nzk1MDEiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDplMzdjYmE1ZS1hYTMwLWNkNDUtYTAyNS1lOWYxZjk2MzUzOGUiIGRjOmZvcm1hdD0iaW1hZ2UvcG5nIiBwaG90b3Nob3A6Q29sb3JNb2RlPSIzIj4gPHhtcE1NOkhpc3Rvcnk+IDxyZGY6U2VxPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY3JlYXRlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDplMzdjYmE1ZS1hYTMwLWNkNDUtYTAyNS1lOWYxZjk2MzUzOGUiIHN0RXZ0OndoZW49IjIwMTktMDEtMzFUMTg6NTU6MDhaIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxOSAoV2luZG93cykiLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmExOWFkMmY4LWQwMjYtMjU0Mi04OGM5LWJlNGRiOTIyZDQyZCIgc3RFdnQ6d2hlbj0iMjAxOS0wMS0zMVQxODo1NTowOFoiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE5IChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8L3JkZjpTZXE+IDwveG1wTU06SGlzdG9yeT4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz4En6MDAAAAX0lEQVQYlX3KOw6AIBBAwS32RpJADXfx0pTET+ERZJ8F8RODFtONsG0QAoh0CSDM82dqodaBdQXnfoLZQM7gPai+wjNNE8R4pTuAYNZSKZASqL7CMy0LxNgJp30fKYUDi3+vIqb/+rUAAAAASUVORK5CYII=') top right no-repeat;\n}\n\n.jexcel > tbody > tr > td > .color\n{\n    width:90%;\n    height:10px;\n    margin:auto;\n}\n\n.jexcel > tbody > tr > td > a {\n    text-decoration: underline;\n}\n\n.jexcel > tbody > tr > td.highlight > a {\n    color: blue;\n    cursor: pointer;\n}\n\n.jexcel > tfoot > tr > td\n{\n    border-top: 1px solid #ccc;\n    border-left: 1px solid #ccc;\n    border-right: 1px solid transparent;\n    border-bottom: 1px solid transparent;\n    background-color: #f3f3f3;\n    padding: 2px;\n    cursor: pointer;\n    box-sizing: border-box;\n    overflow: hidden;\n}\n\n.jexcel .highlight {\n    background-color:rgba(0,0,0,0.05);\n}\n\n.jexcel .highlight-top {\n    border-top:1px solid #000; /* var(--jexcel-border-color);*/\n    box-shadow: 0px -1px #ccc;\n}\n\n.jexcel .highlight-left {\n    border-left:1px solid #000; /* var(--jexcel-border-color);*/\n    box-shadow: -1px 0px #ccc;\n}\n\n.jexcel .highlight-right {\n    border-right:1px solid #000; /* var(--jexcel-border-color);*/\n}\n\n.jexcel .highlight-bottom {\n    border-bottom:1px solid #000; /* var(--jexcel-border-color);*/\n}\n\n.jexcel .highlight-top.highlight-left {\n    box-shadow: -1px -1px #ccc;\n    -webkit-box-shadow: -1px -1px #ccc;\n    -moz-box-shadow: -1px -1px #ccc;\n}\n\n.jexcel .highlight-selected\n{\n    background-color:rgba(0,0,0,0.0);\n}\n.jexcel .selection\n{\n    background-color:rgba(0,0,0,0.05);\n}\n.jexcel .selection-left\n{\n    border-left:1px dotted #000;\n}\n.jexcel .selection-right\n{\n    border-right:1px dotted #000;\n}\n.jexcel .selection-top\n{\n    border-top:1px dotted #000;\n}\n.jexcel .selection-bottom\n{\n    border-bottom:1px dotted #000;\n}\n.jexcel_corner\n{\n    position:absolute;\n    background-color: rgb(0, 0, 0);\n    height: 1px;\n    width: 1px;\n    border: 1px solid rgb(255, 255, 255);\n    top:-2000px;\n    left:-2000px;\n    cursor:crosshair;\n    box-sizing: initial;\n    z-index:30;\n    padding: 2px;\n}\n\n.jexcel .editor\n{\n    outline:0px solid transparent;\n    overflow:visible;\n    white-space: nowrap;\n    text-align:left;\n    padding:0px;\n    box-sizing: border-box;\n    overflow:visible !important;\n}\n\n.jexcel .editor > input\n{\n    padding-left:4px;\n}\n\n.jexcel .editor .jupload\n{\n    position:fixed;\n    top:100%;\n    z-index:40;\n    -webkit-user-select:none;\n       -moz-user-select:none;\n        -ms-user-select:none;\n            user-select:none;\n    -webkit-font-smoothing: antialiased;\n    font-size: .875rem;\n    letter-spacing: .2px;\n    border-radius: 4px;\n    box-shadow: 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12), 0 5px 5px -3px rgba(0,0,0,0.2);\n    padding:10px;\n    background-color:#fff;\n    width:300px;\n    min-height:225px;\n    margin-top:2px;\n}\n\n.jexcel .editor .jupload img\n{\n    width:100%;\n    height:auto;\n}\n\n.jexcel .editor .jexcel_richtext\n{\n    position:fixed;\n    top:100%;\n    z-index:40;\n    -webkit-user-select:none;\n       -moz-user-select:none;\n        -ms-user-select:none;\n            user-select:none;\n    -webkit-font-smoothing: antialiased;\n    font-size: .875rem;\n    letter-spacing: .2px;\n    box-shadow: 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12), 0 5px 5px -3px rgba(0,0,0,0.2);\n    padding:10px;\n    background-color:#fff;\n    min-width:280px;\n    max-width:310px;\n    margin-top:2px;\n    text-align:left;\n}\n\n.jexcel .editor .jclose:after\n{\n    position:absolute;\n    top:0;\n    right:0;\n    margin:10px;\n    content:'close';\n    font-family:'Material icons';\n    font-size:24px;\n    width:24px;\n    height:24px;\n    line-height:24px;\n    cursor:pointer;\n    text-shadow: 0px 0px 5px #fff;\n}\n\n.jexcel, .jexcel td, .jexcel_corner\n{\n  -webkit-touch-callout: none;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n  -webkit-user-drag: none;\n  -khtml-user-drag: none;\n  -moz-user-drag: none;\n  -o-user-drag: none;\n  user-drag: none;\n}\n\n.jexcel_textarea\n{\n    position:absolute;\n    top:-999px;\n    left:-999px;\n    width:1px;\n    height:1px;\n}\n.jexcel .dragline\n{\n    position:absolute;\n}\n.jexcel .dragline div\n{\n    position:relative;\n    top:-6px;\n    height:5px;\n    width:22px;\n}\n.jexcel .dragline div:hover\n{\n    cursor:move;\n}\n\n.jexcel .onDrag\n{\n    background-color:rgba(0,0,0,0.6);\n}\n\n.jexcel .error\n{\n    border:1px solid red;\n}\n\n.jexcel thead td.resizing\n{\n    border-right-style:dotted !important;\n    border-right-color:red !important;\n}\n\n.jexcel tbody tr.resizing > td\n{\n    border-bottom-style:dotted !important;\n    border-bottom-color:red !important;\n}\n\n.jexcel tbody td.resizing\n{\n    border-right-style:dotted !important;\n    border-right-color:red !important;\n}\n\n.jexcel .jdropdown-header\n{\n    border:0px !important;\n    outline:none !important;\n    width:100% !important;\n    height:100% !important;\n    padding:0px !important;\n    padding-left:8px !important;\n}\n\n.jexcel .jdropdown-container\n{\n    margin-top:1px;\n}\n\n.jexcel .jdropdown-container-header {\n    padding: 0px;\n    margin: 0px;\n    height: inherit;\n}\n\n.jexcel .jdropdown-picker\n{\n    border:0px !important;\n    padding:0px !important;\n    width:inherit;\n    height:inherit;\n}\n\n.jexcel .jexcel_comments\n{\n    background:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFuGlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxNDUgNzkuMTYzNDk5LCAyMDE4LzA4LzEzLTE2OjQwOjIyICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdEV2dD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlRXZlbnQjIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxOSAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDE5LTAxLTMxVDE4OjU1OjA4WiIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAxOS0wMS0zMVQxODo1NTowOFoiIHhtcDpNb2RpZnlEYXRlPSIyMDE5LTAxLTMxVDE4OjU1OjA4WiIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDphMTlhZDJmOC1kMDI2LTI1NDItODhjOS1iZTRkYjkyMmQ0MmQiIHhtcE1NOkRvY3VtZW50SUQ9ImFkb2JlOmRvY2lkOnBob3Rvc2hvcDpkOGI5NDUyMS00ZjEwLWQ5NDktYjUwNC0wZmU1N2I3Nzk1MDEiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDplMzdjYmE1ZS1hYTMwLWNkNDUtYTAyNS1lOWYxZjk2MzUzOGUiIGRjOmZvcm1hdD0iaW1hZ2UvcG5nIiBwaG90b3Nob3A6Q29sb3JNb2RlPSIzIj4gPHhtcE1NOkhpc3Rvcnk+IDxyZGY6U2VxPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY3JlYXRlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDplMzdjYmE1ZS1hYTMwLWNkNDUtYTAyNS1lOWYxZjk2MzUzOGUiIHN0RXZ0OndoZW49IjIwMTktMDEtMzFUMTg6NTU6MDhaIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxOSAoV2luZG93cykiLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmExOWFkMmY4LWQwMjYtMjU0Mi04OGM5LWJlNGRiOTIyZDQyZCIgc3RFdnQ6d2hlbj0iMjAxOS0wMS0zMVQxODo1NTowOFoiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE5IChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8L3JkZjpTZXE+IDwveG1wTU06SGlzdG9yeT4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz4En6MDAAAAX0lEQVQYlX3KOw6AIBBAwS32RpJADXfx0pTET+ERZJ8F8RODFtONsG0QAoh0CSDM82dqodaBdQXnfoLZQM7gPai+wjNNE8R4pTuAYNZSKZASqL7CMy0LxNgJp30fKYUDi3+vIqb/+rUAAAAASUVORK5CYII=');\n    background-repeat: no-repeat;\n    background-position: top right;\n}\n\n.jexcel .sp-replacer\n{\n    margin: 2px;\n    border:0px;\n}\n\n.jexcel > thead > tr.jexcel_filter > td > input\n{\n    border:0px;\n    width:100%;\n    outline:none;\n}\n\n.jexcel_about {\n    float: right;\n    font-size: 0.7em;\n    padding: 2px;\n    text-transform: uppercase;\n    letter-spacing: 1px;\n    display: none;\n}\n.jexcel_about a {\n    color: #ccc;\n    text-decoration: none;\n}\n\n.jexcel_about img {\n    display: none;\n}\n\n.jexcel_filter\n{\n    display:flex;\n    justify-content:space-between;\n    margin-bottom:4px;\n}\n\n.jexcel_filter > div\n{\n    padding:8px;\n    align-items:center;\n}\n\n.jexcel_pagination\n{\n    display:flex;\n    justify-content:space-between;\n    align-items:center;\n}\n\n.jexcel_pagination > div\n{\n    display:flex;\n    padding:10px;\n}\n\n.jexcel_pagination > div:last-child\n{\n    padding-right:10px;\n    padding-top:10px;\n}\n\n.jexcel_pagination > div > div\n{\n    text-align:center;\n    width:36px;\n    height:36px;\n    line-height:34px;\n    border:1px solid #ccc;\n    box-sizing: border-box;\n    margin-left:2px;\n    cursor:pointer;\n}\n\n.jexcel_page\n{\n    font-size:0.8em;\n}\n\n.jexcel_page_selected\n{\n    font-weight:bold;\n    background-color:#f3f3f3;\n}\n\n.jexcel_toolbar\n{\n    display:flex;\n    background-color:#f3f3f3;\n    border:1px solid #ccc;\n    padding:4px;\n    margin:0px 2px 4px 1px;\n    position:-webkit-sticky;\n    position:sticky;\n    top:0px;\n    z-index:21;\n}\n\n.jexcel_toolbar:empty\n{\n    display:none;\n}\n\n.jexcel_toolbar i.jexcel_toolbar_item \n{\n    width:24px;\n    height:24px;\n    padding:4px;\n    cursor:pointer;\n    display:inline-block;\n}\n\n.jexcel_toolbar i.jexcel_toolbar_item:hover \n{\n    background-color:#ddd;\n}\n\n.jexcel_toolbar select.jexcel_toolbar_item \n{\n    margin-left:2px;\n    margin-right:2px;\n    display:inline-block;\n    border:0px;\n    background-color:transparent;\n    padding-right:10px;\n}\n\n.jexcel .dragging-left\n{\n    background-repeat: no-repeat;\n    background-position:top 50% left 0px;\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M14 7l-5 5 5 5V7z'/%3E%3Cpath fill='none' d='M24 0v24H0V0h24z'/%3E%3C/svg%3E\");\n}\n\n.jexcel .dragging-right\n{\n    background-repeat: no-repeat;\n    background-position:top 50% right 0px;\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M10 17l5-5-5-5v10z'/%3E%3Cpath fill='none' d='M0 24V0h24v24H0z'/%3E%3C/svg%3E\");\n}\n\n.jexcel_tabs .jexcel_tab\n{\n    display:none;\n}\n\n.jexcel_tabs .jexcel_tab_link\n{\n    display:inline-block;\n    padding:10px;\n    padding-left:20px;\n    padding-right:20px;\n    margin-right:5px;\n    margin-bottom:5px;\n    background-color:#f3f3f3;\n    cursor:pointer;\n}\n\n.jexcel_tabs .jexcel_tab_link.selected\n{\n    background-color:#ddd;\n}\n\n.jexcel_hidden_index > tbody > tr > td:first-child,\n.jexcel_hidden_index > thead > tr > td:first-child, \n.jexcel_hidden_index > colgroup > col:first-child\n{\n    display:none;\n}\n\n\n\n.jexcel .jrating {\n    display: inline-flex;\n}\n.jexcel .jrating > div {\n    zoom: 0.55;\n}\n\n.jexcel .copying-top {\n    border-top:1px dashed #000;\n}\n\n.jexcel .copying-left {\n    border-left:1px dashed #000;\n}\n\n.jexcel .copying-right {\n    border-right:1px dashed #000;\n}\n\n.jexcel .copying-bottom {\n    border-bottom:1px dashed #000;\n}\n\n.jexcel .jexcel_column_filter {\n    background-repeat: no-repeat;\n    background-position: top 50% right 5px;\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='gray' width='18px' height='18px'%3E%3Cpath d='M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\n    text-overflow: ellipsis;\n    overflow: hidden;\n    padding: 0px;\n    padding-left: 6px;\n    padding-right: 20px;\n}\n\n.jexcel thead .jexcel_freezed {\n    left: 0px;\n    z-index: 3 !important;\n    box-shadow: 2px 0px 2px 0.2px #ccc !important;\n    -webkit-box-shadow: 2px 0px 2px 0.2px #ccc !important;\n    -moz-box-shadow: 2px 0px 2px 0.2px #ccc !important;\n}\n\n.jexcel tbody .jexcel_freezed {\n    position: relative;\n    background-color: #fff;\n    box-shadow: 1px 1px 1px 1px #ccc !important;\n    -webkit-box-shadow: 2px 4px 4px 0.1px #ccc !important;\n    -moz-box-shadow: 2px 4px 4px 0.1px #ccc !important;\n}", ""]);
+exports.push([module.i, ":root {\n    --jexcel-border-color:#000;\n}\n\n.jexcel_container {\n    display:inline-block;\n    padding-right:2px;\n    box-sizing: border-box;\n    -ms-scroll-chaining: none;\n        overscroll-behavior: contain;\n    outline: none;\n}\n\n.jexcel_container.fullscreen {\n    position:fixed;\n    top:0px;\n    left:0px;\n    width:100%;\n    height:100%;\n    z-index:21;\n}\n\n.jexcel_container.fullscreen .jexcel_content {\n    overflow:auto;\n    width:100%;\n    height:100%;\n    background-color:#ffffff;\n}\n\n.jexcel_container.with-toolbar .jexcel > thead > tr > td {\n    top: 0;\n}\n\n.jexcel_container.fullscreen.with-toolbar {\n    height: calc(100% - 46px);\n}\n\n.jexcel_content {\n    display:inline-block;\n    box-sizing: border-box;\n    padding-right:3px;\n    padding-bottom:3px;\n    position:relative;\n    scrollbar-width: thin;\n    scrollbar-color: #666 transparent;\n}\n\n@supports (-moz-appearance:none) {\n    .jexcel_content { padding-right:10px; } \n}\n\n.jexcel_content::-webkit-scrollbar {\n    width: 5px;\n    height: 5px;\n}\n\n.jexcel_content::-webkit-scrollbar-track {\n    background: #eee;\n}\n \n.jexcel_content::-webkit-scrollbar-thumb {\n  background: #666; \n}\n\n.jexcel {\n    border-collapse: separate;\n    table-layout: fixed;\n    white-space:  nowrap;\n    empty-cells: show;\n    border: 0px;\n    background-color: #fff;\n    width: 0;\n\n    border-top: 1px solid transparent;\n    border-left: 1px solid transparent;\n    border-right: 1px solid #ccc;\n    border-bottom: 1px solid #ccc;\n}\n\n.jexcel > thead > tr > td\n{\n    border-top: 1px solid #ccc;\n    border-left: 1px solid #ccc;\n    border-right: 1px solid transparent;\n    border-bottom: 1px solid transparent;\n    background-color: #f3f3f3;\n    padding: 2px;\n    cursor: pointer;\n    box-sizing: border-box;\n    overflow: hidden;\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    z-index:2;\n}\n\n.with-toolbar .jexcel > thead > tr > td\n{\n    top:42px;\n}\n\n.jexcel > thead > tr > td.dragging\n{\n    background-color:#fff;\n    opacity:0.5;\n}\n\n.jexcel > thead > tr > td.selected\n{\n    background-color:#dcdcdc;\n}\n\n.jexcel > thead > tr > td.arrow-up\n{\n    background-repeat:no-repeat;\n    background-position:center right 5px;\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 14l5-5 5 5H7z' fill='gray'/%3E%3C/svg%3E\");\n    text-decoration:underline;\n}\n\n.jexcel > thead > tr > td.arrow-down\n{\n    background-repeat:no-repeat;\n    background-position:center right 5px;\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 10l5 5 5-5H7z' fill='gray'/%3E%3C/svg%3E\");\n    text-decoration:underline;\n}\n\n.jexcel > tbody > tr > td:first-child\n{\n    position:relative;\n    background-color:#f3f3f3;\n    text-align:center;\n}\n\n.jexcel > tbody.resizable > tr > td:first-child::before\n{\n    content:'\\A0';\n    width:100%;\n    height:3px;\n    position:absolute;\n    bottom:0px;\n    left:0px;\n    cursor:row-resize;\n}\n\n.jexcel > tbody.draggable > tr > td:first-child::after\n{\n    content:'\\A0';\n    width:3px;\n    height:100%;\n    position:absolute;\n    top:0px;\n    right:0px;\n    cursor:move;\n}\n\n.jexcel > tbody > tr.dragging > td\n{\n    background-color:#eee;\n    opacity:0.5;\n}\n\n.jexcel > tbody > tr > td\n{\n    border-top:1px solid #ccc;\n    border-left:1px solid #ccc;\n    border-right:1px solid transparent;\n    border-bottom:1px solid transparent;\n    padding:4px;\n    white-space: nowrap;\n    box-sizing: border-box;\n    line-height:1em;\n}\n\n.jexcel > tbody > tr > td:last-child\n{\n    overflow:hidden;\n}\n\n.jexcel > tbody > tr > td > img\n{\n    display:inline-block;\n    max-width:100px;\n}\n\n.jexcel > tbody > tr > td.readonly\n{\n    color:rgba(0,0,0,0.3)\n}\n.jexcel > tbody > tr.selected > td:first-child\n{\n    background-color:#dcdcdc;\n}\n.jexcel > tbody > tr > td > select,\n.jexcel > tbody > tr > td > input,\n.jexcel > tbody > tr > td > textarea\n{\n    border:0px;\n    border-radius:0px;\n    outline:0px;\n    width:100%;\n    margin:0px;\n    padding:0px;\n    background-color:transparent;\n    box-sizing: border-box;\n}\n\n.jexcel > tbody > tr > td > textarea\n{\n    resize: none;\n    padding-top:6px !important;\n}\n\n.jexcel > tbody > tr > td > input[type=checkbox]\n{\n    width:12px;\n    margin-top:2px;\n}\n.jexcel > tbody > tr > td > input[type=radio]\n{\n    width:12px;\n    margin-top:2px;\n}\n\n.jexcel > tbody > tr > td > select\n{\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background-repeat: no-repeat;\n    background-position-x: 100%;\n    background-position-y: 40%;\n    background-image: url(data:image/svg+xml;base64,PHN2ZyBmaWxsPSdibGFjaycgaGVpZ2h0PScyNCcgdmlld0JveD0nMCAwIDI0IDI0JyB3aWR0aD0nMjQnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zyc+PHBhdGggZD0nTTcgMTBsNSA1IDUtNXonLz48cGF0aCBkPSdNMCAwaDI0djI0SDB6JyBmaWxsPSdub25lJy8+PC9zdmc+);\n}\n\n.jexcel > tbody > tr > td.jexcel_dropdown\n{\n    background-repeat: no-repeat;\n    background-position:top 50% right 5px;\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 10l5 5 5-5H7z' fill='lightgray'/%3E%3C/svg%3E\");\n    text-overflow: ellipsis;\n    overflow-x:hidden;\n}\n\n.jexcel > tbody > tr > td.jexcel_dropdown.jexcel_comments\n{\n    background:url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 10l5 5 5-5H7z' fill='lightgray'/%3E%3C/svg%3E\") top 50% right 5px no-repeat, url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFuGlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxNDUgNzkuMTYzNDk5LCAyMDE4LzA4LzEzLTE2OjQwOjIyICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdEV2dD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlRXZlbnQjIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxOSAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDE5LTAxLTMxVDE4OjU1OjA4WiIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAxOS0wMS0zMVQxODo1NTowOFoiIHhtcDpNb2RpZnlEYXRlPSIyMDE5LTAxLTMxVDE4OjU1OjA4WiIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDphMTlhZDJmOC1kMDI2LTI1NDItODhjOS1iZTRkYjkyMmQ0MmQiIHhtcE1NOkRvY3VtZW50SUQ9ImFkb2JlOmRvY2lkOnBob3Rvc2hvcDpkOGI5NDUyMS00ZjEwLWQ5NDktYjUwNC0wZmU1N2I3Nzk1MDEiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDplMzdjYmE1ZS1hYTMwLWNkNDUtYTAyNS1lOWYxZjk2MzUzOGUiIGRjOmZvcm1hdD0iaW1hZ2UvcG5nIiBwaG90b3Nob3A6Q29sb3JNb2RlPSIzIj4gPHhtcE1NOkhpc3Rvcnk+IDxyZGY6U2VxPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY3JlYXRlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDplMzdjYmE1ZS1hYTMwLWNkNDUtYTAyNS1lOWYxZjk2MzUzOGUiIHN0RXZ0OndoZW49IjIwMTktMDEtMzFUMTg6NTU6MDhaIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxOSAoV2luZG93cykiLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmExOWFkMmY4LWQwMjYtMjU0Mi04OGM5LWJlNGRiOTIyZDQyZCIgc3RFdnQ6d2hlbj0iMjAxOS0wMS0zMVQxODo1NTowOFoiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE5IChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8L3JkZjpTZXE+IDwveG1wTU06SGlzdG9yeT4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz4En6MDAAAAX0lEQVQYlX3KOw6AIBBAwS32RpJADXfx0pTET+ERZJ8F8RODFtONsG0QAoh0CSDM82dqodaBdQXnfoLZQM7gPai+wjNNE8R4pTuAYNZSKZASqL7CMy0LxNgJp30fKYUDi3+vIqb/+rUAAAAASUVORK5CYII=') top right no-repeat;\n}\n\n.jexcel > tbody > tr > td > .color\n{\n    width:90%;\n    height:10px;\n    margin:auto;\n}\n\n.jexcel > tbody > tr > td > a {\n    text-decoration: underline;\n}\n\n.jexcel > tbody > tr > td.highlight > a {\n    color: blue;\n    cursor: pointer;\n}\n\n.jexcel > tfoot > tr > td\n{\n    border-top: 1px solid #ccc;\n    border-left: 1px solid #ccc;\n    border-right: 1px solid transparent;\n    border-bottom: 1px solid transparent;\n    background-color: #f3f3f3;\n    padding: 2px;\n    cursor: pointer;\n    box-sizing: border-box;\n    overflow: hidden;\n}\n\n.jexcel .highlight {\n    background-color:rgba(0,0,0,0.05);\n}\n\n.jexcel .highlight-top {\n    border-top:1px solid #000; /* var(--jexcel-border-color);*/\n    box-shadow: 0px -1px #ccc;\n}\n\n.jexcel .highlight-left {\n    border-left:1px solid #000; /* var(--jexcel-border-color);*/\n    box-shadow: -1px 0px #ccc;\n}\n\n.jexcel .highlight-right {\n    border-right:1px solid #000; /* var(--jexcel-border-color);*/\n}\n\n.jexcel .highlight-bottom {\n    border-bottom:1px solid #000; /* var(--jexcel-border-color);*/\n}\n\n.jexcel .highlight-top.highlight-left {\n    box-shadow: -1px -1px #ccc;\n    -webkit-box-shadow: -1px -1px #ccc;\n    -moz-box-shadow: -1px -1px #ccc;\n}\n\n.jexcel .highlight-selected\n{\n    background-color:rgba(0,0,0,0.0);\n}\n.jexcel .selection\n{\n    background-color:rgba(0,0,0,0.05);\n}\n.jexcel .selection-left\n{\n    border-left:1px dotted #000;\n}\n.jexcel .selection-right\n{\n    border-right:1px dotted #000;\n}\n.jexcel .selection-top\n{\n    border-top:1px dotted #000;\n}\n.jexcel .selection-bottom\n{\n    border-bottom:1px dotted #000;\n}\n.jexcel_corner\n{\n    position:absolute;\n    background-color: rgb(0, 0, 0);\n    height: 1px;\n    width: 1px;\n    border: 1px solid rgb(255, 255, 255);\n    top:-2000px;\n    left:-2000px;\n    cursor:crosshair;\n    box-sizing: initial;\n    z-index:30;\n    padding: 2px;\n}\n\n.jexcel .editor\n{\n    outline:0px solid transparent;\n    overflow:visible;\n    white-space: nowrap;\n    text-align:left;\n    padding:0px;\n    box-sizing: border-box;\n    overflow:visible !important;\n}\n\n.jexcel .editor > input\n{\n    padding-left:4px;\n}\n\n.jexcel .editor .jupload\n{\n    position:fixed;\n    top:100%;\n    z-index:40;\n    -webkit-user-select:none;\n       -moz-user-select:none;\n        -ms-user-select:none;\n            user-select:none;\n    -webkit-font-smoothing: antialiased;\n    font-size: .875rem;\n    letter-spacing: .2px;\n    border-radius: 4px;\n    box-shadow: 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12), 0 5px 5px -3px rgba(0,0,0,0.2);\n    padding:10px;\n    background-color:#fff;\n    width:300px;\n    min-height:225px;\n    margin-top:2px;\n}\n\n.jexcel .editor .jupload img\n{\n    width:100%;\n    height:auto;\n}\n\n.jexcel .editor .jexcel_richtext\n{\n    position:fixed;\n    top:100%;\n    z-index:40;\n    -webkit-user-select:none;\n       -moz-user-select:none;\n        -ms-user-select:none;\n            user-select:none;\n    -webkit-font-smoothing: antialiased;\n    font-size: .875rem;\n    letter-spacing: .2px;\n    box-shadow: 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12), 0 5px 5px -3px rgba(0,0,0,0.2);\n    padding:10px;\n    background-color:#fff;\n    min-width:280px;\n    max-width:310px;\n    margin-top:2px;\n    text-align:left;\n}\n\n.jexcel .editor .jclose:after\n{\n    position:absolute;\n    top:0;\n    right:0;\n    margin:10px;\n    content:'close';\n    font-family:'Material icons';\n    font-size:24px;\n    width:24px;\n    height:24px;\n    line-height:24px;\n    cursor:pointer;\n    text-shadow: 0px 0px 5px #fff;\n}\n\n.jexcel, .jexcel td, .jexcel_corner\n{\n  -webkit-touch-callout: none;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n  -webkit-user-drag: none;\n  -khtml-user-drag: none;\n  -moz-user-drag: none;\n  -o-user-drag: none;\n  user-drag: none;\n}\n\n.jexcel_textarea\n{\n    position:absolute;\n    top:-999px;\n    left:-999px;\n    width:1px;\n    height:1px;\n}\n.jexcel .dragline\n{\n    position:absolute;\n}\n.jexcel .dragline div\n{\n    position:relative;\n    top:-6px;\n    height:5px;\n    width:22px;\n}\n.jexcel .dragline div:hover\n{\n    cursor:move;\n}\n\n.jexcel .onDrag\n{\n    background-color:rgba(0,0,0,0.6);\n}\n\n.jexcel .error\n{\n    border:1px solid red;\n}\n\n.jexcel thead td.resizing\n{\n    border-right-style:dotted !important;\n    border-right-color:red !important;\n}\n\n.jexcel tbody tr.resizing > td\n{\n    border-bottom-style:dotted !important;\n    border-bottom-color:red !important;\n}\n\n.jexcel tbody td.resizing\n{\n    border-right-style:dotted !important;\n    border-right-color:red !important;\n}\n\n.jexcel .jdropdown-header\n{\n    border:0px !important;\n    outline:none !important;\n    width:100% !important;\n    height:100% !important;\n    padding:0px !important;\n    padding-left:8px !important;\n}\n\n.jexcel .jdropdown-container\n{\n    margin-top:1px;\n}\n\n.jexcel .jdropdown-container-header {\n    padding: 0px;\n    margin: 0px;\n    height: inherit;\n}\n\n.jexcel .jdropdown-picker\n{\n    border:0px !important;\n    padding:0px !important;\n    width:inherit;\n    height:inherit;\n}\n\n.jexcel .jexcel_comments\n{\n    background:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFuGlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxNDUgNzkuMTYzNDk5LCAyMDE4LzA4LzEzLTE2OjQwOjIyICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdEV2dD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlRXZlbnQjIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxOSAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDE5LTAxLTMxVDE4OjU1OjA4WiIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAxOS0wMS0zMVQxODo1NTowOFoiIHhtcDpNb2RpZnlEYXRlPSIyMDE5LTAxLTMxVDE4OjU1OjA4WiIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDphMTlhZDJmOC1kMDI2LTI1NDItODhjOS1iZTRkYjkyMmQ0MmQiIHhtcE1NOkRvY3VtZW50SUQ9ImFkb2JlOmRvY2lkOnBob3Rvc2hvcDpkOGI5NDUyMS00ZjEwLWQ5NDktYjUwNC0wZmU1N2I3Nzk1MDEiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDplMzdjYmE1ZS1hYTMwLWNkNDUtYTAyNS1lOWYxZjk2MzUzOGUiIGRjOmZvcm1hdD0iaW1hZ2UvcG5nIiBwaG90b3Nob3A6Q29sb3JNb2RlPSIzIj4gPHhtcE1NOkhpc3Rvcnk+IDxyZGY6U2VxPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY3JlYXRlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDplMzdjYmE1ZS1hYTMwLWNkNDUtYTAyNS1lOWYxZjk2MzUzOGUiIHN0RXZ0OndoZW49IjIwMTktMDEtMzFUMTg6NTU6MDhaIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxOSAoV2luZG93cykiLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmExOWFkMmY4LWQwMjYtMjU0Mi04OGM5LWJlNGRiOTIyZDQyZCIgc3RFdnQ6d2hlbj0iMjAxOS0wMS0zMVQxODo1NTowOFoiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE5IChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8L3JkZjpTZXE+IDwveG1wTU06SGlzdG9yeT4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz4En6MDAAAAX0lEQVQYlX3KOw6AIBBAwS32RpJADXfx0pTET+ERZJ8F8RODFtONsG0QAoh0CSDM82dqodaBdQXnfoLZQM7gPai+wjNNE8R4pTuAYNZSKZASqL7CMy0LxNgJp30fKYUDi3+vIqb/+rUAAAAASUVORK5CYII=');\n    background-repeat: no-repeat;\n    background-position: top right;\n}\n\n.jexcel .sp-replacer\n{\n    margin: 2px;\n    border:0px;\n}\n\n.jexcel > thead > tr.jexcel_filter > td > input\n{\n    border:0px;\n    width:100%;\n    outline:none;\n}\n\n.jexcel_about {\n    float: right;\n    font-size: 0.7em;\n    padding: 2px;\n    text-transform: uppercase;\n    letter-spacing: 1px;\n    display: none;\n}\n.jexcel_about a {\n    color: #ccc;\n    text-decoration: none;\n}\n\n.jexcel_about img {\n    display: none;\n}\n\n.jexcel_filter\n{\n    display:flex;\n    justify-content:space-between;\n    margin-bottom:4px;\n}\n\n.jexcel_filter > div\n{\n    padding:8px;\n    align-items:center;\n}\n\n.jexcel_pagination\n{\n    display:flex;\n    justify-content:space-between;\n    align-items:center;\n}\n\n.jexcel_pagination > div\n{\n    display:flex;\n    padding:10px;\n}\n\n.jexcel_pagination > div:last-child\n{\n    padding-right:10px;\n    padding-top:10px;\n}\n\n.jexcel_pagination > div > div\n{\n    text-align:center;\n    width:36px;\n    height:36px;\n    line-height:34px;\n    border:1px solid #ccc;\n    box-sizing: border-box;\n    margin-left:2px;\n    cursor:pointer;\n}\n\n.jexcel_page\n{\n    font-size:0.8em;\n}\n\n.jexcel_page_selected\n{\n    font-weight:bold;\n    background-color:#f3f3f3;\n}\n\n.jexcel_toolbar\n{\n    display:flex;\n    background-color:#f3f3f3;\n    border:1px solid #ccc;\n    padding:4px;\n    margin:0px 2px 4px 1px;\n    position:-webkit-sticky;\n    position:sticky;\n    top:0px;\n    z-index:21;\n}\n\n.jexcel_toolbar:empty\n{\n    display:none;\n}\n\n.jexcel_toolbar i.jexcel_toolbar_item \n{\n    width:24px;\n    height:24px;\n    padding:4px;\n    cursor:pointer;\n    display:inline-block;\n}\n\n.jexcel_toolbar i.jexcel_toolbar_item:hover \n{\n    background-color:#ddd;\n}\n\n.jexcel_toolbar select.jexcel_toolbar_item \n{\n    margin-left:2px;\n    margin-right:2px;\n    display:inline-block;\n    border:0px;\n    background-color:transparent;\n    padding-right:10px;\n}\n\n.jexcel .dragging-left\n{\n    background-repeat: no-repeat;\n    background-position:top 50% left 0px;\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M14 7l-5 5 5 5V7z'/%3E%3Cpath fill='none' d='M24 0v24H0V0h24z'/%3E%3C/svg%3E\");\n}\n\n.jexcel .dragging-right\n{\n    background-repeat: no-repeat;\n    background-position:top 50% right 0px;\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M10 17l5-5-5-5v10z'/%3E%3Cpath fill='none' d='M0 24V0h24v24H0z'/%3E%3C/svg%3E\");\n}\n\n.jexcel_tabs .jexcel_tab\n{\n    display:none;\n}\n\n.jexcel_tabs .jexcel_tab_link\n{\n    display:inline-block;\n    padding:10px;\n    padding-left:20px;\n    padding-right:20px;\n    margin-right:5px;\n    margin-bottom:5px;\n    background-color:#f3f3f3;\n    cursor:pointer;\n}\n\n.jexcel_tabs .jexcel_tab_link.selected\n{\n    background-color:#ddd;\n}\n\n.jexcel_hidden_index > tbody > tr > td:first-child,\n.jexcel_hidden_index > thead > tr > td:first-child, \n.jexcel_hidden_index > colgroup > col:first-child\n{\n    display:none;\n}\n\n\n\n.jexcel .jrating {\n    display: inline-flex;\n}\n.jexcel .jrating > div {\n    zoom: 0.55;\n}\n\n.jexcel .copying-top {\n    border-top:1px dashed #000;\n}\n\n.jexcel .copying-left {\n    border-left:1px dashed #000;\n}\n\n.jexcel .copying-right {\n    border-right:1px dashed #000;\n}\n\n.jexcel .copying-bottom {\n    border-bottom:1px dashed #000;\n}\n\n.jexcel .jexcel_column_filter {\n    background-repeat: no-repeat;\n    background-position: top 50% right 5px;\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='gray' width='18px' height='18px'%3E%3Cpath d='M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\n    text-overflow: ellipsis;\n    overflow: hidden;\n    padding: 0px;\n    padding-left: 6px;\n    padding-right: 20px;\n}\n\n.jexcel thead .jexcel_freezed {\n    left: 0px;\n    z-index: 3 !important;\n    box-shadow: 2px 0px 2px 0.2px #ccc !important;\n    -webkit-box-shadow: 2px 0px 2px 0.2px #ccc !important;\n    -moz-box-shadow: 2px 0px 2px 0.2px #ccc !important;\n}\n\n.jexcel tbody .jexcel_freezed {\n    position: relative;\n    background-color: #fff;\n    box-shadow: 1px 1px 1px 1px #ccc !important;\n    -webkit-box-shadow: 2px 4px 4px 0.1px #ccc !important;\n    -moz-box-shadow: 2px 4px 4px 0.1px #ccc !important;\n}", ""]);
 
 // exports
 
@@ -6630,7 +10077,7 @@ exports = module.exports = __webpack_require__(/*! ../../css-loader/lib/css-base
 
 
 // module
-exports.push([module.i, "\r\n/**\r\n * (c) jSuites Javascript Web Components\r\n *\r\n * Author: Paul Hodel <paul.hodel@gmail.com>\r\n * Website: https://bossanova.uk/jsuites/\r\n * Description: Create amazing web based applications.\r\n *\r\n * MIT License\r\n *\r\n */\r\n\r\n/** General **/\r\n\r\n:root {\r\n    --button-color: #298BA8; \r\n    --active-color: #007aff;\r\n}\r\n\r\n.jdragging {\r\n    opacity:0.2;\r\n    filter: alpha(opacity=20);\r\n}\r\n\r\n.jupload {\r\n    background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAACXBIWXMAAAsTAAALEwEAmpwYAAA7emlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxMzggNzkuMTU5ODI0LCAyMDE2LzA5LzE0LTAxOjA5OjAxICAgICAgICAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIgogICAgICAgICAgICB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIKICAgICAgICAgICAgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmV4aWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vZXhpZi8xLjAvIj4KICAgICAgICAgPHhtcDpDcmVhdG9yVG9vbD5BZG9iZSBQaG90b3Nob3AgQ0MgMjAxNyAoV2luZG93cyk8L3htcDpDcmVhdG9yVG9vbD4KICAgICAgICAgPHhtcDpDcmVhdGVEYXRlPjIwMTctMTItMzFUMjI6NDM6MzBaPC94bXA6Q3JlYXRlRGF0ZT4KICAgICAgICAgPHhtcDpNb2RpZnlEYXRlPjIwMTgtMDEtMDFUMjA6MDM6MjNaPC94bXA6TW9kaWZ5RGF0ZT4KICAgICAgICAgPHhtcDpNZXRhZGF0YURhdGU+MjAxOC0wMS0wMVQyMDowMzoyM1o8L3htcDpNZXRhZGF0YURhdGU+CiAgICAgICAgIDxkYzpmb3JtYXQ+aW1hZ2UvcG5nPC9kYzpmb3JtYXQ+CiAgICAgICAgIDxwaG90b3Nob3A6Q29sb3JNb2RlPjM8L3Bob3Rvc2hvcDpDb2xvck1vZGU+CiAgICAgICAgIDx4bXBNTTpJbnN0YW5jZUlEPnhtcC5paWQ6ZDE3NGVkY2UtNWZkNC0wODRkLTkzNzAtZDRhODVmMzdkNjdiPC94bXBNTTpJbnN0YW5jZUlEPgogICAgICAgICA8eG1wTU06RG9jdW1lbnRJRD54bXAuZGlkOjBmYzcxZDEyLTg1MGUtY2E0NS05MzE4LWRhYjI5YWZhMmQ4MjwveG1wTU06RG9jdW1lbnRJRD4KICAgICAgICAgPHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD54bXAuZGlkOjBmYzcxZDEyLTg1MGUtY2E0NS05MzE4LWRhYjI5YWZhMmQ4MjwveG1wTU06T3JpZ2luYWxEb2N1bWVudElEPgogICAgICAgICA8eG1wTU06SGlzdG9yeT4KICAgICAgICAgICAgPHJkZjpTZXE+CiAgICAgICAgICAgICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0iUmVzb3VyY2UiPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6YWN0aW9uPmNyZWF0ZWQ8L3N0RXZ0OmFjdGlvbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0Omluc3RhbmNlSUQ+eG1wLmlpZDowZmM3MWQxMi04NTBlLWNhNDUtOTMxOC1kYWIyOWFmYTJkODI8L3N0RXZ0Omluc3RhbmNlSUQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDp3aGVuPjIwMTctMTItMzFUMjI6NDM6MzBaPC9zdEV2dDp3aGVuPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6c29mdHdhcmVBZ2VudD5BZG9iZSBQaG90b3Nob3AgQ0MgMjAxNyAoV2luZG93cyk8L3N0RXZ0OnNvZnR3YXJlQWdlbnQ+CiAgICAgICAgICAgICAgIDwvcmRmOmxpPgogICAgICAgICAgICAgICA8cmRmOmxpIHJkZjpwYXJzZVR5cGU9IlJlc291cmNlIj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmFjdGlvbj5zYXZlZDwvc3RFdnQ6YWN0aW9uPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6aW5zdGFuY2VJRD54bXAuaWlkOjk2MTA5Y2Y0LTEwM2ItNTc0Ny1hZWE3LWI5NDMxOWY0NWFkZjwvc3RFdnQ6aW5zdGFuY2VJRD4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OndoZW4+MjAxOC0wMS0wMVQyMDowMjoyMFo8L3N0RXZ0OndoZW4+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpzb2Z0d2FyZUFnZW50PkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE3IChXaW5kb3dzKTwvc3RFdnQ6c29mdHdhcmVBZ2VudD4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmNoYW5nZWQ+Lzwvc3RFdnQ6Y2hhbmdlZD4KICAgICAgICAgICAgICAgPC9yZGY6bGk+CiAgICAgICAgICAgICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0iUmVzb3VyY2UiPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6YWN0aW9uPnNhdmVkPC9zdEV2dDphY3Rpb24+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDppbnN0YW5jZUlEPnhtcC5paWQ6ZDE3NGVkY2UtNWZkNC0wODRkLTkzNzAtZDRhODVmMzdkNjdiPC9zdEV2dDppbnN0YW5jZUlEPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6d2hlbj4yMDE4LTAxLTAxVDIwOjAzOjIzWjwvc3RFdnQ6d2hlbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OnNvZnR3YXJlQWdlbnQ+QWRvYmUgUGhvdG9zaG9wIENDIDIwMTcgKFdpbmRvd3MpPC9zdEV2dDpzb2Z0d2FyZUFnZW50PgogICAgICAgICAgICAgICAgICA8c3RFdnQ6Y2hhbmdlZD4vPC9zdEV2dDpjaGFuZ2VkPgogICAgICAgICAgICAgICA8L3JkZjpsaT4KICAgICAgICAgICAgPC9yZGY6U2VxPgogICAgICAgICA8L3htcE1NOkhpc3Rvcnk+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjcyMDAwMC8xMDAwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6WVJlc29sdXRpb24+NzIwMDAwLzEwMDAwPC90aWZmOllSZXNvbHV0aW9uPgogICAgICAgICA8dGlmZjpSZXNvbHV0aW9uVW5pdD4yPC90aWZmOlJlc29sdXRpb25Vbml0PgogICAgICAgICA8ZXhpZjpDb2xvclNwYWNlPjY1NTM1PC9leGlmOkNvbG9yU3BhY2U+CiAgICAgICAgIDxleGlmOlBpeGVsWERpbWVuc2lvbj44MDwvZXhpZjpQaXhlbFhEaW1lbnNpb24+CiAgICAgICAgIDxleGlmOlBpeGVsWURpbWVuc2lvbj44MDwvZXhpZjpQaXhlbFlEaW1lbnNpb24+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgIAo8P3hwYWNrZXQgZW5kPSJ3Ij8+tc8AsgAAACBjSFJNAAB6JQAAgIMAAPn/AACA6QAAdTAAAOpgAAA6mAAAF2+SX8VGAAAGjUlEQVR42uycW2xURRjHf91SoEIBUQpYI8VSVBDExniLERNUJBpQVEDFqE1AEYkX0JCC0YjgBdEYDOIFeVEEFRBilKBogg+KiQoV5Q6Khla8lrZRBLo+zLdazs7ZM2d3zsJu55/sy3dmz5797Vy+y8wWxONxnNJXzCFwAB1AB9ABdHIAHUAH0AF0Cq929fX1ufbMA4HLgSqgHOgPdJJrfwPbgb3AJuBD4KsoH6agrq4uF6CVAncC4wVYGP0ALAVeAva0NYDFwOPARKBzhvc6ArwG1AC/toU5cDSwFXjAAjyAQmACsAOozneATwLLgdMM2/8jLxN1AxYBC/J1CL8F3BjQZhOwCqgFvgd+AuJAT6ACOBMYCVwUcJ91siDlDcC3gRtSXF8IzAe+M7xfOXC3TAOFPm3WA0NzAeDp8oUGASeKrUF60R6Zn6an6CnTgI1pfnYFMAcY43N9GTDueAR4sQylK8RvS0dzgYcsPc9U4Bmfa9XA4uMF4GXypUdkeJ8Z0nNs6hbgdZ9rPcK6OLZX4XbisH5iAd68COABvAHc63NtwbHsgf2B94BKC/faAFwY8Zy8ErhWYx8EbM42wAuAj4ETAtptllh1N9AiC0t/YLCnXV9xT6JUJ6AOKPHYX5HIJ2sAK4BvgQ4+17fJ5LxKIgudzgBGySS/3sAPtKWZwCyPrQk4ydQxtwFwH9BbY4/LIvBEyF5RIF8iG+oC/K7xEUfLEI98EVnsA28/MCQkPIDmLMIDOCDOu1fXZGMVrgJu19gbZCKuJTek62mV2QD4XIoFZT+5o10a2ylRA6wCLtXYp8uikUv6Webr1uoOdIwS4HiNbS/wFLmnZuCgx9Y+hVdhBeBwjW1+BF9uFvBqFiDGDW3a0Cus+gADPLYWVB7PpiaJn5YYZjMigles6W2NskJH0gN1RZ1EJcyWJnvi0hpUbSQK9dRwaDGIqtIGeLbG9o3lnveCT2YmCogVPqvwdpOIKB2A7TU2W+XCiQEZkSggTvGxl8m0NNc2wDKNrcXCF5mASoUFaQYw2xK8Iv4vyvtpmsTxGQHsLPPQLp9frI+FYftyiPY1liAeBs5DZYNS/XgjgTXpApwq4Gaj0k86DbK4YISBmOlwjreaw+8CzvEDJa7bojAATwU+QtUQSg0Wlr4WFwxT2Z4Ta1GZ9Md8rlcDY00ADpFfZViID7/D8oJxrCACPCIjQ6elqOK8ryM9GPg64AM+B1YAW1BJ0r9M/aaQC0YYiAWWne0FQFf0dZnngdsgOaHaXVySLj43XSY3zCRVNclSz9NpTgQRywfAVRr7WcDWmKaxDl4TKuU+LkN4kyOEF1XEMk5GmFf3eOfAKcD5moY/ypy4OsMHeTjDBSPMcF5o8X4NPs70eKAoMYSLJIDuoOl5AwRiJroJWIIq1BwM8DcLDFyPpoAESTEqN/m0aVYlQF1RtRPviB2ZWEQeRJ//Gm0BHqhttieTutJVgkrGBu0FbEbtvmoMgNjLErxEL3yH5L01oxIA79O8aTVqj7ENmWSpGw1DwhZUJTBIf1ieGlZoAFbGxG3pESLIjkolBsMXaVNC9qWrnZTFZJh69SV283v5oHrNlNA9JvGfV0scL+3cm1Q7iaFPKNY6XimTD0fFwuWaRrscqyR11Hgqh2IkZ5gPy7LtdLRKNX7gnzHgkMdYGDIx0FZUrrHVxVBHBLzDup/jlaSrNbbdMWCn5sIAxyspsrlZY18TQ3/mYoxjdpQmkFx8OgKsjAHvat4wlFZZVyce1diWA80x4DOf7Ma8LD+kaYhmGvLZ0ovoa0LP0mpZ1qXXq4Fzs/igiSRBY8BrH3bq0Ca6HlWt82od6iTBfyn9Lj6+Xx2q2nYwSz3Q9FhrE/ZSVX66BPjU51q/RLCR6IEH0KfCe8sQL85SmNRo+Ioa3tgU8Ga2jtS8RaUdPj7gTtQRqS/yfLHogErf+6Xykk52ekOTESm67AbUrvuyPARXAtyPSvz6wduK5myx7pzIcPy3N4D6Z4w3pc0O1IbybAwrWyqSubZUOsYw4DrU4Ro/bUEd3m4wAZjoie8bPtARVNkvVwAWypxu6gqtRW0u0i6kqU4qDUEVUirasANdQ8BhoVSbizai/uRmbhsEtxp1lCPwpJXpWbmBqD++uTWPQ7xm1NaVJeIomzmvIQ8bdpO0zpWozea9Aibf41WHgd9QhaJtqAPia4FfQnv/7l98M5P79zYH0AF0AB1AJwfQAXQAHUCnNPTvAKemiFU6nb96AAAAAElFTkSuQmCC);\r\n    background-repeat: no-repeat;\r\n    background-size: 100px;\r\n    background-position: center;\r\n    background-color: rgba(230, 230, 230, 0.1);\r\n    border: 1px dotted #eee;\r\n    cursor: pointer;\r\n    box-sizing: border-box;\r\n    width:100%;\r\n    min-height:180px;\r\n}\r\n\r\n.jremove {\r\n    opacity: 0.2;\r\n    filter: alpha(opacity=20);\r\n}\r\n\r\n/** Animations **/\r\n.fade-in {\r\n    -webkit-animation: fade-in 2s forwards;\r\n            animation: fade-in 2s forwards;\r\n}\r\n\r\n.fade-out {\r\n    -webkit-animation: fade-out 1s forwards;\r\n            animation: fade-out 1s forwards;\r\n}\r\n\r\n.slide-left-in {\r\n    -webkit-animation: slide-left-in 0.4s forwards;\r\n            animation: slide-left-in 0.4s forwards;\r\n}\r\n\r\n.slide-left-out {\r\n    -webkit-animation: slide-left-out 0.4s forwards;\r\n            animation: slide-left-out 0.4s forwards;\r\n}\r\n\r\n.slide-right-in {\r\n    -webkit-animation: slide-right-in 0.4s forwards;\r\n            animation: slide-right-in 0.4s forwards;\r\n}\r\n\r\n.slide-right-out {\r\n    -webkit-animation: slide-right-out 0.4s forwards;\r\n            animation: slide-right-out 0.4s forwards;\r\n}\r\n\r\n.slide-top-in {\r\n    -webkit-animation: slide-top-in 0.4s forwards;\r\n            animation: slide-top-in 0.4s forwards;\r\n}\r\n\r\n.slide-top-out {\r\n    -webkit-animation: slide-top-out 0.2s forwards;\r\n            animation: slide-top-out 0.2s forwards;\r\n}\r\n\r\n.slide-bottom-in {\r\n    -webkit-animation: slide-bottom-in 0.4s forwards;\r\n            animation: slide-bottom-in 0.4s forwards;\r\n}\r\n\r\n.slide-bottom-out {\r\n    -webkit-animation: slide-bottom-out 0.1s forwards;\r\n            animation: slide-bottom-out 0.1s forwards;\r\n}\r\n\r\n/** Fadein and Fadeout **/\r\n@keyframes fade-in {\r\n    0% { opacity: 0; }\r\n    100% { opacity: 100; }\r\n}\r\n\r\n@-webkit-keyframes fade-in {\r\n    0% { opacity: 0; }\r\n    100% { opacity: 100; }\r\n}\r\n\r\n@keyframes fade-out {\r\n    0% { opacity: 100; }\r\n    100% { opacity: 0; }\r\n}\r\n\r\n@-webkit-keyframes fade-out {\r\n    0% { opacity: 100; }\r\n    100% { opacity: 0; }\r\n}\r\n\r\n/** Keyframes Left to Right **/\r\n@keyframes slide-left-in {\r\n    0% { transform: translateX(-100%); }\r\n    100% { transform: translateX(0%); }\r\n}\r\n\r\n@-webkit-keyframes slide-left-in {\r\n    0% { transform: translateX(-100%); }\r\n    100% { -webkit-transform: translateX(0%); }\r\n}\r\n    \r\n@keyframes slide-left-out {\r\n    0% { transform: translateX(0%); }\r\n    100% { transform: translateX(-100%); }\r\n}\r\n\r\n@-webkit-keyframes slide-left-out {\r\n    0% { -webkit-transform: translateX(0%); }\r\n    100% { -webkit-transform: translateX(-100%); }\r\n}\r\n\r\n/** Keyframes Right to Left **/\r\n@keyframes slide-right-in {\r\n    0% { transform: translateX(100%); }\r\n    100% { transform: translateX(0%); }\r\n}\r\n\r\n@-webkit-keyframes slide-right-in\r\n{\r\n    0% { transform: translateX(100%); }\r\n    100% { -webkit-transform: translateX(0%); }\r\n}\r\n    \r\n@keyframes slide-right-out {\r\n    0% { transform: translateX(0%); }\r\n    100% { transform: translateX(100%); }\r\n}\r\n\r\n@-webkit-keyframes slide-right-out {\r\n    0% { -webkit-transform: translateX(0%); }\r\n    100% { -webkit-transform: translateX(100%); }\r\n}\r\n\r\n/** Keyframes Top to Bottom **/\r\n@keyframes slide-top-in {\r\n    0% { transform: translateY(-100%); }\r\n    100% { transform: translateY(0%); }\r\n}\r\n\r\n@-webkit-keyframes slide-top-in {\r\n    0% { transform: translateY(-100%); }\r\n    100% { -webkit-transform: translateY(0%); }\r\n}\r\n    \r\n@keyframes slide-top-out {\r\n    0% { transform: translateY(0%); }\r\n    100% { transform: translateY(-100%); }\r\n}\r\n\r\n@-webkit-keyframes slide-top-out {\r\n    0% { -webkit-transform: translateY(0%); }\r\n    100% { -webkit-transform: translateY(-100%); }\r\n}\r\n\r\n/** Keyframes Bottom to Top **/\r\n@keyframes slide-bottom-in {\r\n    0% { transform: translateY(100%); }\r\n    100% { transform: translateY(0%); }\r\n}\r\n\r\n@-webkit-keyframes slide-bottom-in {\r\n    0% { transform: translateY(100%); }\r\n    100% { -webkit-transform: translateY(0%); }\r\n}\r\n    \r\n@keyframes slide-bottom-out {\r\n    0% { transform: translateY(0%); }\r\n    100% { transform: translateY(100%); }\r\n}\r\n\r\n@-webkit-keyframes slide-bottom-out {\r\n    0% { -webkit-transform: translateY(0%); }\r\n    100% { -webkit-transform: translateY(100%); }\r\n}\r\n\r\n\r\n@supports (-webkit-overflow-scrolling: touch) {\r\n    .app .options input:checked:before {\r\n        top:-12px;\r\n    }\r\n}\r\n\r\n@-webkit-keyframes spin {\r\n    from {\r\n        -webkit-transform:rotate(0deg);\r\n    }\r\n    to {\r\n        -webkit-transform:rotate(360deg);\r\n    }\r\n}\r\n\r\n@keyframes spin {\r\n    from {\r\n        transform:rotate(0deg);\r\n    }\r\n    to {\r\n        transform:rotate(360deg);\r\n    }\r\n}\r\n\r\n.unselectable {\r\n    -webkit-touch-callout: none;\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -ms-user-select: none;\r\n    user-select: none;\r\n}\r\n\r\n.jbutton {\r\n    padding:4px;\r\n    padding-left:10px;\r\n    padding-right:20px;\r\n    border:1px solid #ddd;\r\n    display:inline-flex;\r\n    border-radius:4px;\r\n    cursor:pointer;\r\n    line-height: 24px;\r\n    -webkit-font-smoothing: antialiased;\r\n}\r\n\r\n.jbutton.blue {\r\n    border:1px solid transparent;\r\n    color:#fff;\r\n    background-color:#1a73e8;\r\n}\r\n\r\n.jbutton::before {\r\n    content: attr(data-icon);\r\n    width: 24px;\r\n    height: 24px;\r\n    font-size: 24px;\r\n    line-height: 24px;\r\n    font-family: 'Material icons';\r\n    color: #999;\r\n    margin-right:2px;\r\n}\r\n\r\n.jbutton.blue::before {\r\n    color: #fff;\r\n}\r\n\r\n.jbutton:hover {\r\n    background-color: #eee;\r\n}\r\n\r\n.jbutton.blue:hover {\r\n    background-color: #1a73e8;\r\n    opacity: 0.8;\r\n}\r\n\r\n/**\n * Date & Datetime picker v1.0.1\n * Author: paul.hodel@gmail.com\n * https://github.com/paulhodel/jtools\n */\n \n.jcalendar {\n    position:relative;\n    z-index:9000;\n    display:none;\n    box-sizing:border-box;\n    -webkit-touch-callout: none;\n    -webkit-user-select: none;\n    -moz-user-select: none;\n    -ms-user-select: none;\n    user-select: none;\n    -webkit-tap-highlight-color: rgba(0,0,0,0);\n    -webkit-tap-highlight-color: transparent;\n    min-width:280px;\n}\n\n.jcalendar-focus {\n    display:block;\n}\n\n.jcalendar-backdrop {\n    position:fixed;\n    top:0px;\n    left:0px;\n    z-index:9000;\n    min-width:100%;\n    min-height:100%;\n    background-color:rgba(0,0,0,0.5);\n    border:0px;\n    padding:0px;\n    display:none;\n}\n\n.jcalendar-container {\n    position:relative;\n    box-sizing:border-box;\n}\n\n.jcalendar-content {\n    position:absolute;\n    z-index:9001;\n    box-shadow: 1px 1px 5px 0px rgba(0,0,0,0.39);\n    background-color:#fff;\n}\n\n.jcalendar-table > table {\n    width:100%;\n    background-color:#fff;\n}\n\n.jcalendar-table > table > tbody td {\n    box-sizing:border-box;\n    cursor:pointer;\n    padding:9px;\n    font-size:0.9em;\n}\n\n.jcalendar-table > table > thead {\n    cursor:pointer;\n}\n\n.jcalendar-header {\n    text-align:center;\n}\n\n.jcalendar-header span {\n    margin-right:4px;\n    font-size:1.1em;\n    font-weight:bold;\n}\n\n.jcalendar-prev {\n    cursor:pointer;\n    background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z' fill='%23000' /%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3C/svg%3E\");\n    background-position:center;\n    background-repeat:no-repeat;\n}\n\n.jcalendar-next {\n    cursor:pointer;\n    background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z' fill='%23000' /%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3C/svg%3E\");\n    background-position:center;\n    background-repeat:no-repeat;\n}\n\n.jcalendar-weekday {\n    font-weight: 600;\n    background-color: #fcfcfc;\n    padding: 14px;\n}\n\n.jcalendar thead td {\n    padding:10px;\n    height:40px;\n}\n\n.jcalendar tfoot td {\n    padding:10px;\n}\n\n.jcalendar-months td, .jcalendar-years td {\n    height:24px;\n} \n\n.jcalendar-input {\n    padding-right:18px;\n    background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='gray'%3E%3Cpath d='M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z'/%3E%3Cpath fill='none' d='M0 0h24v24H0z'/%3E%3C/svg%3E\");\n    background-position:top 50% right 5px;\n    background-repeat:no-repeat;\n    box-sizing: border-box;\n}\n\n.jcalendar-done {\n    box-shadow: 1px 1px 5px 0px rgba(0,0,0,0.39);\n    background-color:#fff;\n}\n\n.jcalendar-update {\n    border:1px solid #ccc;\n    background-color:#fff;\n    border-radius:4px;\n    padding:5px;\n    width:100%;\n}\n\n.jcalendar select {\n    width:55px;\n    display:inline-block;\n    border:0px;\n    padding:4px;\n    text-align:center;\n    font-size:1.1em;\n    -webkit-user-select:none;\n       -moz-user-select:none;\n        -ms-user-select:none;\n            user-select:none;\n    margin-right:10px;\n}\n\n.jcalendar select:first-child\n{\n    margin-right:2px;\n}\n\n.jcalendar-selected {\n    background-color:#eee;\n}\n\n.jcalendar-reset, .jcalendar-confirm {\n    text-transform:uppercase;\n    cursor:pointer;\n    color: var(--active-color);\n}\n\n.jcalendar-controls {\n    padding:15px;\n    box-sizing: border-box;\n    vertical-align:middle;\n    display: flex;\n    justify-content: space-between;\n    align-items:center;\n\n    border-bottom:1px solid #ddd;\n}\n\n.jcalendar-controls div {\n    font-weight:bold;\n}\n\n.jcalendar-fullsize  {\n    position:fixed;\n    width:100%;\n    top:0px;\n    left:0px;\n}\n\n.jcalendar-fullsize .jcalendar-content\n{\n    position:fixed;\n    width:100%;\n    left:0px;\n    bottom:0px;\n}\n\n.jcalendar-focus.jcalendar-fullsize .jcalendar-backdrop {\n    display:block;\n}\n\n.jcalendar-sunday {\n    color: red;\n}\n.jcalendar-disabled {\n    color: #ccc;\n}\r\n\r\n.jcolor {\r\n    position: absolute;\r\n    display: none;\r\n    outline: none;\r\n}\r\n\r\n.jcolor-content {\r\n    position: absolute;\r\n    left: 0px;\r\n    z-index: 9000;\r\n    -webkit-user-select: none;\r\n       -moz-user-select: none;\r\n        -ms-user-select: none;\r\n            user-select: none;\r\n    -webkit-font-smoothing: antialiased;\r\n    font-size: .875rem;\r\n    letter-spacing: .2px;\r\n    border-radius: 4px;\r\n    box-shadow: 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12), 0 5px 5px -3px rgba(0,0,0,0.2);\r\n    background-color:#fff;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jcolor-content table {\r\n    padding: 7px;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jcolor-focus {\r\n    display:block;\r\n}\r\n\r\n.jcolor table {\r\n    width:100%;\r\n    height:100%;\r\n}\r\n\r\n.jcolor td {\r\n    border:2px solid #fff;\r\n}\r\n\r\n.jcolor-selected {\r\n    border:2px solid #000 !important;\r\n    background-repeat:no-repeat;\r\n    background-size: cover;\r\n    background-position:0 0;\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z' fill='white'/%3E%3C/svg%3E\");\r\n}\r\n\r\n.jcolor-fullscreen {\r\n    position: fixed;\r\n    bottom: 0px;\r\n    width:100%;\r\n    max-height:250px;\r\n    border-radius: 0px;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jcolor-close {\r\n    display: none;\r\n    font-size: 1em;\r\n    color: var(--active-color);\r\n    text-transform: uppercase;\r\n    text-align: right;\r\n    padding: 15px;\r\n    font-weight: bold;\r\n    box-shadow: 1px 0px 1px 0px rgba(0,0,0,0.39);\r\n    width: 100%;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jcolor-fullscreen .jcolor-close {\r\n    display: block;\r\n}\r\n\r\n.jcolor-backdrop {\r\n    position: fixed;\r\n    top: 0px;\r\n    left: 0px;\r\n    min-width: 100%;\r\n    min-height: 100%;\r\n    background-color: rgba(0,0,0,0.5);\r\n    border: 0px;\r\n    padding: 0px;\r\n    z-index: 8000;\r\n    display: none;\r\n    \r\n  -webkit-touch-callout: none; /* iOS Safari */\r\n    -webkit-user-select: none; /* Safari */ /* Konqueror HTML */\r\n       -moz-user-select: none; /* Firefox */\r\n        -ms-user-select: none; /* Internet Explorer/Edge */\r\n            user-select: none; /* Non-prefixed version, currently\r\n                                  supported by Chrome and Opera */\r\n}\r\n\r\n/**\r\n * Contextmenu v1.0.1\r\n * Author: paul.hodel@gmail.com\r\n * https://github.com/paulhodel/jsuites\r\n */\r\n \r\n.jcontextmenu {\r\n    position:fixed;\r\n    z-index:10000;\r\n    background:#fff;\r\n    color: #555;\r\n    font-size: 11px;\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -ms-user-select: none;\r\n        user-select: none;\r\n    box-shadow: 2px 2px 2px 0px rgba(143, 144, 145, 1);\r\n    border: 1px solid #C6C6C6;\r\n    padding: 0px;\r\n    padding-top:4px;\r\n    padding-bottom:4px;\r\n    margin:0px;\r\n    outline:none;\r\n    display:none;\r\n}\r\n\r\n.jcontextmenu.jcontextmenu-focus {\r\n    display:inline-block;\r\n}\r\n\r\n.jcontextmenu > div {\r\n    box-sizing: border-box;\r\n    display: block;\r\n    padding: 8px 8px 8px 28px;\r\n    width: 250px;\r\n    position: relative;\r\n    cursor: default;\r\n    font-size: 11px;\r\n    font-family:sans-serif;\r\n}\r\n\r\n.jcontextmenu > div a {\r\n    color: #555;\r\n    text-decoration: none;\r\n}\r\n\r\n.jcontextmenu > div span {\r\n    float: right;\r\n    margin-right:10px;\r\n}\r\n\r\n.jcontextmenu .contextmenu-disabled {\r\n    color: #a1a192;\r\n}\r\n\r\n.jcontextmenu > div:not(.contextmenu-line):hover {\r\n    background: #ebebeb;\r\n}\r\n\r\n.jcontextmenu > div.contextmenu-line {\r\n    border-top: 1px solid #e9e9e9;\r\n    margin-top:5px;\r\n    padding:2px;\r\n}\r\n\r\n.jcontextmenu hr {\r\n    border: 1px solid #e9e9e9;\r\n    border-bottom: 0;\r\n    margin-top:5px;\r\n    margin-bottom:5px;\r\n}\r\n\r\n/**\r\n * Dialog v1.0.1\r\n * Author: paul.hodel@gmail.com\r\n * https://github.com/paulhodel/jtools\r\n */\r\n \r\n.jdialog\r\n{\r\n    position:fixed;\r\n    left: 0;\r\n    top: 0;\r\n    width: 100%;\r\n    min-height:100%;\r\n    z-index:10000;\r\n\r\n    background-color:rgba(0,0,0,0.5);\r\n    transition-duration: .1s;\r\n    display: flex;\r\n\r\n    align-items: center;\r\n}\r\n\r\n.jdialog .jdialog-container\r\n{\r\n    width:100%;\r\n    max-width:280px;\r\n    box-sizing: border-box;\r\n    margin:0 auto;\r\n    vertical-align:middle;\r\n    background-color:#fff;\r\n    border-radius:10px;\r\n\r\n    opacity: 0;\r\n    transition: opacity .2s;\r\n    -webkit-transition: opacity .2s;\r\n}\r\n\r\n.jdialog .jdialog-header\r\n{\r\n    padding:10px;\r\n    text-align:center;\r\n}\r\n\r\n.jdialog .jdialog-header .jdialog-title\r\n{\r\n    font-size:1em;\r\n    font-weight:bold;\r\n    padding:8px;\r\n}\r\n\r\n.jdialog .jdialog-header .jdialog-message\r\n{\r\n    padding: 4px;\r\n}\r\n\r\n.jdialog .jdialog-footer\r\n{\r\n    border-top: 1px solid #ccc;\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-content: stretch;\r\n    align-items: center;\r\n    text-align: center;\r\n}\r\n\r\n.jdialog .jdialog-footer > div\r\n{\r\n    padding:4px;\r\n    border-left:1px solid #ccc;\r\n    text-align:center;\r\n    width:100%;\r\n}\r\n.jdialog .jdialog-footer > div:first-child\r\n{\r\n    border-left:0px;\r\n}\r\n\r\n.jdialog .jdialog-footer input\r\n{\r\n    border: 0px;\r\n    margin: 0px;\r\n    background-color: transparent;\r\n    color: var(--active-color);\r\n    width: 100%;\r\n    outline: none;\r\n}\r\n\r\n/**\n * (c) 2013 jDropdown\n * http://www.github.com/paulhodel/jdropdown\n *\n * @author: Paul Hodel <paul.hodel@gmail.com>\n * @description: Custom dropdowns\n */\n\n.jdropdown\n{\n    cursor:pointer;\n    -webkit-touch-callout: none;\n    -webkit-user-select: none;\n    -moz-user-select: none;\n    -ms-user-select: none;\n    user-select: none;\n    box-sizing: border-box;\n    background:#fff;\n    -webkit-tap-highlight-color: transparent;\n    display: inline-block;\n}\n\n.jdropdown-header::-webkit-input-placeholder\n{\n    color:#000;\n}\n\n.jdropdown-header::-moz-placeholder\n{\n    color:#000;\n}\n\n.jdropdown-header:-ms-input-placeholder\n{\n    color:#000;\n}\n\n.jdropdown-header::-ms-input-placeholder\n{\n    color:#000;\n}\n\n.jdropdown-header::placeholder\n{\n    color:#000;\n}\n\n.jdropdown-backdrop\n{\n    position:fixed;\n    top:0px;\n    left:0px;\n    min-width:100%;\n    min-height:100%;\n    background-color:rgba(0,0,0,0.5);\n    border:0px;\n    padding:0px;\n    z-index:8000;\n    display:none;\n}\n\n.jdropdown-focus\n{\n    position:relative;\n}\n\n.jdropdown-focus .jdropdown-container\n{\n    transform: translate3d(0,0,0);\n}\n\n.jdropdown-focus .jdropdown-header\n{\n    outline:auto 5px -webkit-focus-ring-color;\n}\n\n.jdropdown-container-header\n{\n    padding:0px;\n    margin:0px;\n    position:relative;\n}\n\n.jdropdown-header\n{\n    width:100%;\n    appearance: none;\n    background-repeat: no-repeat;\n    background-position:top 50% right 5px;\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 10l5 5 5-5H7z' fill='gray'/%3E%3C/svg%3E\");\n    text-overflow: ellipsis;\n    cursor:pointer;\n    box-sizing: border-box;\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    padding-right:24px;\n}\n\n.jdropdown-insert-button\n{\n    font-size: 1.4em;\n    text-transform: uppercase;\n    position:absolute;\n    right: 30px;\n    top: 4px;\n    display:none;\n}\n\n.jdropdown-container\n{\n    min-width: inherit;\n    transform: translate3d(-10000px,0,0);\n    position:absolute;\n    z-index:9001;\n}\n\n.jdropdown-close\n{\n    display:none;\n    font-size:1em;\n    color: var(--active-color);\n    text-transform:uppercase;\n    text-align:right;\n    padding:15px;\n    font-weight:bold;\n}\n\n.jdropdown-content\n{\n    min-width:inherit;\n    margin:0px;\n    box-sizing:border-box;\n}\n\n.jdropdown-content:empty\n{\n}\n\n.jdropdown-item\n{\n    white-space: nowrap;\n    text-align: left;\n    text-overflow: ellipsis;\n    overflow-x: hidden;\n    color: #000;\n    display: flex;\n    align-items: center;\n}\n\n.jdropdown-image\n{\n    margin-right:10px;\n    width: 32px;\n    height: 32px;\n    border-radius:20px;\n}\n\n.jdropdown-image-small\n{\n    width:24px;\n    height:24px;\n}\n\n.jdropdown-title\n{\n    font-size: 0.7em;\n    text-overflow: ellipsis;\n    overflow-x: hidden;\n    display: block;\n}\n\n/** Default visual **/\n\n.jdropdown-default .jdropdown-header\n{\n    border:1px solid #ccc;\n    padding:5px;\n    padding-left:10px;\n    padding-right:16px;\n}\n\n.jdropdown-default .jdropdown-container\n{\n    background-color:#fff;\n}\n\n.jdropdown-default.jdropdown-focus.jdropdown-insert .jdropdown-header {\n    padding-right:50px;\n}\n\n.jdropdown-default.jdropdown-focus.jdropdown-insert .jdropdown-insert-button {\n    display:block;\n}\n\n.jdropdown-default .jdropdown-content\n{\n    min-width:inherit;\n    border:1px solid #8fb1e3;\n    margin:0px;\n    background-color:#fff;\n    box-sizing:border-box;\n    min-height:10px;\n    max-height:215px;\n    overflow-y:auto;\n}\n\n.jdropdown-default .jdropdown-item\n{\n    padding:4px;\n    padding-left:8px;\n    padding-right:40px;\n}\n\n.jdropdown-default .jdropdown-item:hover\n{\n    background-color:#1f93ff;\n    color:#fff;\n}\n\n.jdropdown-default .jdropdown-cursor\n{\n    background-color:#1f93ff;\n    color:#fff;\n}\n\n.jdropdown-default .jdropdown-selected\n{\n    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIiAvPjxwYXRoIGQ9Ik05IDE2LjE3TDQuODMgMTJsLTEuNDIgMS40MUw5IDE5IDIxIDdsLTEuNDEtMS40MXoiIGZpbGw9IndoaXRlIiAvPjwvc3ZnPgo=');\n    background-repeat:no-repeat;\n    background-position:top 50% right 5px;\n    background-color:#1f93ff;\n    color:#fff;\n}\n\n.jdropdown-default .jdropdown-group\n{\n    margin-top:5px;\n}\n\n.jdropdown-default .jdropdown-group .jdropdown-item\n{\n    padding-left:16px;\n}\n\n.jdropdown-default .jdropdown-group-name\n{\n    padding-left:8px;\n    font-weight:bold;\n}\n\n\n/** Default render for mobile **/\n\n.jdropdown-picker.jdropdown-focus .jdropdown-header {\n    outline: none;\n}\n\n.jdropdown-picker.jdropdown-focus .jdropdown-backdrop {\n    display:block;\n}\n\n.jdropdown-picker .jdropdown-container\n{\n    position:fixed;\n    bottom:0px;\n    left:0px;\n    border-bottom:1px solid #e6e6e8;\n    width:100%;\n    background-color:#fff;\n    box-sizing: border-box;\n}\n\n.jdropdown-picker .jdropdown-close\n{\n    box-shadow: 0px -1px 5px 0px rgba(0,0,0,0.39);\n    background-color:#fff;\n    display:block;\n}\n\n.jdropdown-picker .jdropdown-content\n{\n    overflow-y:scroll;\n    height:280px;\n    background-color:#fafafa;\n    border-top:1px solid #e6e6e8;\n}\n\n.jdropdown-picker .jdropdown-group-name\n{\n    font-size: 1em;\n    text-transform: uppercase;\n    padding-top:10px;\n    padding-bottom:10px;\n    display: block;\n    border-bottom: 1px solid #e6e6e8;\n    padding-left:20px;\n    padding-right:20px;\n    text-align:center;\n    font-weight:bold;\n}\n\n.jdropdown-picker .jdropdown-item\n{\n    font-size: 1em;\n    text-transform: uppercase;\n    padding-top:10px;\n    padding-bottom:10px;\n    border-bottom: 1px solid #e6e6e8;\n    padding-left:20px;\n    padding-right:20px;\n}\n\n.jdropdown-picker .jdropdown-selected\n{\n    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIiAvPjxwYXRoIGQ9Ik05IDE2LjE3TDQuODMgMTJsLTEuNDIgMS40MUw5IDE5IDIxIDdsLTEuNDEtMS40MXoiIGZpbGw9IndoaXRlIiAvPjwvc3ZnPgo=');\n    background-repeat:no-repeat;\n    background-position:top 50% right 15px;\n    background-color:#1f93ff;\n    color:#fff;\n}\n\n.jdropdown-picker .jdropdown-cursor\n{\n    background-color:#1f93ff;\n    color:#fff;\n}\n\n/** Default render for mobile searchbar **/\n\n.jdropdown-searchbar.jdropdown-focus\n{\n    position:fixed;\n    top:0px;\n    left:0px;\n    width:100%;\n    height:100%;\n    background-color:#fafafa;\n    padding:0px;\n    z-index:9001;\n    overflow-y:scroll;\n}\n\n.jdropdown-searchbar.jdropdown-focus .jdropdown-container-header\n{\n    padding:10px;\n    background-color:#fff;\n    box-shadow: 0 1px 2px rgba(0,0,0,.1);\n}\n\n.jdropdown-searchbar.jdropdown-focus .jdropdown-header\n{\n    border: 0px;\n    background-repeat: no-repeat;\n    background-position-x: 0%;\n    background-position-y: 40%;\n    background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMTUuNSAxNGgtLjc5bC0uMjgtLjI3QzE1LjQxIDEyLjU5IDE2IDExLjExIDE2IDkuNSAxNiA1LjkxIDEzLjA5IDMgOS41IDNTMyA1LjkxIDMgOS41IDUuOTEgMTYgOS41IDE2YzEuNjEgMCAzLjA5LS41OSA0LjIzLTEuNTdsLjI3LjI4di43OWw1IDQuOTlMMjAuNDkgMTlsLTQuOTktNXptLTYgMEM3LjAxIDE0IDUgMTEuOTkgNSA5LjVTNy4wMSA1IDkuNSA1IDE0IDcuMDEgMTQgOS41IDExLjk5IDE0IDkuNSAxNHoiIGZpbGw9IiNlNmU2ZTgiLz48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+PC9zdmc+);\n    padding-left: 30px !important;\n    padding-right: 60px !important;\n    outline: none;\n}\n\n.jdropdown-searchbar.jdropdown-focus .jdropdown-close\n{\n    display:block;\n}\n\n.jdropdown-searchbar .jdropdown-container\n{\n    width:100%;\n}\n\n.jdropdown-searchbar .jdropdown-close\n{\n    position:fixed;\n    top:0px;\n    right:0px;\n}\n\n.jdropdown-searchbar .jdropdown-content\n{\n    margin-top:10px;\n}\n\n.jdropdown-searchbar .jdropdown-group\n{\n    margin-top:10px;\n    margin-bottom:15px;\n    background-color:#fff;\n}\n\n.jdropdown-searchbar .jdropdown-group-name\n{\n    border-top: 1px solid #e6e6e8;\n    border-bottom: 1px solid #e6e6e8;\n    padding:10px;\n    padding-left:12px;\n    font-weight:bold;\n}\n\n.jdropdown-searchbar .jdropdown-group-arrow\n{\n    float:right;\n    width:24px;\n    height:24px;\n    background-repeat:no-repeat;\n}\n\n.jdropdown-searchbar .jdropdown-group-arrow-down\n{\n    background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNNy40MSA4LjU5TDEyIDEzLjE3bDQuNTktNC41OEwxOCAxMGwtNiA2LTYtNiAxLjQxLTEuNDF6Ii8+PHBhdGggZmlsbD0ibm9uZSIgZD0iTTAgMGgyNHYyNEgwVjB6Ii8+PC9zdmc+);\n}\n\n.jdropdown-searchbar .jdropdown-group-arrow-up\n{\n    background-image: url(data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTcuNDEgMTUuNDFMMTIgMTAuODNsNC41OSA0LjU4TDE4IDE0bC02LTYtNiA2eiIvPjxwYXRoIGQ9Ik0wIDBoMjR2MjRIMHoiIGZpbGw9Im5vbmUiLz48L3N2Zz4=);\n}\n\n.jdropdown-searchbar .jdropdown-item\n{\n    padding-top:10px;\n    padding-bottom:10px;\n    border-bottom: 1px solid #e6e6e8;\n    padding-left:15px;\n    padding-right:40px;\n    background-color:#fff;\n    font-size:0.9em;\n}\n\n.jdropdown-searchbar .jdropdown-description {\n    text-overflow: ellipsis;\n    overflow: hidden;\n    max-width: calc(100% - 20px);\n}\n\n.jdropdown-searchbar .jdropdown-content > .jdropdown-item:first-child\n{\n    border-top: 1px solid #e6e6e8;\n}\n\n.jdropdown-searchbar .jdropdown-selected\n{\n    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTkgMTYuMTdMNC44MyAxMmwtMS40MiAxLjQxTDkgMTkgMjEgN2wtMS40MS0xLjQxeiIgZmlsbD0iIzAwN2FmZiIvPjwvc3ZnPg==');\n    background-repeat:no-repeat;\n    background-position:top 50% right 15px;\n}\n\n/** List render **/\n\n.jdropdown-list\n{\n}\n\n.jdropdown-list .jdropdown-container\n{\n    display:block;\n}\n\n.jdropdown-list .jdropdown-header\n{\n    display:none;\n}\n\n.jdropdown-list .jdropdown-group\n{\n    background-color:#fff;\n}\n\n.jdropdown-list .jdropdown-group-name\n{\n    border-bottom: 1px solid #e6e6e8;\n    padding-top:10px;\n    padding-bottom:10px;\n    font-weight:bold;\n}\n\n.jdropdown-list .jdropdown-item\n{\n    padding-top:10px;\n    padding-bottom:10px;\n    border-bottom: 1px solid #e6e6e8;\n    padding-left:10px;\n    padding-right:40px;\n    background-color:#fff;\n}\n\n.jdropdown-list .jdropdown-selected\n{\n    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTkgMTYuMTdMNC44MyAxMmwtMS40MiAxLjQxTDkgMTkgMjEgN2wtMS40MS0xLjQxeiIgZmlsbD0iIzAwN2FmZiIvPjwvc3ZnPg==');\n    background-repeat:no-repeat;\n    background-position:top 50% right 10px;\n}\n\n@media only screen and (max-device-width : 800px)\n{\n    .jdropdown-list\n    {\n        width:100% !important;\n        border:0px;\n        padding:0px;\n    }\n\n    .jdropdown-list .jdropdown-container\n    {\n        min-width:100%;\n    }\n}\n\n.app .jdropdown-item {\n    text-transform:uppercase;\n}\r\n\r\n/**\r\n * (c) jTools Text Editor\r\n * https://github.com/paulhodel/jtools\r\n *\r\n * @author: Paul Hodel <paul.hodel@gmail.com>\r\n * @description: Inline richtext editor\r\n */\r\n\r\n .jeditor-container {\r\n    border:1px solid #ccc;\r\n}\r\n\r\n.jeditor-dragging {\r\n     border:1px dashed #000;\r\n}\r\n\r\n.jeditor-container.jeditor-padding {\r\n    padding:10px;\r\n}\r\n\r\n.jeditor {\r\n    outline:none;\r\n    word-break: break-word;\r\n\r\n}\r\n\r\n.jeditor-container.jeditor-padding .jeditor {\r\n    min-height:120px;\r\n    margin-bottom:10px;\r\n    padding:10px;\r\n}\r\n\r\n.jeditor-toolbar {\r\n    cursor: pointer;\r\n    display: inline-flex;\r\n    align-items: center;\r\n    border: none;\r\n    border-radius: 2px;\r\n    box-shadow: 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12), 0 2px 4px -1px rgba(0,0,0,0.2);\r\n    margin: 0px;\r\n    margin-bottom:5px;\r\n    padding: 5px;\r\n    white-space: nowrap;\r\n    border-radius:2px;\r\n}\r\n\r\n.jeditor-toolbar .jeditor-toolbar-group {\r\n    background-color:#f3f3f3;\r\n}\r\n\r\n.jeditor-toolbar div {\r\n    padding:4px;\r\n}\r\n\r\n.jeditor-toolbar div.jeditor-toolbar-button {\r\n    padding-left:20px;\r\n    padding-right:20px;\r\n}\r\n\r\n.jeditor-toolbar div {\r\n    -webkit-user-select: none;  /* Chrome all / Safari all */\r\n    -moz-user-select: none;     /* Firefox all */\r\n    -ms-user-select: none;      /* IE 10+ */\r\n    user-select: none;          /* Likely future */   \r\n}\r\n\r\n.jeditor-toolbar div i {\r\n    display:block;\r\n    font-size:20px;\r\n    width:20px;\r\n    height:20px;\r\n    line-height:20px;\r\n    color:#777;\r\n}\r\n\r\n.jeditor-toolbar select {\r\n    border:0px;\r\n    background-color:transparent;\r\n    padding:0px;\r\n    padding-left:5px;\r\n    padding-right:5px;\r\n    display:block;\r\n    height:32px;\r\n    outline:none;\r\n    border-radius:4px;\r\n    margin:1px;\r\n}\r\n\r\n.jeditor-toolbar .jtoolbar-divisor {\r\n    width: 2px;\r\n    height: 28px;\r\n    padding: 0px;\r\n    margin: 4px;\r\n    background-color: #f2f2f2;\r\n}\r\n\r\n.jeditor-toolbar select option {\r\n    background-color:#fff;\r\n    padding:20px;\r\n}\r\n\r\n.jeditor-toolbar div:hover, .toolbar select:hover {\r\n    background-color:#f2f2f2;\r\n    border-radius:2px;\r\n}\r\n\r\n.jeditor-toolbar div:hover i {\r\n    color:#222;\r\n}\r\n\r\n.jeditor-toolbar div.selected {\r\n    background-color:#cecece;\r\n}\r\n\r\n.jeditor-thumbs {\r\n    display:inline-block;\r\n    margin-right:5px;\r\n}\r\n\r\n.jeditor-thumbs-container {\r\n    margin-top:15px;\r\n}\r\n\r\n.jeditor-thumbs .close {\r\n    position:absolute;\r\n    height:1px;\r\n}\r\n\r\n.jeditor-thumbs .close i {\r\n    color:#fff;\r\n    text-shadow: 0px 0px 2px #000;\r\n    position:relative;\r\n    top:5px;\r\n    left:72px;\r\n}\r\n\r\n.jeditor-thumbs img {\r\n    border:1px solid #eee;\r\n    width:100px;\r\n    height:100px;\r\n}\r\n\r\n.jeditor-users {\r\n    position:absolute;\r\n    border:1px solid #ccc;\r\n    background-color:#fff;\r\n    padding-top:5px;\r\n    padding-bottom:5px;\r\n    max-height:220px;\r\n    overflow-y:scroll;\r\n}\r\n\r\n.jeditor-users > div\r\n{\r\n    display:flex;\r\n    align-items:center;\r\n    min-width:220px;\r\n    padding:10px;\r\n    padding-top:5px;\r\n    padding-bottom:5px;\r\n}\r\n\r\n.jeditor-users > div:hover\r\n{\r\n    background-color:#efefef;\r\n}\r\n\r\n.jeditor-users > div img\r\n{\r\n    width:24px;\r\n    height:24px;\r\n    border-radius:12px;\r\n    margin-right:5px;\r\n}\r\n\r\n/** Snippet **/\r\n\r\n.snippet {\r\n    margin-top:15px;\r\n    cursor:pointer;\r\n    border: 1px solid #eee;\r\n    position:relative;\r\n}\r\n\r\n.snippet:focus {\r\n    outline: none;\r\n}\r\n\r\n.snippet img {\r\n    width:25%;\r\n    max-width:120px;\r\n    float:left;\r\n    margin-right:10px;\r\n    margin-bottom:10px;\r\n}\r\n\r\n.snippet .snippet-title {\r\n    margin-top:15px;\r\n    font-size:1.4em;\r\n}\r\n\r\n.snippet .snippet-description {\r\n    margin-top:5px;\r\n    font-size:1em;\r\n}\r\n\r\n.snippet .snippet-host {\r\n    margin-top:10px;\r\n    margin-bottom:10px;\r\n    text-transform:uppercase;\r\n    font-size:0.8em;\r\n    color:#777;\r\n    text-align:right;\r\n}\r\n\r\n.snippet .snippet-url {\r\n    display:none;\r\n}\r\n\r\n.jeditor .snippet:after {\r\n    content:'';\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    position:absolute;\r\n    top:0;\r\n    right:0;\r\n    margin:14px;\r\n    font-size:24px;\r\n    width:24px;\r\n    height:24px;\r\n    cursor:pointer;\r\n    text-shadow: 0px 0px 5px #fff;\r\n}\r\n\r\n.snippet div, .snippet img {\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -o-user-select: none;\r\n    -ms-user-select: none;\r\n        user-select: none;\r\n\r\n    -webkit-user-drag: none;\r\n    -khtml-user-drag: none;\r\n    -moz-user-drag: none;\r\n    -o-user-drag: none;\r\n}\r\n\r\n.jeditor img {\r\n    border:2px solid transparent;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jeditor img:focus {\r\n    border:2px solid #0096FD;\r\n}\r\n\r\n.jeditor .pdf {\r\n    background-image: url(\"data:image/svg+xml,%3Csvg version='1.1' id='Layer_1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x='0px' y='0px' viewBox='0 0 512 512' style='enable-background:new 0 0 512 512;' xml:space='preserve'%3E%3Cpath style='fill:%23C30B15;' d='M511.344,274.266C511.77,268.231,512,262.143,512,256C512,114.615,397.385,0,256,0S0,114.615,0,256 c0,117.769,79.53,216.949,187.809,246.801L511.344,274.266z'/%3E%3Cpath style='fill:%2385080E;' d='M511.344,274.266L314.991,77.913L119.096,434.087l68.714,68.714C209.522,508.787,232.385,512,256,512 C391.243,512,501.976,407.125,511.344,274.266z'/%3E%3Cpolygon style='fill:%23FFFFFF;' points='278.328,333.913 255.711,77.913 119.096,77.913 119.096,311.652 '/%3E%3Cpolygon style='fill:%23E8E6E6;' points='392.904,311.652 392.904,155.826 337.252,133.565 314.991,77.913 255.711,77.913 256.067,333.913 '/%3E%3Cpolygon style='fill:%23FFFFFF;' points='314.991,155.826 314.991,77.913 392.904,155.826 '/%3E%3Crect x='119.096' y='311.652' style='fill:%23FC0F1A;' width='273.809' height='122.435'/%3E%3Cg%3E%3Cpath style='fill:%23FFFFFF;' d='M204.871,346.387c13.547,0,21.341,6.659,21.341,18.465c0,12.412-7.795,19.601-21.341,19.601h-9.611 v14.909h-13.471v-52.975L204.871,346.387L204.871,346.387z M195.26,373.858h8.93c5.904,0,9.308-2.952,9.308-8.552 c0-5.525-3.406-8.324-9.308-8.324h-8.93V373.858z'/%3E%3Cpath style='fill:%23FFFFFF;' d='M257.928,346.387c16.649,0,28.152,10.746,28.152,26.487c0,15.666-11.655,26.488-28.683,26.488 h-22.25v-52.975H257.928z M248.619,388.615h9.611c8.249,0,14.151-6.357,14.151-15.665c0-9.384-6.205-15.817-14.757-15.817h-9.006 V388.615z'/%3E%3Cpath style='fill:%23FFFFFF;' d='M308.563,356.982v12.26h23.763v10.596h-23.763v19.525h-13.471v-52.975h39.277v10.595h-25.806 V356.982z'/%3E%3C/g%3E%3C/svg%3E%0A\");\r\n    background-repeat: no-repeat;\r\n    background-size: cover;\r\n    width:60px;\r\n    height:60px;\r\n}\r\n\r\n\r\n\r\n/**\r\n * (c) jLoading\r\n * https://github.com/paulhodel/jtools\r\n *\r\n * @author: Paul Hodel <paul.hodel@gmail.com>\r\n * @description: Page loading spin\r\n */\r\n\r\n.jloading {\r\n    position:fixed;\r\n    z-index:10001;\r\n    width:100%;\r\n    left:0;\r\n    right:0;\r\n    top:0;\r\n    bottom:0;\r\n    background-color: rgba(0,0,0,0.7);\r\n}\r\n\r\n.jloading::after {\r\n    content:'';\r\n    display:block;\r\n    margin:0 auto;\r\n    margin-top:50vh;\r\n    width:40px;\r\n    height:40px;\r\n    border-style:solid;\r\n    border-color:white;\r\n    border-top-color:transparent;\r\n    border-width:4px;\r\n    border-radius:50%;\r\n    -webkit-animation: spin .8s linear infinite;\r\n    animation: spin .8s linear infinite;\r\n}\r\n\r\n.jloading.spin {\r\n    background-color:transparent;\r\n}\r\n\r\n.jloading.spin::after {\r\n    margin:0 auto;\r\n    margin-top:80px;\r\n    border-color:#aaa;\r\n    border-top-color:transparent;\r\n}\r\n\r\n\r\n.jlogin {\r\n    width: 100%;\r\n    box-sizing: border-box;\r\n    margin:0 auto;\r\n    vertical-align:middle;\r\n    border-radius: 5px;\r\n    -webkit-border-radius: 5px;\r\n    -moz-border-radius: 5px;\r\n    font-size:1em;\r\n}\r\n\r\n.jlogin-fullscreen {\r\n    position:absolute;\r\n    top:0px;\r\n    left:0px;\r\n    width:100%;\r\n    height:100%;\r\n    background-color:#fff;\r\n    z-index:9000;\r\n}\r\n\r\n.jlogin > form {\r\n    max-width:480px;\r\n    padding:20px;\r\n    margin: 0 auto;\r\n}\r\n\r\n.jlogin > form > div {\r\n    margin-bottom:10px;\r\n}\r\n\r\n.jlogin label {\r\n    display:block;\r\n}\r\n\r\n.jlogin > form > div > input {\r\n    width:100%;\r\n    outline:none;\r\n    padding:15px;\r\n    margin:0px;\r\n}\r\n\r\n.jlogin input[type='checkbox'] {\r\n    float:left;\r\n}\r\n\r\n.jlogin input[type='button'] {\r\n    padding:10px;\r\n    background-color: var(--button-color);\r\n    border: 1px solid var(--button-color);\r\n    color: #fff;\r\n    cursor:pointer;\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n}\r\n\r\n.jlogin span\r\n{\r\n    margin:0 auto;\r\n}\r\n.jlogin img\r\n{\r\n    text-align:center;\r\n    max-width:220px;\r\n}\r\n\r\n.jlogin .jlogin-logo\r\n{\r\n    text-align:center;\r\n    padding:20px;\r\n}\r\n\r\n.jlogin .captcha\r\n{\r\n    width:100%;\r\n    margin-top:4px;\r\n    margin-bottom:4px;\r\n    border:1px solid #ccc;\r\n    display:block;\r\n}\r\n\r\n.jlogin .facebookButton\r\n{\r\n    padding:10px;\r\n    background-color: var(--button-color);\r\n    border: 1px solid var(--button-color);\r\n    color: #fff;\r\n    text-align:center;\r\n    background-repeat:no-repeat;\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24px' height='24px'%3E%3Cpath d='M19,3H5C3.895,3,3,3.895,3,5v14c0,1.105,0.895,2,2,2h7.621v-6.961h-2.343v-2.725h2.343V9.309 c0-2.324,1.421-3.591,3.495-3.591c0.699-0.002,1.397,0.034,2.092,0.105v2.43h-1.428c-1.13,0-1.35,0.534-1.35,1.322v1.735h2.7 l-0.351,2.725h-2.365V21H19c1.105,0,2-0.895,2-2V5C21,3.895,20.105,3,19,3z' fill='white'/%3E%3C/svg%3E%0A\");\r\n    background-position:10px 40%;\r\n    cursor:pointer;\r\n}\r\n\r\n.jlogin .rememberButton\r\n{\r\n    padding:10px;\r\n    display:none;\r\n}\r\n\r\n.jlogin .requestButton, .jlogin .cancelButton, .jlogin .newProfileButton\r\n{\r\n    padding:20px;\r\n    padding-bottom:0px;\r\n    text-align:center;\r\n    cursor:pointer;\r\n}\r\n\r\n.jlogin-captcha img {\r\n    min-width:280px;\r\n}\r\n\r\n.jlogin-loading:before {\r\n    content: \"\";\r\n    display: block;\r\n    position: fixed;\r\n    top: 0px;\r\n    left: 0px;\r\n    width: 200px;\r\n    height: 4px;\r\n    background-color: var(--button-color);\r\n    -webkit-animation: loading 2s linear infinite;\r\n            animation: loading 2s linear infinite;\r\n}\r\n\r\n@-webkit-keyframes loading {\r\n    from { left: -200px; width: 30%; }\r\n    50% { width: 30%; }\r\n    70% { width: 70%; }\r\n    80% { left: 50%; }\r\n    95% { left: 120%; }\r\n    to { left: 100%; }\r\n}\r\n\r\n@keyframes loading {\r\n    from { left: -200px; width: 30%; }\r\n    50% { width: 30%; }\r\n    70% { width: 70%; }\r\n    80% { left: 50%; }\r\n    95% { left: 120%; }\r\n    to { left: 100%; }\r\n}\r\n\r\n@media only screen and (max-device-width : 800px)\r\n{\r\n    .jsuites * {\r\n        -webkit-tap-highlight-color: transparent;\r\n        -webkit-touch-callout: none;\r\n    }\r\n\r\n    html.jsuites {\r\n        height:100%;\r\n    }\r\n\r\n    .jsuites body {\r\n        margin:0px;\r\n        padding:0px;\r\n        width:100%;\r\n        height:100%;\r\n        min-height:100%;\r\n        line-height:1.4;\r\n        font-family:-apple-system,SF UI Text,Helvetica Neue,Helvetica,Arial,sans-serif !important;\r\n        background-color:#fff;\r\n    }\r\n\r\n    .jsuites input, .jsuites select, .jsuites textarea, .jsuites div {\r\n        font-family:-apple-system,SF UI Text,Helvetica Neue,Helvetica,Arial,sans-serif !important;\r\n    }\r\n}\r\n\r\n.japp\r\n{\r\n    height:100%;\r\n    box-sizing: border-box;\r\n    overflow:scroll;\r\n    background-color:#fafafa;\r\n}\r\n\r\n.jwarning::before {\r\n    content:'No internet connection';\r\n    background-color:red;\r\n    color:#fff;\r\n    padding:2px;\r\n    position:fixed;\r\n    top:0px;\r\n    left:0px;\r\n    z-index:20000;\r\n    width:100%;\r\n    font-size:0.55em;\r\n    text-align:center;\r\n}\r\n\r\n/*\r\n.japp .activeHighLight\r\n{\r\n    color:var(--active-color);\r\n}\r\n\r\n.japp .active a, .japp .active span, .japp .active i\r\n{\r\n    color:var(--active-color);\r\n}\r\n\r\n.japp .no-padding\r\n{\r\n    padding:0px;\r\n}\r\n\r\n.japp .action\r\n{\r\n    color:var(--active-color);\r\n    cursor:pointer;\r\n}\r\n\r\n\r\n.japp i.action\r\n{\r\n    position:absolute;\r\n    right:0px;\r\n    margin-right:15px;\r\n    cursor:pointer;\r\n}\r\n*/\r\n\r\n.japp button {\r\n    border-radius: 4px;\r\n    width: 100%;\r\n    border: 1px solid var(--active-color);\r\n    color: var(--active-color);\r\n    background-color: transparent;\r\n    padding: 4px;\r\n    outline: none;\r\n}\r\n\r\n.japp button:active {\r\n    border: 1px solid #000;\r\n    color: #000;\r\n}\r\n\r\n.japp .red {\r\n    color: red;\r\n    border-color: 1px solid red;\r\n}\r\n\r\n.japp .link {\r\n    color: var(--active-color);\r\n    cursor: pointer;\r\n}\r\n\r\n.japp .uppercase {\r\n    text-transform: uppercase;\r\n}\r\n\r\n/** Navbar **/\r\n\r\n.japp .navbar {\r\n    position:fixed;\r\n    top: 0;\r\n    width: 100%;\r\n    z-index: 500;\r\n    margin: 0;\r\n    -webkit-backface-visibility: hidden;\r\n    -webkit-transform: translate3d(0,0,0);\r\n    -webkit-box-sizing: border-box;\r\n    backface-visibility: hidden;\r\n    box-sizing: border-box;\r\n    transform: translate3d(0,0,0);\r\n    height: 44px;\r\n    background-color: #fff;\r\n    box-shadow: 0 1px 2px rgba(0,0,0,.1);\r\n}\r\n\r\n.jwarning .navbar {\r\n    top:16px;\r\n}\r\n\r\n.japp .navbar-container {\r\n    padding: 0 8px;\r\n    position: absolute;\r\n    left: 0;\r\n    top: 0;\r\n    width: 100%;\r\n    height: 100%;\r\n    box-sizing: border-box;\r\n    vertical-align:middle;\r\n\r\n    display: flex;\r\n    justify-content: space-between;\r\n    align-items:center;\r\n}\r\n\r\n.japp .navbar-container div {\r\n    text-align:center;\r\n}\r\n\r\n.japp .navbar-container div.title {\r\n    display: flex;\r\n}\r\n\r\n.japp .navbar-container div.title div\r\n{\r\n    line-height:24px;\r\n}\r\n\r\n.japp .navbar-container div.icon {\r\n    width:24px;\r\n}\r\n\r\n.japp .navbar-container div i {\r\n    display:block;\r\n}\r\n\r\n.japp .navbar-container div img {\r\n    height:28px;\r\n    display:block;\r\n}\r\n\r\n.japp .navbar-container div.title div img {\r\n    border-radius:12px;\r\n    width:24px;\r\n    height:24px;\r\n    margin-right:6px;\r\n}\r\n\r\n.japp .navbar .icon {\r\n    color:var(--active-color);\r\n}\r\n\r\n.japp .title {\r\n    font-size:1.2em;\r\n}\r\n\r\n.japp .block {\r\n    padding:15px;\r\n    color: #6d6d72;\r\n    font-size:0.9em;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.japp .block-title {\r\n    text-transform: uppercase;\r\n    color: #6d6d72;\r\n    margin: 25px 15px 10px;\r\n    line-height: 17px;\r\n    position: relative;\r\n    overflow: hidden;\r\n    white-space: nowrap;\r\n    text-overflow: ellipsis;\r\n    line-height: 1;\r\n    font-size:0.9em;\r\n}\r\n\r\n.japp .block-strong {\r\n    background-color:#fff;\r\n    color: #000;\r\n}\r\n\r\n.japp .block-border {\r\n    border-top:1px solid #ddd;\r\n    border-bottom:1px solid #ddd; \r\n}\r\n\r\n.japp .block-footer {\r\n\ttext-transform: uppercase;\r\n    padding:15px;\r\n    color: #6d6d72;\r\n    font-size:0.7em;\r\n}\r\n\r\n.japp .block-collapse {\r\n    max-height:100px;\r\n    overflow-y:hidden;\r\n}\r\n\r\n.japp .block-instruction {\r\n    text-transform: uppercase;\r\n    padding:15px;\r\n    color: #6d6d72;\r\n    font-size:0.7em;\r\n    text-align:center;\r\n}\r\n\r\n.japp .pages {\r\n    display: flex;\r\n    flex-wrap: nowrap;\r\n    align-items: flex-start;\r\n    height: 100%;\r\n}\r\n\r\n.japp .page {\r\n    padding-top: 45px;\r\n    padding-bottom: 45px;\r\n    min-height: 100%;\r\n    min-width: 100%;\r\n    box-sizing: border-box;\r\n    overflow-y: auto;\r\n    /*will-change: scroll-position;\r\n    -webkit-overflow-scrolling: touch;\r\n    -webkit-transform: translateZ(0px);\r\n    -webkit-transform: translate3d(0,0,0);\r\n    -webkit-perspective: 1000;*/\r\n}\r\n\r\n.warning .page {\r\n    padding-top: 60px;\r\n}\r\n\r\n.japp .progressbar-container {\r\n    margin: 15px;\r\n    margin-left: 0px;\r\n    margin-right: 0px;\r\n    margin-top: 5px;\r\n}\r\n\r\n.japp .progressbar {\r\n    width:100%;\r\n    border:1px solid var(--active-color);\r\n    border-radius:1px;\r\n}\r\n\r\n.japp .progressbar-title {\r\n    margin-bottom:2px;\r\n    text-transform:uppercase;\r\n    display:flex;\r\n    justify-content:space-between;\r\n}\r\n\r\n.japp .progressbar div {\r\n    background-color:var(--active-color);\r\n    height:4px;\r\n    width:0%;\r\n}\r\n\r\n.japp .panel {\r\n    position:fixed;\r\n    top: 0;\r\n    left: 0;\r\n    margin: 0;\r\n    width:60vw;\r\n    max-width:220px;\r\n    height:100vh;\r\n    background: #fff;\r\n    z-index: 1003;\r\n    box-sizing: border-box;\r\n    box-shadow: 0 -1px 2px rgba(0,0,0,.1);\r\n    padding:4px;\r\n}\r\n\r\n.japp .panel-left {\r\n    box-shadow: 0px 2px 15px -5px rgba(0, 0, 0, 0.7);\r\n}\r\n\r\n.japp .panel a {\r\n    color:var(--active-color);\r\n}\r\n\r\n/** Toolbar **/\r\n\r\n.japp .jtoolbar\r\n{\r\n    position:fixed;\r\n    bottom: 0;\r\n    margin: 0;\r\n    left: 0;\r\n    width: 100%;\r\n    background: #f7f7f8;\r\n    z-index: 500;\r\n    box-sizing: border-box;\r\n    box-shadow: 0 -1px 2px rgba(0,0,0,.1);\r\n    padding:4px;\r\n}\r\n\r\n.japp .jtoolbar > div\r\n{\r\n    box-sizing: border-box;\r\n    vertical-align:middle;\r\n    display: flex;\r\n    justify-content: space-evenly;\r\n    align-items:center;\r\n    width: 100%;\r\n    cursor:pointer;\r\n}\r\n\r\n.japp .jtoolbar > div > div\r\n{\r\n    text-align:center;\r\n    flex:1;\r\n    margin:auto;\r\n}\r\n\r\n.japp .jtoolbar a\r\n{\r\n    text-decoration:none;\r\n    display:inline-block;\r\n}\r\n\r\n.japp .jtoolbar i\r\n{\r\n    color:#929292;\r\n}\r\n\r\n.japp .jtoolbar span\r\n{\r\n    font-size:0.7em;\r\n    display:block;\r\n    color:#929292;\r\n}\r\n\r\n.japp .jtoolbar .selected a,\r\n.japp .jtoolbar .selected i,\r\n.japp .jtoolbar .selected span\r\n{\r\n    color:var(--active-color);\r\n}\r\n\r\n\r\n/** Options **/\r\n\r\n.japp .options\r\n{\r\n    background-color:#fff;\r\n    border-top:1px solid #e6e6e8;\r\n    border-bottom:1px solid #e6e6e8;\r\n    padding-left:15px;\r\n    margin-top:10px;\r\n}\r\n\r\n.japp .options:empty\r\n{\r\n    display:none;\r\n}\r\n\r\n.japp .options .option\r\n{\r\n    padding-top:10px;\r\n    padding-bottom:10px;\r\n    text-transform:uppercase;\r\n    font-size:1em;\r\n    border-bottom:1px solid #e6e6e8;\r\n    overflow-x:hidden;\r\n    box-sizing: border-box;\r\n    vertical-align:middle;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    align-items:center;\r\n    flex-wrap:nowrap;\r\n}\r\n\r\n.japp .options .option:last-child\r\n{\r\n    border-bottom:0px;\r\n}\r\n\r\n.japp .options label\r\n{\r\n    width:100%;\r\n}\r\n\r\n.japp .options input[type='text'], .japp .options textarea\r\n{\r\n    outline:none;\r\n    border:1px solid transparent;\r\n    font-size:1em;\r\n    margin:0px;\r\n    padding:0px;\r\n    width:100%;\r\n    box-sizing:border-box;\r\n}\r\n\r\n.japp .options textarea\r\n{\r\n    height:100px;\r\n}\r\n\r\n.japp .options input[type='checkbox'], .japp .options input[type='radio']\r\n{\r\n    visibility: hidden;\r\n}\r\n\r\n.japp .options input[type='checkbox'] ~ i, .japp .options input[type='radio'] ~ i\r\n{\r\n    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTkgMTYuMTdMNC44MyAxMmwtMS40MiAxLjQxTDkgMTkgMjEgN2wtMS40MS0xLjQxeiIgZmlsbD0iIzAwN2FmZiIvPjwvc3ZnPg==');\r\n    background-repeat: no-repeat;\r\n    content:'';\r\n    visibility: hidden;\r\n    margin-right:10px;\r\n    line-height:24px;\r\n    width:24px;\r\n    height:24px;\r\n}\r\n\r\n.japp .options input[type='checkbox']:checked ~ i, .japp .options input[type='radio']:checked  ~ i\r\n{\r\n    visibility: visible;\r\n}\r\n\r\n.japp .options .jdropdown {\r\n    display: block;\r\n}\r\n\r\n.japp .options .jdropdown .jdropdown-header {\r\n    border: 0px;\r\n    border-bottom: 1px solid #e6e6e8;\r\n    padding: 15px;\r\n    text-transform: uppercase;\r\n}\r\n\r\n.japp .options .jdropdown:last-child .jdropdown-header {\r\n    border-bottom: 0px;\r\n}\r\n\r\n.japp .options .jdropdown-searchbar.jdropdown-focus .jdropdown-header {\r\n    border:0px;\r\n    padding: 5px;\r\n} \r\n\r\n.japp .options .icon {\r\n    float:left;\r\n    margin-right:10px;\r\n    max-width:40px;\r\n    max-height:40px;\r\n    border-radius:20px;\r\n    color:#929292;\r\n}\r\n\r\n.japp .options .option .option-actions {\r\n    display:flex;\r\n    transform: translateX(100%);\r\n    width:0px;\r\n}\r\n\r\n.japp .options .option .option-actions > div {\r\n    padding-right:5px;\r\n}\r\n\r\n.japp .options .option .option-actions > div > i {\r\n    width:40px;\r\n    height:40px;\r\n    color:#fff;\r\n    font-size:24px;\r\n    line-height:40px;\r\n    text-align:center;\r\n    border-radius:30px;\r\n    background-color:red;\r\n}\r\n\r\n.japp .options .option .option-actions.small > div > i\r\n{\r\n    color:#000;\r\n    width:24px;\r\n    height:24px;\r\n    font-size:24px;\r\n    line-height:24px;\r\n    border-radius:24px;\r\n    background-color:transparent;\r\n}\r\n\r\n.japp .options .option-title {\r\n    display:block;\r\n    padding-top:10px;\r\n    padding-bottom:10px;\r\n    text-transform:uppercase;\r\n    font-size:1em;\r\n    vertical-align:center;\r\n}\r\n\r\n.japp .options .option-title::after {\r\n    content:'\\E313';\r\n    font-family: 'material icons';\r\n    font-size:24px;\r\n    margin-right:10px;\r\n    float:right;\r\n    width:24px;\r\n    height:24px;\r\n    line-height:24px;\r\n}\r\n\r\n.japp .options .option-title.selected::after\r\n{\r\n    content:'\\E316';\r\n}\r\n\r\n.japp .options .option-title.selected ~ div {\r\n    display:block;\r\n}\r\n\r\n.japp .options .option-group {\r\n    border-top:1px solid #e6e6e8;\r\n    background-color:#fff;\r\n    display:none;\r\n}\r\n\r\n.japp .options .option-link:after {\r\n    content:'\\E315';\r\n    font-family: 'material icons';\r\n    color:var(--active-color);\r\n    font-size:24px;\r\n    margin-right:10px;\r\n    float:right;\r\n    width:24px;\r\n    height:24px;\r\n    line-height:24px;\r\n    display:block;\r\n}\r\n\r\n.japp .options .option-header {\r\n    padding-left:10px;\r\n    padding-right:10px;\r\n    flex-grow:10;\r\n    white-space: nowrap;\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n}\r\n\r\n.japp .options .option .option-name {\r\n    font-size:1em;\r\n    text-overflow: ellipsis;\r\n    width: 100%;\r\n    overflow: hidden;\r\n}\r\n\r\n.japp .options .option .option-small {\r\n    font-size:0.7em;\r\n    color: #6d6d72;\r\n    text-overflow: ellipsis;\r\n    overflow: hidden;\r\n    white-space: nowrap;\r\n    display:block;\r\n}\r\n\r\n.japp .options .option .option-image img {\r\n    width:40px;\r\n    height:40px;\r\n    border-radius:20px;\r\n    display:block;\r\n}\r\n\r\n.japp .options .option .option-image-small img {\r\n    width:24px;\r\n    height:auto;\r\n    border-radius:50px;\r\n    display:block;\r\n}\r\n\r\n.japp .options .option .option-image .option-badge {\r\n    position: absolute;\r\n    background-color: red;\r\n    color: #fff;\r\n    width: 16px;\r\n    height: 16px;\r\n    line-height: 16px;\r\n    border-radius: 16px;\r\n    text-align: center;\r\n    font-size: 7px;\r\n    margin: 28px;\r\n}\r\n\r\n.japp .options .option .option-image-small .option-badge {\r\n    position: absolute;\r\n    background-color: red;\r\n    color: #fff;\r\n    width: 16px;\r\n    height: 16px;\r\n    line-height: 16px;\r\n    border-radius: 16px;\r\n    text-align: center;\r\n    font-size: 7px;\r\n    margin: 12px;\r\n}\r\n\r\n.japp .options .option .option-badge.solid {\r\n    background-color: red;\r\n    color: red;\r\n}\r\n\r\n.japp .options .option .option-badge.solid-green {\r\n    background-color: green;\r\n    color: green;\r\n}\r\n\r\n.japp .options .option .option-badge:empty {\r\n    display:none;\r\n}\r\n\r\n.japp .options .option .option-date {\r\n    float:right;\r\n    font-size:0.6em;\r\n    color:#888;\r\n    margin-right:15px;\r\n    white-space: nowrap;\r\n}\r\n\r\n.japp .options .option .option-right {\r\n    margin-right:15px;\r\n}\r\n\r\n.japp .options .option .option-badget {\r\n    background-color:red;\r\n    border-radius:12px;\r\n    width:24px;\r\n    height:24px;\r\n    line-height:24px;\r\n    font-size:0.7em;\r\n    color:#fff;\r\n    text-align:center;\r\n}\r\n\r\n.japp .options .option .option-badget:empty {\r\n    display:none;\r\n}\r\n\r\n/** Badge **/\r\n\r\n.japp .jbadge\r\n{\r\n    position:relative;\r\n    display:inline-block;\r\n    top:-12px;\r\n    left:-12px;\r\n}\r\n\r\n.japp .jbadge > div\r\n{\r\n    background-color:red;\r\n    color:#fff;\r\n    width:16px;\r\n    height:16px;\r\n    line-height:16px;\r\n    border-radius:16px;\r\n    text-align:center;\r\n    font-size:8px;\r\n    position:absolute;\r\n}\r\n\r\n.japp .jbadge > div:empty\r\n{\r\n    display:none;\r\n}\r\n\r\n/** Picker **/\r\n\r\n.japp .picker \r\n{\r\n    background-color:#fff;\r\n    border-top:1px solid #e6e6e8;\r\n    border-bottom:1px solid #e6e6e8;\r\n    padding-left:15px;\r\n    margin-top:10px;\r\n    position:absolute;\r\n    bottom:0px;\r\n    width:100%;\r\n    z-index:700;\r\n}\r\n\r\n.japp .picker .picker-options\r\n{\r\n    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,.2)), linear-gradient(to top, rgba(0,0,0,1), rgba(0,0,0,.2));\r\n    -webkit-mask-size: 100% 50%;\r\n    -webkit-mask-repeat: no-repeat;\r\n    -webkit-mask-position: center bottom, top center;\r\n    overflow-y:scroll;\r\n    padding-top:100px;\r\n    padding-bottom:100px;\r\n}\r\n\r\n.japp .picker label\r\n{\r\n    display: block;\r\n    padding-top: 10px;\r\n    padding-bottom: 10px;\r\n}\r\n\r\n.japp .picker .picker-selected\r\n{\r\n    border-top:1px solid #e6e6e8;\r\n    border-bottom:1px solid #e6e6e8;\r\n}\r\n\r\n.japp .picker input\r\n{\r\n    display:none;\r\n}\r\n\r\n/** Topsearch **/\r\n\r\n.japp .top-search {\r\n    margin:0px;\r\n    padding:10px;\r\n    border-bottom:1px solid #ddd; \r\n}\r\n\r\n.japp .top-search input {\r\n    background-color: #e6e6e6;\r\n    border: 0px;\r\n    border-radius: 4px;\r\n    outline: none;\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='gray'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    background-repeat: no-repeat;\r\n    background-position: 5px center;\r\n    padding-left: 32px;\r\n    width: 100%;\r\n}\r\n\r\n.japp .searchbar-container i {\r\n    position:absolute;\r\n    margin-top:5px;\r\n    margin-left:8px;\r\n    color:#bbb;\r\n}\r\n\r\n/** Range **/\r\n\r\n.japp .range\r\n{\r\n  -webkit-appearance: none;\r\n  margin: 18px 0;\r\n  width: 100%;\r\n}\r\n\r\n.japp .range:focus\r\n{\r\n  outline: none;\r\n}\r\n\r\n.japp .range::-webkit-slider-runnable-track\r\n{\r\n    width: 100%;\r\n    height: 4px;\r\n    cursor: pointer;\r\n    -webkit-animation: 0.2s;\r\n            animation: 0.2s;\r\n    background: #ccc;\r\n    border-radius: 1.3px;\r\n}\r\n\r\n.japp .range::-webkit-slider-thumb\r\n{\r\n    -webkit-appearance:none;\r\n    appearance:none;\r\n    width:24px;\r\n    height:24px;\r\n    background:#fff;\r\n    cursor:pointer;\r\n    border-radius:24px;\r\n    margin-top:-10px;\r\n    border:0px;\r\n    box-shadow:0px 1px 3px 1px #bbb;\r\n}\r\n\r\n.japp .range::-moz-range-track\r\n{\r\n    width:100%;\r\n    cursor:pointer;\r\n    animation:0.2s;\r\n    background:#ccc;\r\n    border-radius:1.3px;\r\n}\r\n\r\n.japp .range::-moz-range-thumb\r\n{\r\n    width:24px;\r\n    height:24px;\r\n    background:#fff;\r\n    cursor:pointer;\r\n    border-radius:24px;\r\n    border:0px;\r\n    box-shadow:0px 1px 3px 1px #bbb;\r\n}\r\n\r\n.japp .range::-ms-track\r\n{\r\n    width: 100%;\r\n    cursor: pointer;\r\n    animation: 0.2s;\r\n    background: transparent;\r\n    border-color: transparent;\r\n    border-width: 16px 0;\r\n    color: transparent;\r\n    border-radius:1.3px;\r\n}\r\n\r\n.japp .range::-ms-fill-lower\r\n{\r\n    background:#ccc;\r\n    height:5px;\r\n}\r\n\r\n.japp .range::-ms-fill-upper\r\n{\r\n    background:#ccc;\r\n    height:5px;\r\n}\r\n\r\n.japp .range::-ms-thumb {\r\n    width:24px;\r\n    height:24px;\r\n    background:#fff;\r\n    cursor:pointer;\r\n    border-radius:24px;\r\n    border:0px;\r\n    box-shadow:0px 1px 3px 1px #bbb;\r\n}\r\n\r\n.japp .range:focus::-ms-fill-lower\r\n{\r\n  background: #ccc;\r\n}\r\n\r\n.japp .range:focus::-ms-fill-upper\r\n{\r\n  background: #ccc;\r\n}\r\n\r\n\r\n/** Actionsheet **/\r\n\r\n.jactionsheet\r\n{\r\n    position:fixed;\r\n    left: 0;\r\n    bottom: 0;\r\n    width: 100%;\r\n    min-height:100%;\r\n    z-index:10000;\r\n\r\n    background-color:rgba(0,0,0,0.5);\r\n    transition-duration: .2s;\r\n    display: flex;\r\n\r\n    align-items: baseline;\r\n}\r\n\r\n.jactionsheet .jactionsheet-content\r\n{\r\n    width:100%;\r\n    align-self: flex-end;\r\n}\r\n\r\n.jactionsheet .jactionsheet-title\r\n{\r\n    font-size:1em;\r\n    font-weight:bold;\r\n    padding:8px;\r\n}\r\n\r\n.jactionsheet .jactionsheet-message\r\n{\r\n    padding:4px;\r\n}\r\n\r\n.jactionsheet .jactionsheet-group\r\n{\r\n    box-sizing: border-box;\r\n    margin:10px;\r\n    background-color:#fff;\r\n    border-radius:5px;\r\n}\r\n\r\n.jactionsheet .jactionsheet-group > div\r\n{\r\n    font-size:1.4em;\r\n    font-weight:bold;\r\n    padding:4px;\r\n    border-top:1px solid #ccc;\r\n    text-align:center;\r\n    width:100%;\r\n}\r\n.jactionsheet .jactionsheet-group > div:first-child\r\n{\r\n    border-top:0px;\r\n}\r\n\r\n.jactionsheet .jactionsheet-group input\r\n{\r\n    border:0px;\r\n    margin:0px;\r\n    background-color:transparent;\r\n    color:var(--active-color);\r\n    width:100%;\r\n    outline:none;\r\n    font-size:1em;\r\n}\r\n\r\n.jactionsheet .jactionsheet-group input.jactionsheet-cancel\r\n{\r\n    color:red;\r\n}\r\n\r\n/** Toggle **/\r\n\r\n.jtoggle {\r\n    display: inline-block;\r\n    cursor: pointer;\r\n    -webkit-tap-highlight-color: transparent;\r\n}\r\n\r\n.jtoggle i {\r\n    position: relative;\r\n    display: inline-block;\r\n    margin-right: .5rem;\r\n    border-radius: 23px;\r\n    vertical-align: text-bottom;\r\n    transition: all 0.3s linear;\r\n    width: 46px !important;\r\n    height: 27px !important;\r\n    background: #e6e6e6 !important;\r\n    visibility: visible !important;\r\n}\r\n\r\n.jtoggle i::before {\r\n  content: \"\";\r\n  position: absolute;\r\n  left: 0;\r\n  width: 42px;\r\n  height: 22px;\r\n  background-color: #fff;\r\n  border-radius: 11px;\r\n  transform: translate3d(2px, 2px, 0) scale3d(1, 1, 1);\r\n  transition: all 0.25s linear;\r\n}\r\n\r\n.jtoggle i::after {\r\n  content: \"\";\r\n  position: absolute;\r\n  left: 0;\r\n  width: 22px;\r\n  height: 22px;\r\n  background-color: #fff;\r\n  border-radius: 11px;\r\n  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.24);\r\n  transform: translate3d(2px, 2px, 0);\r\n  transition: all 0.2s ease-in-out;\r\n}\r\n\r\n.jtoggle:active i::after {\r\n  width: 28px;\r\n  transform: translate3d(2px, 2px, 0);\r\n}\r\n\r\n.jtoggle:active input:checked + i::after {\r\n    transform: translate3d(16px, 2px, 0);\r\n}\r\n\r\n.jtoggle input {\r\n    display: none;\r\n}\r\n\r\n.jtoggle input:checked + i {\r\n    background-color: #4BD763 !important;\r\n}\r\n\r\n.jtoggle input:checked + i::before {\r\n    transform: translate3d(18px, 2px, 0) scale3d(0, 0, 0);\r\n}\r\n\r\n.jtoggle input:checked + i::after {\r\n    transform: translate3d(22px, 2px, 0);\r\n}\r\n\r\n/** Placeholders **/\r\n\r\n.japp .options input::-webkit-input-placeholder\r\n{\r\n    text-transform:uppercase;\r\n}\r\n\r\n.japp .options input::-moz-placeholder\r\n{\r\n    text-transform:uppercase;\r\n}\r\n\r\n.japp .options input:-ms-input-placeholder\r\n{\r\n    text-transform:uppercase;\r\n}\r\n\r\n::-webkit-input-placeholder\r\n{\r\n    color: #cccccc;\r\n    opacity: 1;\r\n}\r\n\r\n::-moz-placeholder\r\n{\r\n    color: #cccccc;\r\n    opacity: 1;\r\n}\r\n\r\n:-ms-input-placeholder\r\n{\r\n    color: #cccccc;\r\n    opacity: 1;\r\n}\r\n\r\n::-ms-input-placeholder\r\n{\r\n    color: #cccccc;\r\n    opacity: 1;\r\n}\r\n\r\n::placeholder\r\n{\r\n    color: #cccccc;\r\n    opacity: 1;\r\n}\r\n\r\n:-ms-input-placeholder\r\n{\r\n    color: #cccccc;\r\n}\r\n\r\n::-ms-input-placeholder\r\n{\r\n    color: #cccccc;\r\n}\r\n\r\n::-webkit-input-placeholder\r\n{\r\n    color: #cccccc;\r\n}\r\n\r\n\r\n.jmodal {\r\n    position:fixed;\r\n    top:50%;\r\n    left:50%;\r\n    width:60%;\r\n    height:60%;\r\n    -webkit-box-shadow: 0 2px 10px rgba(0,0,0,.2);\r\n    -moz-box-shadow: 0 2px 10px rgba(0,0,0,.2);\r\n    border:1px solid #ccc;\r\n    background-color:#fff;\r\n    transform: translate(-50%, -50%);\r\n    box-sizing: border-box;\r\n    padding-top:50px;\r\n    z-index:9002;\r\n    border-radius:5px;\r\n}\r\n\r\n.jmodal:before {\r\n    position:absolute;\r\n    top:0;\r\n    left:0;\r\n    width:100%;\r\n    content:attr(title);\r\n    padding:15px;\r\n    box-sizing: border-box;\r\n    background: #e3e3e3;\r\n    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#ededed', endColorstr='#e3e3e3');\r\n    background: -moz-linear-gradient(top,  #ededed,  #e3e3e3);\r\n    font-size:1.2em;\r\n}\r\n\r\n.jmodal_content {\r\n    padding:20px;\r\n    overflow-y:auto;\r\n    max-height:100%;\r\n}\r\n.jmodal.no-title {\r\n    padding-top:0px;\r\n}\r\n\r\n.jmodal.no-title:before {\r\n    display:none;\r\n}\r\n\r\n.jmodal:after {\r\n    content:'';\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    position:absolute;\r\n    top:0;\r\n    right:0;\r\n    margin:14px;\r\n    font-size:24px;\r\n    width:24px;\r\n    height:24px;\r\n    cursor:pointer;\r\n    text-shadow: 0px 0px 5px #fff;\r\n}\r\n\r\n.jmodal_fullscreen {\r\n    width: 100% !important;\r\n    height: 100% !important;\r\n    top: 0px;\r\n    left: 0px;\r\n    transform: none;\r\n    border-radius: 0px;\r\n}\r\n\r\n\r\n.jmodal_backdrop {\r\n    position: fixed;\r\n    top: 0px;\r\n    left: 0px;\r\n    min-width: 100%;\r\n    min-height: 100%;\r\n    background-color: rgba(0,0,0,0.5);\r\n    border: 0px;\r\n    padding: 0px;\r\n    z-index: 8000;\r\n    display: none;\r\n\r\n  -webkit-touch-callout: none; /* iOS Safari */\r\n    -webkit-user-select: none; /* Safari */ /* Konqueror HTML */\r\n       -moz-user-select: none; /* Firefox */\r\n        -ms-user-select: none; /* Internet Explorer/Edge */\r\n            user-select: none; /* Non-prefixed version, currently\r\n                                  supported by Chrome and Opera */\r\n}\r\n\r\n\r\n.jnotification {\r\n    position: fixed;\r\n    z-index: 10000;\r\n    box-sizing: border-box;\r\n    padding: 10px;\r\n}\r\n\r\n.jnotification-container {\r\n    box-shadow: 0px 2px 15px -5px rgba(0, 0, 0, 0.7);\r\n    padding: 12px;\r\n    border-radius: 8px;\r\n}\r\n\r\n.jnotification-close {\r\n    content: '';\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='gray'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    font-size: 20px;\r\n    width: 20px;\r\n    height: 20px;\r\n    cursor: pointer;\r\n}\r\n\r\n.jnotification-title {\r\n    font-weight: bold;\r\n}\r\n\r\n.jnotification-header {\r\n    display: flex;\r\n    padding-bottom: 5px;\r\n}\r\n\r\n.jnotification-header:empty {\r\n    display: none;\r\n}\r\n\r\n.jnotification-image {\r\n    margin-right: 5px;\r\n}\r\n\r\n.jnotification-image:empty {\r\n    display: none;\r\n}\r\n\r\n.jnotification-image img {\r\n    width: 24px;\r\n}\r\n\r\n.jnotification-name {\r\n    text-transform: uppercase;\r\n    font-size: 0.9em;\r\n    flex: 1;\r\n    letter-spacing: 0.1em;\r\n}\r\n\r\n@media (min-width: 320px) and (max-width: 800px) {\r\n    .jnotification {\r\n        top: 0px;\r\n        width: 100%;\r\n    }\r\n    .jnotification-container {\r\n        background: rgba(255,255,255,0.95);\r\n        border: 1px solid #eee;\r\n    }\r\n}\r\n\r\n@media (min-width: 801px) {\r\n    .jnotification {\r\n        bottom: 0px;\r\n    }\r\n    .jnotification-container {\r\n        background-color: #000;\r\n        background: rgba(92,92,92,1);\r\n        background: linear-gradient(0deg, rgba(92,92,92,1) 0%, rgba(77,77,77,1) 100%);\r\n        color: #fff;\r\n        width: 320px;\r\n        margin: 30px;\r\n        padding: 20px;\r\n    }\r\n}\r\n\r\n.jnotification-header {\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n}\r\n\r\n.jrating {\n    display:flex;\n}\n.jrating > div {\n    width:24px;\n    height:24px;\n    line-height:24px;\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z' fill='gray'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\n}\n\n.jrating .jrating-over {\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\n    opacity: 0.7;\n}\n\n.jrating .jrating-selected {\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='red'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\n}\n\r\n\r\n/**\r\n * (c) Image slider\r\n * https://github.com/paulhodel/jtools\r\n *\r\n * @author: Paul Hodel <paul.hodel@gmail.com>\r\n * @description: Image Slider\r\n */\r\n\r\n.jslider {\r\n    margin-top:10px;\r\n    margin-bottom:10px;\r\n}\r\n\r\n.jslider-container img {\r\n    width:60px;\r\n    margin-right:5px;\r\n    margin-bottom:5px;\r\n}\r\n\r\n.jslider-attach {\r\n    cursor:pointer;\r\n}\r\n\r\n.jslider-left::before {\r\n    position: fixed;\r\n    left: 10px;\r\n    content:'arrow_back_ios';\r\n    color: #fff;\r\n    width: 30px;\r\n    height: 30px;\r\n    font-family: 'Material Icons';\r\n    font-size: 30px;\r\n    text-shadow: 0px 0px 0px #000;\r\n    text-align: center;\r\n}\r\n\r\n.jslider-right::after {\r\n    position: fixed;\r\n    right: 5px;\r\n    content: 'arrow_forward_ios';\r\n    color: #fff;\r\n    width: 30px;\r\n    height: 30px;\r\n    font-family: 'Material Icons';\r\n    font-size: 30px;\r\n    text-shadow: 0px 0px 0px #000;\r\n    text-align: center;\r\n}\r\n\r\n.jslider-close {\r\n    width:24px;\r\n    height:24px;\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    position:fixed;\r\n    top:15px;\r\n    right:15px;\r\n    display:none;\r\n    cursor:pointer;\r\n    z-index:3000;\r\n}\r\n\r\n.jslider-preview {\r\n    position:fixed;\r\n    left:0;\r\n    top:0;\r\n    width: 100%;\r\n    min-height:100%;\r\n    z-index:2000;\r\n    margin:0px;\r\n    box-sizing:border-box;\r\n\r\n    background-color:rgba(0,0,0,0.9);\r\n    transition-duration: .4s;\r\n    display: flex;\r\n\r\n    align-items: center;\r\n}\r\n\r\n.jslider-preview img {\r\n    min-width:70%;\r\n    max-width:100%;\r\n    height:auto;\r\n    box-sizing: border-box;\r\n    margin:0 auto;\r\n    vertical-align:middle;\r\n    display:none;\r\n}\r\n\r\n\r\n.jtabs {\r\n    max-width: calc(100vw - 24px);\r\n    position: relative;\r\n}\r\n.jtabs > .jtabs-headers {\r\n    display: flex;\r\n    overflow-x: auto;\r\n}\r\n\r\n.jtabs > .jtabs-headers > div {\r\n    padding: 6px;\r\n    padding-left: 20px;\r\n    padding-right: 20px;\r\n    margin-left: 1px;\r\n    margin-right: 1px;\r\n    margin-bottom: 1px;\r\n    background-color: #f1f1f1;\r\n    cursor: pointer;\r\n}\r\n\r\n.jtabs > .jtabs-headers > div.jtabs-selected {\r\n    background-color: #e8e8e8;\r\n    color: #000;\r\n}\r\n\r\n.jtabs > .jtabs-content > div {\r\n    display: none;\r\n}\r\n\r\n.jtabs > .jtabs-content > div.jtabs-selected {\r\n    display: block;\r\n}\r\n\r\n.jtabs > .jtabs-border {\r\n    position: absolute;\r\n    height: 2px;\r\n    background-color: #888;\r\n    transform-origin: left;\r\n    transition: all .2s cubic-bezier(0.4,0,0.2,1);\r\n    transition-property: color,left,transform;\r\n}\r\n\r\n.jtabs .jtabs-add {\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='24' viewBox='0 0 24 24' width='24'%3E%3Cpath d='M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z' fill='%23bbbbbb'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    cursor: pointer;\r\n    background-position: center;\r\n    background-repeat: no-repeat;\r\n    width: 24px;\r\n    height: 24px;\r\n    line-height: 24px;\r\n    margin: 3px;\r\n    margin-left: 10px;\r\n}\r\n\r\n.jtags {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    flex-direction: row;\r\n    justify-content: flex-start;\r\n    padding: 2px;\r\n    border: 1px solid #ccc;\r\n} \r\n\r\n.jtags > div {\r\n    padding: 3px;\r\n    padding-left: 10px;\r\n    padding-right: 22px;\r\n    position: relative;\r\n    border-radius: 1px;\r\n    margin: 2px;\r\n    display: block;\r\n    outline: none;\r\n}\r\n\r\n.jtags > div::after {\r\n    content: 'x';\r\n    position: absolute;\r\n    top: 4px;\r\n    right: 4px;\r\n    width: 12px;\r\n    height: 12px;\r\n    cursor: pointer;\r\n    font-size: 11px;\r\n    display: none;\r\n}\r\n\r\n.jtags_label {\r\n    background-color: #eeeeee !important;\r\n}\r\n\r\n.jtags_label::after {\r\n    display: inline-block !important;\r\n}\r\n\r\n.jtags_error::after {\r\n    color: #fff  !important;\r\n}\r\n\r\n.jtags_error {\r\n    background-color: #d93025 !important;\r\n    color: #fff;\r\n}\r\n\r\n\r\n.jtags_search {\r\n    position: absolute;\r\n    display: none;\r\n    box-shadow: 0 1px 2px 0 rgba(60,64,67,0.302), 0 2px 6px 2px rgba(60,64,67,0.149);\r\n    border: none;\r\n    border-radius: 4px;\r\n    width: 280px;\r\n    padding: 8px 0;\r\n    box-shadow: 0 2px 4px rgba(0,0,0,0.2);\r\n    transition: opacity .218s;\r\n    background: #fff;\r\n    border: 1px solid rgba(0,0,0,.2);\r\n    cursor: pointer;\r\n    margin: 0;\r\n    min-width: 300px;\r\n    outline: none;\r\n    width: auto;\r\n    -webkit-user-select: none;\r\n       -moz-user-select: none;\r\n        -ms-user-select: none;\r\n            user-select: none;\r\n}\r\n\r\n.jtags_search > div {\r\n    color: #333;\r\n    cursor: pointer;\r\n    display: flex;\r\n    padding: 5px 10px;\r\n    -webkit-user-select: none;\r\n       -moz-user-select: none;\r\n        -ms-user-select: none;\r\n            user-select: none;\r\n    align-items: center;\r\n}\r\n\r\n.jtags_search > div:hover {\r\n    background-color: #e8eaed;\r\n}\r\n\r\n.jtags_search > div > img {\r\n    width: 32px;\r\n    height: 32px;\r\n    -webkit-user-select: none;\r\n       -moz-user-select: none;\r\n        -ms-user-select: none;\r\n            user-select: none;\r\n    border-radius: 16px;\r\n    margin-right: 2px;\r\n}\r\n\r\n.jtags_search > div > div {\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    margin-left: 2px;\r\n    max-width: 300px;\r\n    white-space: nowrap;\r\n    -webkit-user-select: none;\r\n       -moz-user-select: none;\r\n        -ms-user-select: none;\r\n            user-select: none;\r\n}\r\n\r\n.jtags_search .selected {\r\n    background-color: #e8eaed;\r\n}\r\n\r\n\r\n", ""]);
+exports.push([module.i, "\r\n/**\r\n * (c) jSuites Javascript Web Components\r\n *\r\n * Author: Paul Hodel <paul.hodel@gmail.com>\r\n * Website: https://bossanova.uk/jsuites/\r\n * Description: Create amazing web based applications.\r\n *\r\n * MIT License\r\n *\r\n */\r\n\r\n:root {\r\n    --button-color: #298BA8; \r\n    --active-color: #007aff;\r\n}\r\n\r\n.unselectable {\r\n    -webkit-touch-callout: none;\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -ms-user-select: none;\r\n    user-select: none;\r\n}\r\n\r\n.jdragging {\r\n    opacity:0.2;\r\n    filter: alpha(opacity=20);\r\n}\r\n\r\n.jupload.input {\r\n    padding-right:18px;\r\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' width='18px' height='18px'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z'/%3E%3C/svg%3E\");\r\n    background-position:top 50% right 5px;\r\n    background-repeat:no-repeat;\r\n    box-sizing: border-box;\r\n    background-size: initial;\r\n    height: 33px;\r\n    min-height: initial;\r\n}\r\n\r\n.jupload.input img {\r\n    width: initial !important;\r\n    max-width: 100%;\r\n    height: 100%;\r\n}\r\n\r\n.jupload {\r\n    background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAACXBIWXMAAAsTAAALEwEAmpwYAAA7emlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxMzggNzkuMTU5ODI0LCAyMDE2LzA5LzE0LTAxOjA5OjAxICAgICAgICAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIKICAgICAgICAgICAgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIgogICAgICAgICAgICB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIKICAgICAgICAgICAgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmV4aWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vZXhpZi8xLjAvIj4KICAgICAgICAgPHhtcDpDcmVhdG9yVG9vbD5BZG9iZSBQaG90b3Nob3AgQ0MgMjAxNyAoV2luZG93cyk8L3htcDpDcmVhdG9yVG9vbD4KICAgICAgICAgPHhtcDpDcmVhdGVEYXRlPjIwMTctMTItMzFUMjI6NDM6MzBaPC94bXA6Q3JlYXRlRGF0ZT4KICAgICAgICAgPHhtcDpNb2RpZnlEYXRlPjIwMTgtMDEtMDFUMjA6MDM6MjNaPC94bXA6TW9kaWZ5RGF0ZT4KICAgICAgICAgPHhtcDpNZXRhZGF0YURhdGU+MjAxOC0wMS0wMVQyMDowMzoyM1o8L3htcDpNZXRhZGF0YURhdGU+CiAgICAgICAgIDxkYzpmb3JtYXQ+aW1hZ2UvcG5nPC9kYzpmb3JtYXQ+CiAgICAgICAgIDxwaG90b3Nob3A6Q29sb3JNb2RlPjM8L3Bob3Rvc2hvcDpDb2xvck1vZGU+CiAgICAgICAgIDx4bXBNTTpJbnN0YW5jZUlEPnhtcC5paWQ6ZDE3NGVkY2UtNWZkNC0wODRkLTkzNzAtZDRhODVmMzdkNjdiPC94bXBNTTpJbnN0YW5jZUlEPgogICAgICAgICA8eG1wTU06RG9jdW1lbnRJRD54bXAuZGlkOjBmYzcxZDEyLTg1MGUtY2E0NS05MzE4LWRhYjI5YWZhMmQ4MjwveG1wTU06RG9jdW1lbnRJRD4KICAgICAgICAgPHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD54bXAuZGlkOjBmYzcxZDEyLTg1MGUtY2E0NS05MzE4LWRhYjI5YWZhMmQ4MjwveG1wTU06T3JpZ2luYWxEb2N1bWVudElEPgogICAgICAgICA8eG1wTU06SGlzdG9yeT4KICAgICAgICAgICAgPHJkZjpTZXE+CiAgICAgICAgICAgICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0iUmVzb3VyY2UiPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6YWN0aW9uPmNyZWF0ZWQ8L3N0RXZ0OmFjdGlvbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0Omluc3RhbmNlSUQ+eG1wLmlpZDowZmM3MWQxMi04NTBlLWNhNDUtOTMxOC1kYWIyOWFmYTJkODI8L3N0RXZ0Omluc3RhbmNlSUQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDp3aGVuPjIwMTctMTItMzFUMjI6NDM6MzBaPC9zdEV2dDp3aGVuPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6c29mdHdhcmVBZ2VudD5BZG9iZSBQaG90b3Nob3AgQ0MgMjAxNyAoV2luZG93cyk8L3N0RXZ0OnNvZnR3YXJlQWdlbnQ+CiAgICAgICAgICAgICAgIDwvcmRmOmxpPgogICAgICAgICAgICAgICA8cmRmOmxpIHJkZjpwYXJzZVR5cGU9IlJlc291cmNlIj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmFjdGlvbj5zYXZlZDwvc3RFdnQ6YWN0aW9uPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6aW5zdGFuY2VJRD54bXAuaWlkOjk2MTA5Y2Y0LTEwM2ItNTc0Ny1hZWE3LWI5NDMxOWY0NWFkZjwvc3RFdnQ6aW5zdGFuY2VJRD4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OndoZW4+MjAxOC0wMS0wMVQyMDowMjoyMFo8L3N0RXZ0OndoZW4+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpzb2Z0d2FyZUFnZW50PkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE3IChXaW5kb3dzKTwvc3RFdnQ6c29mdHdhcmVBZ2VudD4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmNoYW5nZWQ+Lzwvc3RFdnQ6Y2hhbmdlZD4KICAgICAgICAgICAgICAgPC9yZGY6bGk+CiAgICAgICAgICAgICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0iUmVzb3VyY2UiPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6YWN0aW9uPnNhdmVkPC9zdEV2dDphY3Rpb24+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDppbnN0YW5jZUlEPnhtcC5paWQ6ZDE3NGVkY2UtNWZkNC0wODRkLTkzNzAtZDRhODVmMzdkNjdiPC9zdEV2dDppbnN0YW5jZUlEPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6d2hlbj4yMDE4LTAxLTAxVDIwOjAzOjIzWjwvc3RFdnQ6d2hlbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OnNvZnR3YXJlQWdlbnQ+QWRvYmUgUGhvdG9zaG9wIENDIDIwMTcgKFdpbmRvd3MpPC9zdEV2dDpzb2Z0d2FyZUFnZW50PgogICAgICAgICAgICAgICAgICA8c3RFdnQ6Y2hhbmdlZD4vPC9zdEV2dDpjaGFuZ2VkPgogICAgICAgICAgICAgICA8L3JkZjpsaT4KICAgICAgICAgICAgPC9yZGY6U2VxPgogICAgICAgICA8L3htcE1NOkhpc3Rvcnk+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgICAgIDx0aWZmOlhSZXNvbHV0aW9uPjcyMDAwMC8xMDAwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6WVJlc29sdXRpb24+NzIwMDAwLzEwMDAwPC90aWZmOllSZXNvbHV0aW9uPgogICAgICAgICA8dGlmZjpSZXNvbHV0aW9uVW5pdD4yPC90aWZmOlJlc29sdXRpb25Vbml0PgogICAgICAgICA8ZXhpZjpDb2xvclNwYWNlPjY1NTM1PC9leGlmOkNvbG9yU3BhY2U+CiAgICAgICAgIDxleGlmOlBpeGVsWERpbWVuc2lvbj44MDwvZXhpZjpQaXhlbFhEaW1lbnNpb24+CiAgICAgICAgIDxleGlmOlBpeGVsWURpbWVuc2lvbj44MDwvZXhpZjpQaXhlbFlEaW1lbnNpb24+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgIAo8P3hwYWNrZXQgZW5kPSJ3Ij8+tc8AsgAAACBjSFJNAAB6JQAAgIMAAPn/AACA6QAAdTAAAOpgAAA6mAAAF2+SX8VGAAAGjUlEQVR42uycW2xURRjHf91SoEIBUQpYI8VSVBDExniLERNUJBpQVEDFqE1AEYkX0JCC0YjgBdEYDOIFeVEEFRBilKBogg+KiQoV5Q6Khla8lrZRBLo+zLdazs7ZM2d3zsJu55/sy3dmz5797Vy+y8wWxONxnNJXzCFwAB1AB9ABdHIAHUAH0AF0Cq929fX1ufbMA4HLgSqgHOgPdJJrfwPbgb3AJuBD4KsoH6agrq4uF6CVAncC4wVYGP0ALAVeAva0NYDFwOPARKBzhvc6ArwG1AC/toU5cDSwFXjAAjyAQmACsAOozneATwLLgdMM2/8jLxN1AxYBC/J1CL8F3BjQZhOwCqgFvgd+AuJAT6ACOBMYCVwUcJ91siDlDcC3gRtSXF8IzAe+M7xfOXC3TAOFPm3WA0NzAeDp8oUGASeKrUF60R6Zn6an6CnTgI1pfnYFMAcY43N9GTDueAR4sQylK8RvS0dzgYcsPc9U4Bmfa9XA4uMF4GXypUdkeJ8Z0nNs6hbgdZ9rPcK6OLZX4XbisH5iAd68COABvAHc63NtwbHsgf2B94BKC/faAFwY8Zy8ErhWYx8EbM42wAuAj4ETAtptllh1N9AiC0t/YLCnXV9xT6JUJ6AOKPHYX5HIJ2sAK4BvgQ4+17fJ5LxKIgudzgBGySS/3sAPtKWZwCyPrQk4ydQxtwFwH9BbY4/LIvBEyF5RIF8iG+oC/K7xEUfLEI98EVnsA28/MCQkPIDmLMIDOCDOu1fXZGMVrgJu19gbZCKuJTek62mV2QD4XIoFZT+5o10a2ylRA6wCLtXYp8uikUv6Webr1uoOdIwS4HiNbS/wFLmnZuCgx9Y+hVdhBeBwjW1+BF9uFvBqFiDGDW3a0Cus+gADPLYWVB7PpiaJn5YYZjMigles6W2NskJH0gN1RZ1EJcyWJnvi0hpUbSQK9dRwaDGIqtIGeLbG9o3lnveCT2YmCogVPqvwdpOIKB2A7TU2W+XCiQEZkSggTvGxl8m0NNc2wDKNrcXCF5mASoUFaQYw2xK8Iv4vyvtpmsTxGQHsLPPQLp9frI+FYftyiPY1liAeBs5DZYNS/XgjgTXpApwq4Gaj0k86DbK4YISBmOlwjreaw+8CzvEDJa7bojAATwU+QtUQSg0Wlr4WFwxT2Z4Ta1GZ9Md8rlcDY00ADpFfZViID7/D8oJxrCACPCIjQ6elqOK8ryM9GPg64AM+B1YAW1BJ0r9M/aaQC0YYiAWWne0FQFf0dZnngdsgOaHaXVySLj43XSY3zCRVNclSz9NpTgQRywfAVRr7WcDWmKaxDl4TKuU+LkN4kyOEF1XEMk5GmFf3eOfAKcD5moY/ypy4OsMHeTjDBSPMcF5o8X4NPs70eKAoMYSLJIDuoOl5AwRiJroJWIIq1BwM8DcLDFyPpoAESTEqN/m0aVYlQF1RtRPviB2ZWEQeRJ//Gm0BHqhttieTutJVgkrGBu0FbEbtvmoMgNjLErxEL3yH5L01oxIA79O8aTVqj7ENmWSpGw1DwhZUJTBIf1ieGlZoAFbGxG3pESLIjkolBsMXaVNC9qWrnZTFZJh69SV283v5oHrNlNA9JvGfV0scL+3cm1Q7iaFPKNY6XimTD0fFwuWaRrscqyR11Hgqh2IkZ5gPy7LtdLRKNX7gnzHgkMdYGDIx0FZUrrHVxVBHBLzDup/jlaSrNbbdMWCn5sIAxyspsrlZY18TQ3/mYoxjdpQmkFx8OgKsjAHvat4wlFZZVyce1diWA80x4DOf7Ma8LD+kaYhmGvLZ0ovoa0LP0mpZ1qXXq4Fzs/igiSRBY8BrH3bq0Ca6HlWt82od6iTBfyn9Lj6+Xx2q2nYwSz3Q9FhrE/ZSVX66BPjU51q/RLCR6IEH0KfCe8sQL85SmNRo+Ioa3tgU8Ga2jtS8RaUdPj7gTtQRqS/yfLHogErf+6Xykk52ekOTESm67AbUrvuyPARXAtyPSvz6wduK5myx7pzIcPy3N4D6Z4w3pc0O1IbybAwrWyqSubZUOsYw4DrU4Ro/bUEd3m4wAZjoie8bPtARVNkvVwAWypxu6gqtRW0u0i6kqU4qDUEVUirasANdQ8BhoVSbizai/uRmbhsEtxp1lCPwpJXpWbmBqD++uTWPQ7xm1NaVJeIomzmvIQ8bdpO0zpWozea9Aibf41WHgd9QhaJtqAPia4FfQnv/7l98M5P79zYH0AF0AB1AJwfQAXQAHUCnNPTvAKemiFU6nb96AAAAAElFTkSuQmCC);\r\n    background-repeat: no-repeat;\r\n    background-size: 100px;\r\n    background-position: center;\r\n    background-color: rgba(230, 230, 230, 0.1);\r\n    border: 1px dotted #eee;\r\n    cursor: pointer;\r\n    box-sizing: border-box;\r\n    width:100%;\r\n    min-height:180px;\r\n}\r\n\r\n.jremove {\r\n    opacity: 0.2;\r\n    filter: alpha(opacity=20);\r\n}\r\n\r\n\r\n/** Animations **/\r\n.fade-in {\r\n    -webkit-animation: fade-in 2s forwards;\r\n            animation: fade-in 2s forwards;\r\n}\r\n\r\n.fade-out {\r\n    -webkit-animation: fade-out 1s forwards;\r\n            animation: fade-out 1s forwards;\r\n}\r\n\r\n.slide-left-in {\r\n    -webkit-animation: slide-left-in 0.4s forwards;\r\n            animation: slide-left-in 0.4s forwards;\r\n}\r\n\r\n.slide-left-out {\r\n    -webkit-animation: slide-left-out 0.4s forwards;\r\n            animation: slide-left-out 0.4s forwards;\r\n}\r\n\r\n.slide-right-in {\r\n    -webkit-animation: slide-right-in 0.4s forwards;\r\n            animation: slide-right-in 0.4s forwards;\r\n}\r\n\r\n.slide-right-out {\r\n    -webkit-animation: slide-right-out 0.4s forwards;\r\n            animation: slide-right-out 0.4s forwards;\r\n}\r\n\r\n.slide-top-in {\r\n    -webkit-animation: slide-top-in 0.4s forwards;\r\n            animation: slide-top-in 0.4s forwards;\r\n}\r\n\r\n.slide-top-out {\r\n    -webkit-animation: slide-top-out 0.2s forwards;\r\n            animation: slide-top-out 0.2s forwards;\r\n}\r\n\r\n.slide-bottom-in {\r\n    -webkit-animation: slide-bottom-in 0.4s forwards;\r\n            animation: slide-bottom-in 0.4s forwards;\r\n}\r\n\r\n.slide-bottom-out {\r\n    -webkit-animation: slide-bottom-out 0.1s forwards;\r\n            animation: slide-bottom-out 0.1s forwards;\r\n}\r\n\r\n/** Fadein and Fadeout **/\r\n@keyframes fade-in {\r\n    0% { opacity: 0; }\r\n    100% { opacity: 100; }\r\n}\r\n\r\n@-webkit-keyframes fade-in {\r\n    0% { opacity: 0; }\r\n    100% { opacity: 100; }\r\n}\r\n\r\n@keyframes fade-out {\r\n    0% { opacity: 100; }\r\n    100% { opacity: 0; }\r\n}\r\n\r\n@-webkit-keyframes fade-out {\r\n    0% { opacity: 100; }\r\n    100% { opacity: 0; }\r\n}\r\n\r\n/** Keyframes Left to Right **/\r\n@keyframes slide-left-in {\r\n    0% { transform: translateX(-100%); }\r\n    100% { transform: translateX(0%); }\r\n}\r\n\r\n@-webkit-keyframes slide-left-in {\r\n    0% { transform: translateX(-100%); }\r\n    100% { -webkit-transform: translateX(0%); }\r\n}\r\n    \r\n@keyframes slide-left-out {\r\n    0% { transform: translateX(0%); }\r\n    100% { transform: translateX(-100%); }\r\n}\r\n\r\n@-webkit-keyframes slide-left-out {\r\n    0% { -webkit-transform: translateX(0%); }\r\n    100% { -webkit-transform: translateX(-100%); }\r\n}\r\n\r\n/** Keyframes Right to Left **/\r\n@keyframes slide-right-in {\r\n    0% { transform: translateX(100%); }\r\n    100% { transform: translateX(0%); }\r\n}\r\n\r\n@-webkit-keyframes slide-right-in\r\n{\r\n    0% { transform: translateX(100%); }\r\n    100% { -webkit-transform: translateX(0%); }\r\n}\r\n    \r\n@keyframes slide-right-out {\r\n    0% { transform: translateX(0%); }\r\n    100% { transform: translateX(100%); }\r\n}\r\n\r\n@-webkit-keyframes slide-right-out {\r\n    0% { -webkit-transform: translateX(0%); }\r\n    100% { -webkit-transform: translateX(100%); }\r\n}\r\n\r\n/** Keyframes Top to Bottom **/\r\n@keyframes slide-top-in {\r\n    0% { transform: translateY(-100%); }\r\n    100% { transform: translateY(0%); }\r\n}\r\n\r\n@-webkit-keyframes slide-top-in {\r\n    0% { transform: translateY(-100%); }\r\n    100% { -webkit-transform: translateY(0%); }\r\n}\r\n    \r\n@keyframes slide-top-out {\r\n    0% { transform: translateY(0%); }\r\n    100% { transform: translateY(-100%); }\r\n}\r\n\r\n@-webkit-keyframes slide-top-out {\r\n    0% { -webkit-transform: translateY(0%); }\r\n    100% { -webkit-transform: translateY(-100%); }\r\n}\r\n\r\n/** Keyframes Bottom to Top **/\r\n@keyframes slide-bottom-in {\r\n    0% { transform: translateY(100%); }\r\n    100% { transform: translateY(0%); }\r\n}\r\n\r\n@-webkit-keyframes slide-bottom-in {\r\n    0% { transform: translateY(100%); }\r\n    100% { -webkit-transform: translateY(0%); }\r\n}\r\n    \r\n@keyframes slide-bottom-out {\r\n    0% { transform: translateY(0%); }\r\n    100% { transform: translateY(100%); }\r\n}\r\n\r\n@-webkit-keyframes slide-bottom-out {\r\n    0% { -webkit-transform: translateY(0%); }\r\n    100% { -webkit-transform: translateY(100%); }\r\n}\r\n\r\n@-webkit-keyframes spin {\r\n    from {\r\n        -webkit-transform:rotate(0deg);\r\n    }\r\n    to {\r\n        -webkit-transform:rotate(360deg);\r\n    }\r\n}\r\n\r\n@keyframes spin {\r\n    from {\r\n        transform:rotate(0deg);\r\n    }\r\n    to {\r\n        transform:rotate(360deg);\r\n    }\r\n}\r\n\r\n/**\r\n * Date & Datetime picker v1.0.1\r\n * Author: paul.hodel@gmail.com\r\n * https://github.com/paulhodel/jtools\r\n */\r\n \r\n.jcalendar {\r\n    position:absolute;\r\n    z-index:9000;\r\n    display:none;\r\n    box-sizing:border-box;\r\n    -webkit-touch-callout: none;\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -ms-user-select: none;\r\n    user-select: none;\r\n    -webkit-tap-highlight-color: rgba(0,0,0,0);\r\n    -webkit-tap-highlight-color: transparent;\r\n    min-width:280px;\r\n}\r\n\r\n.jcalendar.jcalendar-focus {\r\n    display:block;\r\n}\r\n\r\n.jcalendar .jcalendar-backdrop {\r\n    position:fixed;\r\n    top:0px;\r\n    left:0px;\r\n    z-index:9000;\r\n    min-width:100%;\r\n    min-height:100%;\r\n    background-color:rgba(0,0,0,0.5);\r\n    border:0px;\r\n    padding:0px;\r\n    display:none;\r\n}\r\n\r\n.jcalendar .jcalendar-container {\r\n    position:relative;\r\n    box-sizing:border-box;\r\n}\r\n\r\n.jcalendar .jcalendar-content {\r\n    position:absolute;\r\n    z-index:9001;\r\n    box-shadow: 1px 1px 5px 0px rgba(0,0,0,0.39);\r\n    background-color:#fff;\r\n}\r\n\r\n.jcalendar-header {\r\n    text-align:center;\r\n}\r\n\r\n.jcalendar-header span {\r\n    margin-right:4px;\r\n    font-size:1.1em;\r\n    font-weight:bold;\r\n}\r\n\r\n.jcalendar-prev {\r\n    cursor:pointer;\r\n    background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z' fill='%23000' /%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3C/svg%3E\");\r\n    background-position:center;\r\n    background-repeat:no-repeat;\r\n}\r\n\r\n.jcalendar-next {\r\n    cursor:pointer;\r\n    background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z' fill='%23000' /%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3C/svg%3E\");\r\n    background-position:center;\r\n    background-repeat:no-repeat;\r\n}\r\n\r\n.jcalendar-weekday {\r\n    font-weight: 600;\r\n    background-color: #fcfcfc;\r\n    padding: 14px;\r\n}\r\n\r\n.jcalendar-table > table {\r\n    width:100%;\r\n    background-color:#fff;\r\n}\r\n\r\n.jcalendar-table > table > thead {\r\n    cursor:pointer;\r\n}\r\n\r\n.jcalendar-table thead td {\r\n    padding:10px;\r\n    height:40px;\r\n}\r\n\r\n.jcalendar-table > table > tbody td {\r\n    box-sizing:border-box;\r\n    cursor:pointer;\r\n    padding:9px;\r\n    font-size:0.9em;\r\n}\r\n\r\n\r\n.jcalendar-table tfoot td {\r\n    padding:10px;\r\n}\r\n\r\n.jcalendar-months td, .jcalendar-years td {\r\n    height:24px;\r\n} \r\n\r\n.jcalendar-input {\r\n    padding-right:18px;\r\n    background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='gray'%3E%3Cpath d='M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z'/%3E%3Cpath fill='none' d='M0 0h24v24H0z'/%3E%3C/svg%3E\");\r\n    background-position:top 50% right 5px;\r\n    background-repeat:no-repeat;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jcalendar-done {\r\n    box-shadow: 1px 1px 5px 0px rgba(0,0,0,0.39);\r\n    background-color:#fff;\r\n}\r\n\r\n.jcalendar-update {\r\n    border:1px solid #ccc;\r\n    background-color:#fff;\r\n    border-radius:4px;\r\n    padding:5px;\r\n    width:100%;\r\n}\r\n\r\n.jcalendar-container select {\r\n    width:55px;\r\n    display:inline-block;\r\n    border:0px;\r\n    padding:4px;\r\n    text-align:center;\r\n    font-size:1.1em;\r\n    -webkit-user-select:none;\r\n       -moz-user-select:none;\r\n        -ms-user-select:none;\r\n            user-select:none;\r\n    margin-right:10px;\r\n}\r\n\r\n.jcalendar-container select:first-child {\r\n    margin-right:2px;\r\n}\r\n\r\n.jcalendar-selected {\r\n    background-color:#eee;\r\n}\r\n\r\n.jcalendar-reset, .jcalendar-confirm {\r\n    text-transform:uppercase;\r\n    cursor:pointer;\r\n    color: var(--active-color);\r\n}\r\n\r\n.jcalendar-controls {\r\n    padding:15px;\r\n    box-sizing: border-box;\r\n    vertical-align:middle;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    align-items:center;\r\n}\r\n\r\n.jcalendar-controls div {\r\n    font-weight:bold;\r\n}\r\n\r\n.jcalendar-fullsize  {\r\n    position:fixed;\r\n    width:100%;\r\n    top:0px;\r\n    left:0px;\r\n}\r\n\r\n.jcalendar-fullsize .jcalendar-content\r\n{\r\n    position:fixed;\r\n    width:100%;\r\n    left:0px;\r\n    bottom:0px;\r\n}\r\n\r\n.jcalendar-focus.jcalendar-fullsize .jcalendar-backdrop {\r\n    display:block;\r\n}\r\n\r\n.jcalendar-sunday {\r\n    color: red;\r\n}\r\n.jcalendar-disabled {\r\n    color: #ccc;\r\n}\r\n\r\n.jcalendar-time {\r\n    display:flex;\r\n}\r\n\r\n\r\n.jcolor {\r\n    position: absolute;\r\n    display: none;\r\n    outline: none;\r\n}\r\n\r\n.jcolor-input {\r\n    padding-right:18px;\r\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' width='18px' height='18px'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z'/%3E%3C/svg%3E\");\r\n    background-position:top 50% right 5px;\r\n    background-repeat:no-repeat;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jcolor-content {\r\n    position: absolute;\r\n    left: 0px;\r\n    z-index: 9000;\r\n    -webkit-user-select: none;\r\n       -moz-user-select: none;\r\n        -ms-user-select: none;\r\n            user-select: none;\r\n    -webkit-font-smoothing: antialiased;\r\n    font-size: .875rem;\r\n    letter-spacing: .2px;\r\n    border-radius: 4px;\r\n    box-shadow: 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12), 0 5px 5px -3px rgba(0,0,0,0.2);\r\n    background-color:#fff;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jcolor-content table {\r\n    padding: 7px;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jcolor-focus {\r\n    display:block;\r\n}\r\n\r\n.jcolor table {\r\n    width:100%;\r\n    height:100%;\r\n}\r\n\r\n.jcolor td {\r\n    border:2px solid #fff;\r\n}\r\n\r\n.jcolor-selected {\r\n    border:2px solid #000 !important;\r\n    background-repeat:no-repeat;\r\n    background-size: cover;\r\n    background-position: center;\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z' fill='white'/%3E%3C/svg%3E\");\r\n}\r\n\r\n.jcolor-fullscreen {\r\n    position: fixed;\r\n    bottom: 0px;\r\n    width:100%;\r\n    max-height:250px;\r\n    border-radius: 0px;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jcolor-close {\r\n    display: none;\r\n    font-size: 1em;\r\n    color: var(--active-color);\r\n    text-transform: uppercase;\r\n    text-align: right;\r\n    padding: 15px;\r\n    font-weight: bold;\r\n    box-shadow: 1px 0px 1px 0px rgba(0,0,0,0.39);\r\n    width: 100%;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jcolor-fullscreen .jcolor-close {\r\n    display: block;\r\n}\r\n\r\n.jcolor-backdrop {\r\n    position: fixed;\r\n    top: 0px;\r\n    left: 0px;\r\n    min-width: 100%;\r\n    min-height: 100%;\r\n    background-color: rgba(0,0,0,0.5);\r\n    border: 0px;\r\n    padding: 0px;\r\n    z-index: 8000;\r\n    display: none;\r\n    \r\n  -webkit-touch-callout: none; /* iOS Safari */\r\n    -webkit-user-select: none; /* Safari */ /* Konqueror HTML */\r\n       -moz-user-select: none; /* Firefox */\r\n        -ms-user-select: none; /* Internet Explorer/Edge */\r\n            user-select: none; /* Non-prefixed version, currently\r\n                                  supported by Chrome and Opera */\r\n}\r\n\r\n/**\r\n * Contextmenu v1.0.1\r\n * Author: paul.hodel@gmail.com\r\n * https://github.com/paulhodel/jsuites\r\n */\r\n \r\n.jcontextmenu {\r\n    position:fixed;\r\n    z-index:10000;\r\n    background:#fff;\r\n    color: #555;\r\n    font-size: 11px;\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -ms-user-select: none;\r\n        user-select: none;\r\n    box-shadow: 2px 2px 2px 0px rgba(143, 144, 145, 1);\r\n    border: 1px solid #C6C6C6;\r\n    padding: 0px;\r\n    padding-top:4px;\r\n    padding-bottom:4px;\r\n    margin:0px;\r\n    outline:none;\r\n    display:none;\r\n}\r\n\r\n.jcontextmenu.jcontextmenu-focus {\r\n    display:inline-block;\r\n}\r\n\r\n.jcontextmenu > div {\r\n    box-sizing: border-box;\r\n    display: block;\r\n    padding: 8px 8px 8px 28px;\r\n    width: 250px;\r\n    position: relative;\r\n    cursor: default;\r\n    font-size: 11px;\r\n    font-family:sans-serif;\r\n}\r\n\r\n.jcontextmenu > div a {\r\n    color: #555;\r\n    text-decoration: none;\r\n}\r\n\r\n.jcontextmenu > div span {\r\n    float: right;\r\n    margin-right:10px;\r\n}\r\n\r\n.jcontextmenu .jcontextmenu-disabled a {\r\n    color: #ccc;\r\n}\r\n\r\n.jcontextmenu > div:hover {\r\n    background: #ebebeb;\r\n}\r\n\r\n.jcontextmenu hr {\r\n    border: 1px solid #e9e9e9;\r\n    border-bottom: 0;\r\n    margin-top:5px;\r\n    margin-bottom:5px;\r\n}\r\n\r\n.jcontextmenu > hr:hover {\r\n    background: transparent;\r\n}\r\n\r\n\r\n/**\r\n * (c) 2013 jDropdown\r\n * http://www.github.com/paulhodel/jdropdown\r\n *\r\n * @author: Paul Hodel <paul.hodel@gmail.com>\r\n * @description: Custom dropdowns\r\n */\r\n\r\n.jdropdown {\r\n    cursor:pointer;\r\n    -webkit-touch-callout: none;\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -ms-user-select: none;\r\n    user-select: none;\r\n    box-sizing: border-box;\r\n    background:#fff;\r\n    -webkit-tap-highlight-color: transparent;\r\n    display: inline-block;\r\n}\r\n\r\n.jdropdown-header::-moz-placeholder {\r\n    color:#000;\r\n}\r\n\r\n.jdropdown-header:-ms-input-placeholder {\r\n    color:#000;\r\n}\r\n\r\n.jdropdown-header::-ms-input-placeholder {\r\n    color:#000;\r\n}\r\n\r\n.jdropdown-header::placeholder {\r\n    color:#000;\r\n}\r\n\r\n.jdropdown-backdrop {\r\n    position:fixed;\r\n    top:0px;\r\n    left:0px;\r\n    min-width:100%;\r\n    min-height:100%;\r\n    background-color:rgba(0,0,0,0.5);\r\n    border:0px;\r\n    padding:0px;\r\n    z-index:8000;\r\n    display:none;\r\n}\r\n\r\n.jdropdown-focus {\r\n    position:relative;\r\n}\r\n\r\n.jdropdown-focus .jdropdown-container {\r\n    transform: translate3d(0,0,0);\r\n}\r\n\r\n.jdropdown-default.jdropdown-focus .jdropdown-header {\r\n    outline:auto 5px -webkit-focus-ring-color;\r\n}\r\n\r\n.jdropdown-default.jdropdown-focus .jdropdown-header.jdropdown-add {\r\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='gray' width='24px' height='24px'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/%3E%3C/svg%3E\");\r\n}\r\n\r\n.jdropdown-container-header\r\n{\r\n    padding:0px;\r\n    margin:0px;\r\n    position:relative;\r\n}\r\n\r\n.jdropdown-header\r\n{\r\n    width:100%;\r\n    appearance: none;\r\n    background-repeat: no-repeat;\r\n    background-position:top 50% right 5px;\r\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 10l5 5 5-5H7z' fill='gray'/%3E%3C/svg%3E\");\r\n    text-overflow: ellipsis;\r\n    cursor:pointer;\r\n    box-sizing: border-box;\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    padding-right:30px;\r\n}\r\n\r\n.jdropdown-insert-button\r\n{\r\n    font-size: 1.4em;\r\n    text-transform: uppercase;\r\n    position:absolute;\r\n    right: 30px;\r\n    top: 4px;\r\n    display:none;\r\n}\r\n\r\n.jdropdown-container\r\n{\r\n    min-width: inherit;\r\n    transform: translate3d(-10000px,0,0);\r\n    position:absolute;\r\n    z-index:9001;\r\n}\r\n\r\n.jdropdown-close\r\n{\r\n    display:none;\r\n    font-size:1em;\r\n    color: var(--active-color);\r\n    text-transform:uppercase;\r\n    text-align:right;\r\n    padding:15px;\r\n    font-weight:bold;\r\n}\r\n\r\n.jdropdown-content\r\n{\r\n    min-width:inherit;\r\n    margin:0px;\r\n    box-sizing:border-box;\r\n}\r\n\r\n.jdropdown-content:empty\r\n{\r\n}\r\n\r\n.jdropdown-item\r\n{\r\n    white-space: nowrap;\r\n    text-align: left;\r\n    text-overflow: ellipsis;\r\n    overflow-x: hidden;\r\n    color: #000;\r\n    display: flex;\r\n    align-items: center;\r\n}\r\n\r\n.jdropdown-description\r\n{\r\n    text-overflow: ellipsis;\r\n    overflow: hidden;\r\n    line-height: 1.5em;\r\n}\r\n\r\n.jdropdown-image\r\n{\r\n    margin-right:10px;\r\n    width: 32px;\r\n    height: 32px;\r\n    border-radius:20px;\r\n}\r\n\r\n.jdropdown-image-small\r\n{\r\n    width:24px;\r\n    height:24px;\r\n}\r\n\r\n.jdropdown-title\r\n{\r\n    font-size: 0.7em;\r\n    text-overflow: ellipsis;\r\n    overflow-x: hidden;\r\n    display: block;\r\n}\r\n\r\n/** Default visual **/\r\n\r\n.jdropdown-default .jdropdown-header\r\n{\r\n    border:1px solid #ccc;\r\n    padding:5px;\r\n    padding-left:10px;\r\n    padding-right:16px;\r\n}\r\n\r\n.jdropdown-default .jdropdown-container\r\n{\r\n    background-color:#fff;\r\n}\r\n\r\n.jdropdown-default.jdropdown-focus.jdropdown-insert .jdropdown-header {\r\n    padding-right:50px;\r\n}\r\n\r\n.jdropdown-default.jdropdown-focus.jdropdown-insert .jdropdown-insert-button {\r\n    display:block;\r\n}\r\n\r\n.jdropdown-default .jdropdown-content\r\n{\r\n    min-width:inherit;\r\n    border:1px solid #8fb1e3;\r\n    margin:0px;\r\n    background-color:#fff;\r\n    box-sizing:border-box;\r\n    min-height:10px;\r\n    max-height:215px;\r\n    overflow-y:auto;\r\n}\r\n\r\n.jdropdown-default .jdropdown-item\r\n{\r\n    padding:4px;\r\n    padding-left:8px;\r\n    padding-right:40px;\r\n}\r\n\r\n.jdropdown-default .jdropdown-item:hover\r\n{\r\n    background-color:#1f93ff;\r\n    color:#fff;\r\n}\r\n\r\n.jdropdown-default .jdropdown-cursor\r\n{\r\n    background-color:#eee;\r\n}\r\n\r\n.jdropdown-default .jdropdown-selected\r\n{\r\n    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIiAvPjxwYXRoIGQ9Ik05IDE2LjE3TDQuODMgMTJsLTEuNDIgMS40MUw5IDE5IDIxIDdsLTEuNDEtMS40MXoiIGZpbGw9IndoaXRlIiAvPjwvc3ZnPgo=');\r\n    background-repeat:no-repeat;\r\n    background-position:top 50% right 5px;\r\n    background-color:#1f93ff;\r\n    color:#fff;\r\n}\r\n\r\n.jdropdown-default .jdropdown-group\r\n{\r\n    margin-top:5px;\r\n}\r\n\r\n.jdropdown-default .jdropdown-group .jdropdown-item\r\n{\r\n    padding-left:16px;\r\n}\r\n\r\n.jdropdown-default .jdropdown-group-name\r\n{\r\n    padding-left:8px;\r\n    font-weight:bold;\r\n}\r\n\r\n.jdropdown-default .jdropdown-reset_ {\r\n    content:'x';\r\n    position:absolute;\r\n    top:0;\r\n    right:0;\r\n    margin:5px;\r\n    margin-right:10px;\r\n    font-size:12px;\r\n    width:12px;\r\n    cursor:pointer;\r\n    text-shadow: 0px 0px 5px #fff;\r\n    display:none;\r\n    line-height: 1.8em;\r\n}\r\n\r\n.jdropdown-default.jdropdown-focus .jdropdown-reset_ {\r\n    display:block;\r\n}\r\n\r\n/** Default render for mobile **/\r\n\r\n.jdropdown-picker.jdropdown-focus .jdropdown-backdrop {\r\n    display:block;\r\n}\r\n\r\n.jdropdown-picker .jdropdown-header {\r\n    outline: none;\r\n}\r\n\r\n.jdropdown-picker .jdropdown-container\r\n{\r\n    position:fixed;\r\n    bottom:0px;\r\n    left:0px;\r\n    border-bottom:1px solid #e6e6e8;\r\n    width:100%;\r\n    background-color:#fff;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jdropdown-picker .jdropdown-close\r\n{\r\n    box-shadow: 0px -1px 5px 0px rgba(0,0,0,0.39);\r\n    background-color:#fff;\r\n    display:block;\r\n}\r\n\r\n.jdropdown-picker .jdropdown-content\r\n{\r\n    overflow-y:scroll;\r\n    height:280px;\r\n    background-color:#fafafa;\r\n    border-top:1px solid #e6e6e8;\r\n}\r\n\r\n.jdropdown-picker .jdropdown-group-name\r\n{\r\n    font-size: 1em;\r\n    text-transform: uppercase;\r\n    padding-top:10px;\r\n    padding-bottom:10px;\r\n    display: block;\r\n    border-bottom: 1px solid #e6e6e8;\r\n    padding-left:20px;\r\n    padding-right:20px;\r\n    text-align:center;\r\n    font-weight:bold;\r\n}\r\n\r\n.jdropdown-picker .jdropdown-item\r\n{\r\n    font-size: 1em;\r\n    text-transform: uppercase;\r\n    padding-top:10px;\r\n    padding-bottom:10px;\r\n    border-bottom: 1px solid #e6e6e8;\r\n    padding-left:20px;\r\n    padding-right:20px;\r\n}\r\n\r\n.jdropdown-picker .jdropdown-selected\r\n{\r\n    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIiAvPjxwYXRoIGQ9Ik05IDE2LjE3TDQuODMgMTJsLTEuNDIgMS40MUw5IDE5IDIxIDdsLTEuNDEtMS40MXoiIGZpbGw9IndoaXRlIiAvPjwvc3ZnPgo=');\r\n    background-repeat:no-repeat;\r\n    background-position:top 50% right 15px;\r\n    background-color:#1f93ff;\r\n    color:#fff;\r\n}\r\n\r\n.jdropdown-picker .jdropdown-cursor\r\n{\r\n    background-color:#1f93ff;\r\n    color:#fff;\r\n}\r\n\r\n/** Default render for mobile searchbar **/\r\n\r\n.jdropdown-searchbar.jdropdown-focus\r\n{\r\n    position:fixed;\r\n    top:0px;\r\n    left:0px;\r\n    width:100%;\r\n    height:100%;\r\n    background-color:#fafafa;\r\n    padding:0px;\r\n    z-index:9001;\r\n    overflow-y:scroll;\r\n}\r\n\r\n.jdropdown-searchbar.jdropdown-focus .jdropdown-container-header\r\n{\r\n    padding:10px;\r\n    background-color:#fff;\r\n    box-shadow: 0 1px 2px rgba(0,0,0,.1);\r\n}\r\n\r\n.jdropdown-searchbar.jdropdown-focus .jdropdown-header\r\n{\r\n    border: 0px;\r\n    background-repeat: no-repeat;\r\n    background-position-x: 0%;\r\n    background-position-y: 40%;\r\n    background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMTUuNSAxNGgtLjc5bC0uMjgtLjI3QzE1LjQxIDEyLjU5IDE2IDExLjExIDE2IDkuNSAxNiA1LjkxIDEzLjA5IDMgOS41IDNTMyA1LjkxIDMgOS41IDUuOTEgMTYgOS41IDE2YzEuNjEgMCAzLjA5LS41OSA0LjIzLTEuNTdsLjI3LjI4di43OWw1IDQuOTlMMjAuNDkgMTlsLTQuOTktNXptLTYgMEM3LjAxIDE0IDUgMTEuOTkgNSA5LjVTNy4wMSA1IDkuNSA1IDE0IDcuMDEgMTQgOS41IDExLjk5IDE0IDkuNSAxNHoiIGZpbGw9IiNlNmU2ZTgiLz48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+PC9zdmc+);\r\n    padding-left: 30px !important;\r\n    padding-right: 60px !important;\r\n}\r\n\r\n.jdropdown-searchbar.jdropdown-focus .jdropdown-close\r\n{\r\n    display:block;\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-header {\r\n    outline: none;\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-container\r\n{\r\n    width:100%;\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-close\r\n{\r\n    position:fixed;\r\n    top:0px;\r\n    right:0px;\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-content\r\n{\r\n    margin-top:10px;\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-group\r\n{\r\n    margin-top:10px;\r\n    margin-bottom:15px;\r\n    background-color:#fff;\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-group-name\r\n{\r\n    border-top: 1px solid #e6e6e8;\r\n    border-bottom: 1px solid #e6e6e8;\r\n    padding:10px;\r\n    padding-left:12px;\r\n    font-weight:bold;\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-group-arrow\r\n{\r\n    float:right;\r\n    width:24px;\r\n    height:24px;\r\n    background-repeat:no-repeat;\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-group-arrow-down\r\n{\r\n    background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNNy40MSA4LjU5TDEyIDEzLjE3bDQuNTktNC41OEwxOCAxMGwtNiA2LTYtNiAxLjQxLTEuNDF6Ii8+PHBhdGggZmlsbD0ibm9uZSIgZD0iTTAgMGgyNHYyNEgwVjB6Ii8+PC9zdmc+);\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-group-arrow-up\r\n{\r\n    background-image: url(data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTcuNDEgMTUuNDFMMTIgMTAuODNsNC41OSA0LjU4TDE4IDE0bC02LTYtNiA2eiIvPjxwYXRoIGQ9Ik0wIDBoMjR2MjRIMHoiIGZpbGw9Im5vbmUiLz48L3N2Zz4=);\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-item\r\n{\r\n    padding-top:10px;\r\n    padding-bottom:10px;\r\n    border-bottom: 1px solid #e6e6e8;\r\n    padding-left:15px;\r\n    padding-right:40px;\r\n    background-color:#fff;\r\n    font-size:0.9em;\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-description {\r\n    text-overflow: ellipsis;\r\n    overflow: hidden;\r\n    max-width: calc(100% - 20px);\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-content > .jdropdown-item:first-child\r\n{\r\n    border-top: 1px solid #e6e6e8;\r\n}\r\n\r\n.jdropdown-searchbar .jdropdown-selected\r\n{\r\n    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTkgMTYuMTdMNC44MyAxMmwtMS40MiAxLjQxTDkgMTkgMjEgN2wtMS40MS0xLjQxeiIgZmlsbD0iIzAwN2FmZiIvPjwvc3ZnPg==');\r\n    background-repeat:no-repeat;\r\n    background-position:top 50% right 15px;\r\n}\r\n\r\n/** List render **/\r\n\r\n.jdropdown-list\r\n{\r\n}\r\n\r\n.jdropdown-list .jdropdown-container\r\n{\r\n    display:block;\r\n}\r\n\r\n.jdropdown-list .jdropdown-header\r\n{\r\n    display:none;\r\n}\r\n\r\n.jdropdown-list .jdropdown-group\r\n{\r\n    background-color:#fff;\r\n}\r\n\r\n.jdropdown-list .jdropdown-group-name\r\n{\r\n    border-bottom: 1px solid #e6e6e8;\r\n    padding-top:10px;\r\n    padding-bottom:10px;\r\n    font-weight:bold;\r\n}\r\n\r\n.jdropdown-list .jdropdown-item\r\n{\r\n    padding-top:10px;\r\n    padding-bottom:10px;\r\n    border-bottom: 1px solid #e6e6e8;\r\n    padding-left:10px;\r\n    padding-right:40px;\r\n    background-color:#fff;\r\n}\r\n\r\n.jdropdown-list .jdropdown-selected\r\n{\r\n    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTkgMTYuMTdMNC44MyAxMmwtMS40MiAxLjQxTDkgMTkgMjEgN2wtMS40MS0xLjQxeiIgZmlsbD0iIzAwN2FmZiIvPjwvc3ZnPg==');\r\n    background-repeat:no-repeat;\r\n    background-position:top 50% right 10px;\r\n}\r\n\r\n@media only screen and (max-device-width : 800px)\r\n{\r\n    .jdropdown-list\r\n    {\r\n        width:100% !important;\r\n        border:0px;\r\n        padding:0px;\r\n    }\r\n\r\n    .jdropdown-list .jdropdown-container\r\n    {\r\n        min-width:100%;\r\n    }\r\n}\r\n\r\n.app .jdropdown-item {\r\n    text-transform:uppercase;\r\n}\r\n\r\n.jdropdown-create-container {\r\n    margin: 10px;\r\n    border: 1px solid #ccc;\r\n    border-radius: 2px;\r\n    padding: 6px;\r\n}\r\n\r\n.jdropdown-color {\r\n    background-color: #fff;\r\n    border: 1px solid transparent;\r\n    border-radius: 12px;\r\n    width: 12px;\r\n    height: 12px;\r\n    margin-right: 6px;\r\n}\r\n\r\n/**\r\n * (c) jTools Text Editor\r\n * https://github.com/paulhodel/jtools\r\n *\r\n * @author: Paul Hodel <paul.hodel@gmail.com>\r\n * @description: Inline richtext editor\r\n */\r\n\r\n .jeditor-container {\r\n    border:1px solid #ccc;\r\n}\r\n\r\n.jeditor-dragging {\r\n     border:1px dashed #000;\r\n}\r\n\r\n.jeditor-container.jeditor-padding {\r\n    padding:10px;\r\n}\r\n\r\n.jeditor {\r\n    outline:none;\r\n    word-break: break-word;\r\n\r\n}\r\n\r\n.jeditor-container.jeditor-padding .jeditor {\r\n    min-height:160px;\r\n    margin-bottom:10px;\r\n    padding:10px;\r\n}\r\n\r\n.jeditor-thumbs {\r\n    display:inline-block;\r\n    margin-right:5px;\r\n}\r\n\r\n.jeditor-thumbs-container {\r\n    margin-top:15px;\r\n}\r\n\r\n.jeditor-thumbs .close {\r\n    position:absolute;\r\n    height:1px;\r\n}\r\n\r\n.jeditor-thumbs .close i {\r\n    color:#fff;\r\n    text-shadow: 0px 0px 2px #000;\r\n    position:relative;\r\n    top:5px;\r\n    left:72px;\r\n}\r\n\r\n.jeditor-thumbs img {\r\n    border:1px solid #eee;\r\n    width:100px;\r\n    height:100px;\r\n}\r\n\r\n.jeditor-users {\r\n    position:absolute;\r\n    border:1px solid #ccc;\r\n    background-color:#fff;\r\n    padding-top:5px;\r\n    padding-bottom:5px;\r\n    max-height:220px;\r\n    overflow-y:scroll;\r\n}\r\n\r\n.jeditor-users > div\r\n{\r\n    display:flex;\r\n    align-items:center;\r\n    min-width:220px;\r\n    padding:10px;\r\n    padding-top:5px;\r\n    padding-bottom:5px;\r\n}\r\n\r\n.jeditor-users > div:hover\r\n{\r\n    background-color:#efefef;\r\n}\r\n\r\n.jeditor-users > div img\r\n{\r\n    width:24px;\r\n    height:24px;\r\n    border-radius:12px;\r\n    margin-right:5px;\r\n}\r\n\r\n/** Snippet **/\r\n\r\n.jsnippet {\r\n    margin-top:15px;\r\n    cursor:pointer;\r\n    border: 1px solid #eee;\r\n    position:relative;\r\n}\r\n\r\n.jsnippet:focus {\r\n    outline: none;\r\n}\r\n\r\n.jsnippet img {\r\n    width:100%;\r\n}\r\n\r\n.jsnippet .jsnippet-title {\r\n    padding:15px;\r\n    font-size:1.4em;\r\n}\r\n\r\n.jsnippet .jsnippet-description {\r\n    padding-left:15px;\r\n    padding-right:15px;\r\n    font-size:1em;\r\n}\r\n\r\n.jsnippet .jsnippet-host {\r\n    padding:15px;\r\n    text-transform:uppercase;\r\n    font-size:0.8em;\r\n    color:#777;\r\n    text-align:right;\r\n}\r\n\r\n.jsnippet .jsnippet-url {\r\n    display:none;\r\n}\r\n\r\n.jeditor .jsnippet:after {\r\n    content:'';\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    position:absolute;\r\n    top:0;\r\n    right:0;\r\n    margin:14px;\r\n    font-size:24px;\r\n    width:24px;\r\n    height:24px;\r\n    cursor:pointer;\r\n    text-shadow: 0px 0px 5px #fff;\r\n}\r\n\r\n.jsnippet * {\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -o-user-select: none;\r\n    -ms-user-select: none;\r\n        user-select: none;\r\n\r\n    -webkit-user-drag: none;\r\n    -khtml-user-drag: none;\r\n    -moz-user-drag: none;\r\n    -o-user-drag: none;\r\n}\r\n\r\n.jeditor img {\r\n    border:2px solid transparent;\r\n    box-sizing: border-box;\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -o-user-select: none;\r\n    -ms-user-select: none;\r\n        user-select: none;\r\n\r\n    -webkit-user-drag: none;\r\n    -khtml-user-drag: none;\r\n    -moz-user-drag: none;\r\n    -o-user-drag: none;\r\n}\r\n\r\n.jeditor img:focus {\r\n    border:2px solid #0096FD;\r\n}\r\n\r\n.jeditor .pdf {\r\n    background-image: url(\"data:image/svg+xml,%3Csvg version='1.1' id='Layer_1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x='0px' y='0px' viewBox='0 0 512 512' style='enable-background:new 0 0 512 512;' xml:space='preserve'%3E%3Cpath style='fill:%23C30B15;' d='M511.344,274.266C511.77,268.231,512,262.143,512,256C512,114.615,397.385,0,256,0S0,114.615,0,256 c0,117.769,79.53,216.949,187.809,246.801L511.344,274.266z'/%3E%3Cpath style='fill:%2385080E;' d='M511.344,274.266L314.991,77.913L119.096,434.087l68.714,68.714C209.522,508.787,232.385,512,256,512 C391.243,512,501.976,407.125,511.344,274.266z'/%3E%3Cpolygon style='fill:%23FFFFFF;' points='278.328,333.913 255.711,77.913 119.096,77.913 119.096,311.652 '/%3E%3Cpolygon style='fill:%23E8E6E6;' points='392.904,311.652 392.904,155.826 337.252,133.565 314.991,77.913 255.711,77.913 256.067,333.913 '/%3E%3Cpolygon style='fill:%23FFFFFF;' points='314.991,155.826 314.991,77.913 392.904,155.826 '/%3E%3Crect x='119.096' y='311.652' style='fill:%23FC0F1A;' width='273.809' height='122.435'/%3E%3Cg%3E%3Cpath style='fill:%23FFFFFF;' d='M204.871,346.387c13.547,0,21.341,6.659,21.341,18.465c0,12.412-7.795,19.601-21.341,19.601h-9.611 v14.909h-13.471v-52.975L204.871,346.387L204.871,346.387z M195.26,373.858h8.93c5.904,0,9.308-2.952,9.308-8.552 c0-5.525-3.406-8.324-9.308-8.324h-8.93V373.858z'/%3E%3Cpath style='fill:%23FFFFFF;' d='M257.928,346.387c16.649,0,28.152,10.746,28.152,26.487c0,15.666-11.655,26.488-28.683,26.488 h-22.25v-52.975H257.928z M248.619,388.615h9.611c8.249,0,14.151-6.357,14.151-15.665c0-9.384-6.205-15.817-14.757-15.817h-9.006 V388.615z'/%3E%3Cpath style='fill:%23FFFFFF;' d='M308.563,356.982v12.26h23.763v10.596h-23.763v19.525h-13.471v-52.975h39.277v10.595h-25.806 V356.982z'/%3E%3C/g%3E%3C/svg%3E%0A\");\r\n    background-repeat: no-repeat;\r\n    background-size: cover;\r\n    width:60px;\r\n    height:60px;\r\n}\r\n\r\n.jeditor-toolbar {\r\n    border-radius: 2px;\r\n    margin-bottom: 5px;\r\n    box-shadow: 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12), 0 2px 4px -1px rgba(0,0,0,0.2);\r\n    display: inline-flex !important;\r\n}\r\n\r\n/**\r\n * (c) jLoading\r\n * https://github.com/paulhodel/jtools\r\n *\r\n * @author: Paul Hodel <paul.hodel@gmail.com>\r\n * @description: Page loading spin\r\n */\r\n\r\n.jloading {\r\n    position:fixed;\r\n    z-index:10001;\r\n    width:100%;\r\n    left:0;\r\n    right:0;\r\n    top:0;\r\n    bottom:0;\r\n    background-color: rgba(0,0,0,0.7);\r\n}\r\n\r\n.jloading::after {\r\n    content:'';\r\n    display:block;\r\n    margin:0 auto;\r\n    margin-top:50vh;\r\n    width:40px;\r\n    height:40px;\r\n    border-style:solid;\r\n    border-color:white;\r\n    border-top-color:transparent;\r\n    border-width:4px;\r\n    border-radius:50%;\r\n    -webkit-animation: spin .8s linear infinite;\r\n    animation: spin .8s linear infinite;\r\n}\r\n\r\n.jloading.spin {\r\n    background-color:transparent;\r\n}\r\n\r\n.jloading.spin::after {\r\n    margin:0 auto;\r\n    margin-top:80px;\r\n    border-color:#aaa;\r\n    border-top-color:transparent;\r\n}\r\n\r\n\r\n.jmodal {\r\n    position:fixed;\r\n    top:50%;\r\n    left:50%;\r\n    width:60%;\r\n    height:60%;\r\n    -webkit-box-shadow: 0 2px 10px rgba(0,0,0,.2);\r\n    -moz-box-shadow: 0 2px 10px rgba(0,0,0,.2);\r\n    border:1px solid #ccc;\r\n    background-color:#fff;\r\n    transform: translate(-50%, -50%);\r\n    box-sizing: border-box;\r\n    padding-top:50px;\r\n    z-index:9002;\r\n    border-radius:5px;\r\n}\r\n\r\n.jmodal:before {\r\n    position:absolute;\r\n    top:0;\r\n    left:0;\r\n    width:100%;\r\n    content:attr(title);\r\n    padding:15px;\r\n    box-sizing: border-box;\r\n    background: #e3e3e3;\r\n    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#ededed', endColorstr='#e3e3e3');\r\n    background: -moz-linear-gradient(top,  #ededed,  #e3e3e3);\r\n    font-size:1.2em;\r\n}\r\n\r\n.jmodal_content {\r\n    padding:20px;\r\n    overflow-y:auto;\r\n    max-height:100%;\r\n    box-sizing: border-box;\r\n    height: -webkit-fill-available;\r\n}\r\n.jmodal.no-title {\r\n    padding-top:0px;\r\n}\r\n\r\n.jmodal.no-title:before {\r\n    display:none;\r\n}\r\n\r\n.jmodal:after {\r\n    content:'';\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    position:absolute;\r\n    top:0;\r\n    right:0;\r\n    margin:14px;\r\n    font-size:24px;\r\n    width:24px;\r\n    height:24px;\r\n    cursor:pointer;\r\n    text-shadow: 0px 0px 5px #fff;\r\n}\r\n\r\n.jmodal_fullscreen {\r\n    width: 100% !important;\r\n    height: 100% !important;\r\n    top: 0px;\r\n    left: 0px;\r\n    transform: none;\r\n    border-radius: 0px;\r\n}\r\n\r\n\r\n.jmodal_backdrop {\r\n    position: fixed;\r\n    top: 0px;\r\n    left: 0px;\r\n    min-width: 100%;\r\n    min-height: 100%;\r\n    background-color: rgba(0,0,0,0.5);\r\n    border: 0px;\r\n    padding: 0px;\r\n    z-index: 8000;\r\n    display: none;\r\n\r\n  -webkit-touch-callout: none; /* iOS Safari */\r\n    -webkit-user-select: none; /* Safari */ /* Konqueror HTML */\r\n       -moz-user-select: none; /* Firefox */\r\n        -ms-user-select: none; /* Internet Explorer/Edge */\r\n            user-select: none; /* Non-prefixed version, currently\r\n                                  supported by Chrome and Opera */\r\n}\r\n\r\n\r\n.jnotification {\r\n    position: fixed;\r\n    z-index: 10000;\r\n    box-sizing: border-box;\r\n    padding: 10px;\r\n}\r\n\r\n.jnotification-container {\r\n    box-shadow: 0px 2px 15px -5px rgba(0, 0, 0, 0.7);\r\n    padding: 12px;\r\n    border-radius: 8px;\r\n}\r\n\r\n.jnotification-close {\r\n    content: '';\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    font-size: 20px;\r\n    width: 20px;\r\n    height: 20px;\r\n    cursor: pointer;\r\n}\r\n\r\n.jnotification-title {\r\n    font-weight: bold;\r\n}\r\n\r\n.jnotification-header {\r\n    display: flex;\r\n    padding-bottom: 5px;\r\n}\r\n\r\n.jnotification-header:empty {\r\n    display: none;\r\n}\r\n\r\n.jnotification-image {\r\n    margin-right: 5px;\r\n}\r\n\r\n.jnotification-image:empty {\r\n    display: none;\r\n}\r\n\r\n.jnotification-image img {\r\n    width: 24px;\r\n}\r\n\r\n.jnotification-name {\r\n    text-transform: uppercase;\r\n    font-size: 0.9em;\r\n    flex: 1;\r\n    letter-spacing: 0.1em;\r\n}\r\n\r\n.jnotification {\r\n    bottom: 0px;\r\n}\r\n.jnotification-container {\r\n    background-color: #000;\r\n    background: rgba(92,92,92,1);\r\n    background: linear-gradient(0deg, rgba(92,92,92,1) 0%, rgba(77,77,77,1) 100%);\r\n    color: #fff;\r\n    width: 320px;\r\n    margin: 30px;\r\n    padding: 20px;\r\n}\r\n\r\n.jnotification-error .jnotification-container {\r\n    background: rgb(182,38,6);\r\n    background: linear-gradient(0deg, rgba(170,41,13,1) 0%, rgba(149,11,11,1) 100%);\r\n}\r\n\r\n@media (max-width: 800px) {\r\n    .jnotification {\r\n        top: 0px;\r\n        width: 100%;\r\n    }\r\n    .jnotification-container {\r\n        background: rgba(255,255,255,0.95);\r\n        border: 1px solid #eee;\r\n    }\r\n    .jnotification-error .jnotification-container {\r\n        background: rgba(255,255,255,0.95);\r\n        color: #790909;\r\n    }\r\n    .jnotification-close {\r\n        background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    }\r\n}\r\n\r\n.jnotification-header {\r\n    display: flex;\r\n    justify-content: flex-start;\r\n    align-items: center;\r\n}\r\n\r\n.jpicker {\r\n    cursor: pointer;\r\n    white-space: nowrap;\r\n    display: inline-flex;\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -ms-user-select: none;\r\n    user-select: none;\r\n    outline: none;\r\n}\r\n\r\n.jpicker-header {\r\n    background-repeat: no-repeat;\r\n    background-position: top 50% right 5px;\r\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 10l5 5 5-5H7z' fill='gray'/%3E%3C/svg%3E\");\r\n    text-overflow: ellipsis;\r\n    cursor: pointer;\r\n    box-sizing: border-box;\r\n    text-align: left;\r\n    outline: none;\r\n\r\n    line-height: 24px;\r\n    padding: 2px;\r\n    padding-left: 12px;\r\n    padding-right: 35px;\r\n    outline: none;\r\n    border-radius: 4px;\r\n}\r\n\r\n.jpicker-header:hover {\r\n    background-color: #eee;\r\n}\r\n\r\n.jpicker-content {\r\n    position: absolute;\r\n    display: none;\r\n    box-shadow: 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12), 0 2px 4px -1px rgba(0,0,0,0.2);\r\n    border-radius: 4px;\r\n    background-color: #fff;\r\n    padding: 4px;\r\n    z-index: 50;\r\n    text-align: left;\r\n}\r\n\r\n.jpicker-content div {\r\n    padding: 6px;\r\n    padding-left: 15px;\r\n    padding-right: 15px;\r\n}\r\n\r\n.jpicker-focus .jpicker-content {\r\n    display: block;\r\n}\r\n\r\n.jpicker-content div:hover {\r\n    background-color:#efefef;\r\n}\r\n\r\n\r\n\r\n\r\n.jprogressbar\r\n{\r\n    cursor:pointer;\r\n    -webkit-touch-callout: none;\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -ms-user-select: none;\r\n    user-select: none;\r\n    box-sizing: border-box;\r\n    background:#fff;\r\n    -webkit-tap-highlight-color: transparent;\r\n    display: inline-block;\r\n    box-sizing: border-box;\r\n    cursor:pointer;\r\n    border:1px solid #ccc;\r\n    position:relative;\r\n}\r\n\r\n.jprogressbar::before {\r\n    content:attr(data-value);\r\n    position:absolute;\r\n    margin:5px;\r\n    margin-left:10px;\r\n}\r\n\r\n.jprogressbar-header::-moz-placeholder\r\n{\r\n    color:#000;\r\n}\r\n\r\n.jprogressbar-header:-ms-input-placeholder\r\n{\r\n    color:#000;\r\n}\r\n\r\n.jprogressbar-header::-ms-input-placeholder\r\n{\r\n    color:#000;\r\n}\r\n\r\n.jprogressbar-header::placeholder\r\n{\r\n    color:#000;\r\n}\r\n\r\n.jprogressbar::focus {\r\n    outline: auto 5px -webkit-focus-ring-color;\r\n}\r\n\r\n.jprogressbar > div {\r\n    background-color: #eee;\r\n    background-color: red;\r\n    box-sizing: border-box;\r\n    height:31px;\r\n}\r\n\r\n.jrating {\r\n    display:flex;\r\n}\r\n.jrating > div {\r\n    width:24px;\r\n    height:24px;\r\n    line-height:24px;\r\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z' fill='gray'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n}\r\n\r\n.jrating .jrating-over {\r\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    opacity: 0.7;\r\n}\r\n\r\n.jrating .jrating-selected {\r\n    background-image: url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='red'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n}\r\n\r\n\r\n/**\r\n * (c) Image slider\r\n * https://github.com/paulhodel/jtools\r\n *\r\n * @author: Paul Hodel <paul.hodel@gmail.com>\r\n * @description: Image Slider\r\n */\r\n\r\n.jslider {\r\n    margin-top:10px;\r\n    margin-bottom:10px;\r\n}\r\n\r\n.jslider-container img {\r\n    width:60px;\r\n    margin-right:5px;\r\n    margin-bottom:5px;\r\n}\r\n\r\n.jslider-attach {\r\n    cursor:pointer;\r\n}\r\n\r\n.jslider-left::before {\r\n    position: fixed;\r\n    left: 10px;\r\n    content:'arrow_back_ios';\r\n    color: #fff;\r\n    width: 30px;\r\n    height: 30px;\r\n    font-family: 'Material Icons';\r\n    font-size: 30px;\r\n    text-shadow: 0px 0px 0px #000;\r\n    text-align: center;\r\n}\r\n\r\n.jslider-right::after {\r\n    position: fixed;\r\n    right: 5px;\r\n    content: 'arrow_forward_ios';\r\n    color: #fff;\r\n    width: 30px;\r\n    height: 30px;\r\n    font-family: 'Material Icons';\r\n    font-size: 30px;\r\n    text-shadow: 0px 0px 0px #000;\r\n    text-align: center;\r\n}\r\n\r\n.jslider-close {\r\n    width:24px;\r\n    height:24px;\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    position:fixed;\r\n    top:15px;\r\n    right:15px;\r\n    display:none;\r\n    cursor:pointer;\r\n    z-index:3000;\r\n}\r\n\r\n.jslider-preview {\r\n    position:fixed;\r\n    left:0;\r\n    top:0;\r\n    width: 100%;\r\n    min-height:100%;\r\n    z-index:2000;\r\n    margin:0px;\r\n    box-sizing:border-box;\r\n\r\n    background-color:rgba(0,0,0,0.9);\r\n    transition-duration: .4s;\r\n    display: flex;\r\n\r\n    align-items: center;\r\n}\r\n\r\n.jslider-preview img {\r\n    min-width:70%;\r\n    max-width:100%;\r\n    height:auto;\r\n    box-sizing: border-box;\r\n    margin:0 auto;\r\n    vertical-align:middle;\r\n    display:none;\r\n}\r\n\r\n\r\n.jtabs {\r\n    max-width: 100vw;\r\n    position: relative;\r\n}\r\n.jtabs > .jtabs-headers {\r\n    display: flex;\r\n    overflow-x: auto;\r\n}\r\n\r\n.jtabs > .jtabs-headers > div {\r\n    padding: 6px;\r\n    padding-left: 20px;\r\n    padding-right: 20px;\r\n    margin-left: 1px;\r\n    margin-right: 1px;\r\n    margin-bottom: 1px;\r\n    background-color: #f1f1f1;\r\n    cursor: pointer;\r\n    white-space: nowrap;\r\n}\r\n\r\n.jtabs > .jtabs-headers > div.jtabs-selected {\r\n    background-color: #e8e8e8;\r\n    color: #000;\r\n}\r\n\r\n.jtabs > .jtabs-content {\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jtabs > .jtabs-content > div {\r\n    display: none;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.jtabs > .jtabs-content > div.jtabs-selected {\r\n    display: block;\r\n}\r\n\r\n.jtabs > .jtabs-border {\r\n    position: absolute;\r\n    height: 2px;\r\n    background-color: #888;\r\n    transform-origin: left;\r\n    transition: all .2s cubic-bezier(0.4,0,0.2,1);\r\n    transition-property: color,left,transform;\r\n}\r\n\r\n.jtabs .jtabs-add {\r\n    background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='24' viewBox='0 0 24 24' width='24'%3E%3Cpath d='M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z' fill='%23bbbbbb'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");\r\n    cursor: pointer;\r\n    background-position: center;\r\n    background-repeat: no-repeat;\r\n    width: 24px;\r\n    height: 24px;\r\n    line-height: 24px;\r\n    margin: 3px;\r\n    margin-left: 10px;\r\n}\r\n\r\n.jtags {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    flex-direction: row;\r\n    justify-content: flex-start;\r\n    padding: 2px;\r\n    border: 1px solid #ccc;\r\n} \r\n\r\n.jtags > div {\r\n    padding: 3px;\r\n    padding-left: 10px;\r\n    padding-right: 22px;\r\n    position: relative;\r\n    border-radius: 1px;\r\n    margin: 2px;\r\n    display: block;\r\n    outline: none;\r\n}\r\n\r\n.jtags > div::after {\r\n    content: 'x';\r\n    position: absolute;\r\n    top: 4px;\r\n    right: 4px;\r\n    width: 12px;\r\n    height: 12px;\r\n    cursor: pointer;\r\n    font-size: 11px;\r\n    display: none;\r\n}\r\n\r\n.jtags_label {\r\n    background-color: #eeeeee !important;\r\n}\r\n\r\n.jtags_label::after {\r\n    display: inline-block !important;\r\n}\r\n\r\n.jtags_error::after {\r\n    color: #fff  !important;\r\n}\r\n\r\n.jtags_error {\r\n    background-color: #d93025 !important;\r\n    color: #fff;\r\n}\r\n\r\n\r\n.jtags_search {\r\n    position: absolute;\r\n    display: none;\r\n    box-shadow: 0 1px 2px 0 rgba(60,64,67,0.302), 0 2px 6px 2px rgba(60,64,67,0.149);\r\n    border: none;\r\n    border-radius: 4px;\r\n    width: 280px;\r\n    padding: 8px 0;\r\n    box-shadow: 0 2px 4px rgba(0,0,0,0.2);\r\n    transition: opacity .218s;\r\n    background: #fff;\r\n    border: 1px solid rgba(0,0,0,.2);\r\n    cursor: pointer;\r\n    margin: 0;\r\n    min-width: 300px;\r\n    outline: none;\r\n    width: auto;\r\n    -webkit-user-select: none;\r\n       -moz-user-select: none;\r\n        -ms-user-select: none;\r\n            user-select: none;\r\n}\r\n\r\n.jtags_search > div {\r\n    color: #333;\r\n    cursor: pointer;\r\n    display: flex;\r\n    padding: 5px 10px;\r\n    -webkit-user-select: none;\r\n       -moz-user-select: none;\r\n        -ms-user-select: none;\r\n            user-select: none;\r\n    align-items: center;\r\n}\r\n\r\n.jtags_search > div:hover {\r\n    background-color: #e8eaed;\r\n}\r\n\r\n.jtags_search > div > img {\r\n    width: 32px;\r\n    height: 32px;\r\n    -webkit-user-select: none;\r\n       -moz-user-select: none;\r\n        -ms-user-select: none;\r\n            user-select: none;\r\n    border-radius: 16px;\r\n    margin-right: 2px;\r\n}\r\n\r\n.jtags_search > div > div {\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    margin-left: 2px;\r\n    max-width: 300px;\r\n    white-space: nowrap;\r\n    -webkit-user-select: none;\r\n       -moz-user-select: none;\r\n        -ms-user-select: none;\r\n            user-select: none;\r\n}\r\n\r\n.jtags_search .selected {\r\n    background-color: #e8eaed;\r\n}\r\n\r\n\r\n.jtoolbar {\r\n    cursor: pointer;\r\n    white-space: nowrap;\r\n    display: flex;\r\n    padding:4px;\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -ms-user-select: none;\r\n    user-select: none;\r\n}\r\n\r\n.jtoolbar-mobile {\r\n    display: flex;\r\n    position:fixed;\r\n    bottom: 0;\r\n    margin: 0;\r\n    left: 0;\r\n    width: 100%;\r\n    background: #f7f7f8;\r\n    z-index: 500;\r\n    box-sizing: border-box;\r\n    box-shadow: 0 -1px 2px rgba(0,0,0,.1);\r\n    border-radius: 0px;\r\n}\r\n\r\n.jtoolbar > div {\r\n    display: inline-flex;\r\n    align-items: center;\r\n    box-sizing: border-box;\r\n    vertical-align:middle;\r\n    justify-content: space-evenly;\r\n}\r\n\r\n.jtoolbar-mobile > div {\r\n    display: flex;\r\n    width: 100%;\r\n}\r\n\r\n.jtoolbar .jtoolbar-item {\r\n    position: relative;\r\n    text-align: center;\r\n    margin: auto;\r\n    padding: 2px;\r\n    padding-left:4px;\r\n    padding-right:4px;\r\n}\r\n\r\n.jtoolbar-mobile .jtoolbar-item {\r\n    flex:1;\r\n} \r\n\r\n.jtoolbar .jtoolbar-divisor {\r\n    width: 2px;\r\n    height: 24px;\r\n    padding: 0px;\r\n    margin-left: 4px;\r\n    margin-right: 4px;\r\n    background-color: #f2f2f2;\r\n}\r\n\r\n\r\n.jtoolbar-mobile a\r\n{\r\n    text-decoration:none;\r\n    display:inline-block;\r\n}\r\n\r\n.jtoolbar-mobile i {\r\n    display: inline-flex !important;\r\n    color:#929292;\r\n}\r\n\r\n.jtoolbar-mobile span {\r\n    font-size:0.7em;\r\n    display:block;\r\n    color:#929292;\r\n}\r\n\r\n.jtoolbar-mobile .jtoolbar-selected a, .jtoolbar-mobile .jtoolbar-selected i, .jtoolbar-mobile .jtoolbar-selected span {\r\n    color:var(--active-color) !important;\r\n    background-color:transparent;\r\n}\r\n\r\n.jtoolbar-item {\r\n    -webkit-user-select: none;\r\n    -moz-user-select: none;\r\n    -ms-user-select: none;\r\n    user-select: none;\r\n}\r\n\r\n.jtoolbar-item i {\r\n    display: block;\r\n    color:#333;\r\n}\r\n\r\n.jtoolbar-item:hover {\r\n    background-color:#f2f2f2;\r\n}\r\n\r\n.jtoolbar .jpicker-header {\r\n    height: 24px;\r\n    line-height: 24px;\r\n    padding: 0px;\r\n    background-position: top 50% right 0px;\r\n}\r\n\r\n.jtoolbar .jpicker-content div {\r\n    padding: 6px;\r\n}\r\n\r\n\r\n", ""]);
 
 // exports
 
@@ -6649,7 +10096,7 @@ exports = module.exports = __webpack_require__(/*! ../../../node_modules/css-loa
 
 
 // module
-exports.push([module.i, "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\r\n/* fallback */\n@font-face {\r\n  font-family: 'Material Icons';\r\n  font-style: normal;\r\n  font-weight: 400;\r\n  src: url(https://fonts.gstatic.com/s/materialicons/v50/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format('woff2');\n}\n.material-icons {\r\n  font-family: 'Material Icons';\r\n  font-weight: normal;\r\n  font-style: normal;\r\n  font-size: 24px;\r\n  line-height: 1;\r\n  letter-spacing: normal;\r\n  text-transform: none;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  word-wrap: normal;\r\n  direction: ltr;\r\n  -webkit-font-feature-settings: 'liga';\r\n  -webkit-font-smoothing: antialiased;\n}\r\n", ""]);
+exports.push([module.i, "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\r\n/* fallback */\n@font-face {\r\n  font-family: 'Material Icons';\r\n  font-style: normal;\r\n  font-weight: 400;\r\n  src: url(https://fonts.gstatic.com/s/materialicons/v50/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format('woff2');\n}\n.material-icons {\r\n  font-family: 'Material Icons';\r\n  font-weight: normal;\r\n  font-style: normal;\r\n  font-size: 24px;\r\n  line-height: 1;\r\n  letter-spacing: normal;\r\n  text-transform: none;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  word-wrap: normal;\r\n  direction: ltr;\r\n  -webkit-font-feature-settings: 'liga';\r\n  -webkit-font-smoothing: antialiased;\n}\n.jexcel_toolbar {\r\n  width : inherit !important;\n}\r\n", ""]);
 
 // exports
 
@@ -7982,7 +11429,7 @@ if(false) {}
 /***/ (function(module, exports, __webpack_require__) {
 
 /**
- * jExcel v4.1.2
+ * jExcel v4.4.1
  *
  * Author: Paul Hodel <paul.hodel@gmail.com>
  * Website: https://bossanova.uk/jexcel/
@@ -8129,6 +11576,10 @@ if(false) {}
             parseFormulas:true,
             autoIncrement:true,
             autoCasting:true,
+            // Security
+            secureFormulas:true,
+            stripHTML:true,
+            stripHTMLOnCopy:false,
             // Filters
             filters:false,
             footers:null,
@@ -8153,12 +11604,14 @@ if(false) {}
             onresizecolumn:null,
             onsort:null,
             onselection:null,
+            oncopy:null,
             onpaste:null,
             onbeforepaste:null,
             onmerge:null,
             onfocus:null,
             onblur:null,
             onchangeheader:null,
+            oncreateeditor:null,
             oneditionstart:null,
             oneditionend:null,
             onchangestyle:null,
@@ -8210,7 +11663,7 @@ if(false) {}
                 noCellsSelected: 'No cells selected',
             },
             // About message
-            about:"jExcel CE Spreadsheet\nVersion 4.1.2\nAuthor: Paul Hodel <paul.hodel@gmail.com>\nWebsite: https://bossanova.uk/jexcel/v3",
+            about:"jExcel CE Spreadsheet\nVersion 4.4.1\nAuthor: Paul Hodel <paul.hodel@gmail.com>\nWebsite: https://bossanova.uk/jexcel/v3",
         };
     
         // Loading initial configuration from user
@@ -8408,22 +11861,18 @@ if(false) {}
                 if (obj.options.columns[i].type == 'autocomplete' || obj.options.columns[i].type == 'dropdown') {
                     // if remote content
                     if (obj.options.columns[i].url) {
-                        multiple.push(jSuites.ajax({
+                        multiple.push({
                             url: obj.options.columns[i].url,
                             index: i,
                             method: 'GET',
                             dataType: 'json',
-                            multiple: multiple,
                             success: function(data) {
                                 var source = [];
                                 for (var i = 0; i < data.length; i++) {
                                     obj.options.columns[this.index].source.push(data[i]);
                                 }
-                            },
-                            complete: function() {
-                                obj.createTable();
                             }
-                        }));
+                        });
                     }
                 } else if (obj.options.columns[i].type == 'calendar') {
                     // Default format for date columns
@@ -8432,10 +11881,14 @@ if(false) {}
                     }
                 }
             }
-    
-            // On complete
+
+            // Create the table when is ready
             if (! multiple.length) {
                 obj.createTable();
+            } else {
+                jSuites.ajax(multiple, function() {
+                    obj.createTable();
+                });
             }
         }
     
@@ -8492,6 +11945,9 @@ if(false) {}
                     obj.paginationDropdown.appendChild(temp);
                 }
     
+                // Set initial pagination value
+                obj.paginationDropdown.value = obj.options.pagination;
+
                 paginationUpdateContainer.appendChild(document.createTextNode(obj.options.text.show));
                 paginationUpdateContainer.appendChild(obj.paginationDropdown);
                 paginationUpdateContainer.appendChild(document.createTextNode(obj.options.text.entries));
@@ -8548,6 +12004,9 @@ if(false) {}
                     td.innerHTML = '&nbsp;';
                     td.setAttribute('data-x', i);
                     td.className = 'jexcel_column_filter';
+                    if (obj.options.columns[i].type == 'hidden') {
+                        td.style.display = 'none';
+                    }
                     obj.filter.appendChild(td);
                 }
 
@@ -8597,11 +12056,14 @@ if(false) {}
             ads.setAttribute('href', 'https://bossanova.uk/jexcel/');
             obj.ads = document.createElement('div');
             obj.ads.className = 'jexcel_about';
-            if (typeof(sessionStorage) !== "undefined" && ! sessionStorage.getItem('jexcel')) {
-                sessionStorage.setItem('jexcel', true);
-                var img = document.createElement('img');
-                img.src = '//bossanova.uk/jexcel/logo.png';
-                ads.appendChild(img);
+            try {
+                if (typeof(sessionStorage) !== "undefined" && ! sessionStorage.getItem('jexcel')) {
+                    sessionStorage.setItem('jexcel', true);
+                    var img = document.createElement('img');
+                    img.src = '//bossanova.uk/jexcel/logo.png';
+                    ads.appendChild(img);
+                }
+            } catch (exception) {
             }
             var span = document.createElement('span');
             span.innerHTML = 'Jexcel spreadsheet';
@@ -9057,10 +12519,14 @@ console.log(ret);
                 if (obj.options.rows[j].height) {
                     obj.rows[j].style.height = obj.options.rows[j].height;
                 }
+                
+                var index = obj.options.rows[j].title;
+            } else {
+                var index = parseInt(j + 1);
             }
             // Row number label
             var td = document.createElement('td');
-            td.innerHTML = parseInt(j + 1);
+            td.innerHTML = index;
             td.setAttribute('data-y', j);
             td.className = 'jexcel_row';
             obj.rows[j].appendChild(td);
@@ -9098,9 +12564,22 @@ console.log(ret);
             td.setAttribute('data-x', i);
             td.setAttribute('data-y', j);
 
+            // Security
+            if ((''+value).substr(0,1) == '=' && obj.options.secureFormulas == true) {
+                var val = secureFormula(value);
+                if (val != value) {
+                    // Update the data container
+                    value = val;
+                }
+            }
+
             // Custom column
             if (obj.options.columns[i].editor) {
-                td.innerHTML =  value;
+                if (obj.options.stripHTML === false || obj.options.columns[i].stripHTML === false) {
+                    td.innerHTML = value;
+                } else {
+                    td.innerText = value;
+                }
                 if (typeof(obj.options.columns[i].editor.createCell) == 'function') {
                     td = obj.options.columns[i].editor.createCell(td);
                 }
@@ -9108,7 +12587,7 @@ console.log(ret);
                 // Hidden column
                 if (obj.options.columns[i].type == 'hidden') {
                     td.style.display = 'none';
-                    td.innerHTML = value;
+                    td.innerText = value;
                 } else if (obj.options.columns[i].type == 'checkbox' || obj.options.columns[i].type == 'radio') {
                     // Create input
                     var element = document.createElement('input');
@@ -9131,11 +12610,11 @@ console.log(ret);
                     // Try formatted date
                     var formatted = jSuites.calendar.extractDateFromString(value, obj.options.columns[i].options.format);
                     // Create calendar cell
-                    td.innerHTML = jSuites.calendar.getDateString(formatted ? formatted : value, obj.options.columns[i].options.format);
+                    td.innerText = jSuites.calendar.getDateString(formatted ? formatted : value, obj.options.columns[i].options.format);
                 } else if (obj.options.columns[i].type == 'dropdown' || obj.options.columns[i].type == 'autocomplete') {
                     // Create dropdown cell
                     td.classList.add('jexcel_dropdown');
-                    td.innerHTML = obj.getDropDownValue(i, value);
+                    td.innerText = obj.getDropDownValue(i, value);
                 } else if (obj.options.columns[i].type == 'color') {
                     if (obj.options.columns[i].render == 'square') {
                         var color = document.createElement('div');
@@ -9144,7 +12623,7 @@ console.log(ret);
                         td.appendChild(color);
                     } else {
                         td.style.color = value;
-                        td.innerHTML = value;
+                        td.innerText = value;
                     }
                 } else if (obj.options.columns[i].type == 'image') {
                     if (value && value.substr(0, 10) == 'data:image') {
@@ -9153,7 +12632,15 @@ console.log(ret);
                         td.appendChild(img);
                     }
                 } else {
-                    td.innerHTML = obj.parseValue(i, j, value);
+                    if (obj.options.columns[i].type == 'html') {
+                        td.innerHTML = stripScript(obj.parseValue(i, j, value));
+                    } else {
+                        if (obj.options.stripHTML === false || obj.options.columns[i].stripHTML === false) {
+                            td.innerHTML = stripScript(obj.parseValue(i, j, value));
+                        } else {
+                            td.innerText = obj.parseValue(i, j, value);
+                        }
+                    }
                 }
             }
     
@@ -9181,7 +12668,7 @@ console.log(ret);
                     }
                 }
             }
-    
+
             return td;
         }
     
@@ -9192,7 +12679,11 @@ console.log(ret);
     
             // Create header cell
             obj.headers[colNumber] = document.createElement('td');
-            obj.headers[colNumber].innerHTML = obj.options.columns[colNumber].title ? obj.options.columns[colNumber].title : jexcel.getColumnName(colNumber);
+            if (obj.options.stripHTML) {
+                obj.headers[colNumber].innerText = obj.options.columns[colNumber].title ? obj.options.columns[colNumber].title : jexcel.getColumnName(colNumber);
+            } else {
+                obj.headers[colNumber].innerHTML = obj.options.columns[colNumber].title ? obj.options.columns[colNumber].title : jexcel.getColumnName(colNumber);
+            }
             obj.headers[colNumber].setAttribute('data-x', colNumber);
             obj.headers[colNumber].style.textAlign = colAlign;
             if (obj.options.columns[colNumber].title) {
@@ -9216,7 +12707,7 @@ console.log(ret);
         obj.updateNestedHeader = function(x, y, title) {
             if (obj.options.nestedHeaders[y][x].title) {
                 obj.options.nestedHeaders[y][x].title = title;
-                obj.options.nestedHeaders[y].element.children[x+1].innerHTML = title;
+                obj.options.nestedHeaders[y].element.children[x+1].innerText = title;
             }
         }
 
@@ -9263,7 +12754,7 @@ console.log(ret);
                 td.setAttribute('data-column', column.join(','));
                 td.setAttribute('colspan', nestedInformation[i].colspan);
                 td.setAttribute('align', nestedInformation[i].align);
-                td.innerHTML = nestedInformation[i].title;
+                td.innerText = nestedInformation[i].title;
                 tr.appendChild(td);
             }
     
@@ -9279,7 +12770,7 @@ console.log(ret);
             } else {
                 var toolbar = obj.options.toolbar;
             }
-    
+
             for (var i = 0; i < toolbar.length; i++) {
                 if (toolbar[i].type == 'i') {
                     var toolbarItem = document.createElement('i');
@@ -9293,7 +12784,12 @@ console.log(ret);
                     }
                     // Handle click
                     if (toolbar[i].onclick && typeof(toolbar[i].onclick)) {
-                        toolbarItem.onclick = toolbar[i].onclick;
+                        toolbarItem.onclick = (function (a) {
+                            var b = a;
+                            return function () {
+                                toolbar[b].onclick(el, obj, this);
+                            };
+                        })(i);
                     } else {
                         toolbarItem.onclick = function() {
                             var k = this.getAttribute('data-k');
@@ -9302,7 +12798,7 @@ console.log(ret);
                         }
                     }
                     // Append element
-                    toolbarItem.innerHTML = toolbar[i].content;
+                    toolbarItem.innerText = toolbar[i].content;
                     obj.toolbar.appendChild(toolbarItem);
                 } else if (toolbar[i].type == 'select') {
                    var toolbarItem = document.createElement('select');
@@ -9325,7 +12821,7 @@ console.log(ret);
                    for(var j = 0; j < toolbar[i].v.length; j++) {
                         var toolbarDropdownOption = document.createElement('option');
                         toolbarDropdownOption.value = toolbar[i].v[j];
-                        toolbarDropdownOption.innerHTML = toolbar[i].v[j];
+                        toolbarDropdownOption.innerText = toolbar[i].v[j];
                         toolbarItem.appendChild(toolbarDropdownOption);
                    }
                    obj.toolbar.appendChild(toolbarItem);
@@ -9343,7 +12839,7 @@ console.log(ret);
                      toolbarItem.onclick = function() {
                          this.color.open();
                      }
-                     toolbarItem.innerHTML = toolbar[i].content;
+                     toolbarItem.innerText = toolbar[i].content;
                      jSuites.color(toolbarItem, {
                          onchange:function(o, v) {
                              var k = o.getAttribute('data-k');
@@ -9620,6 +13116,7 @@ console.log(ret);
                 }
                 var keys = Object.keys(options);
                 var optionsFiltered = [];
+                optionsFiltered.push({ id: '', name: 'Blanks' });
                 for (var j = 0; j < keys.length; j++) {
                     optionsFiltered.push({ id: keys[j], name: options[keys[j]] });
                 }
@@ -9629,16 +13126,15 @@ console.log(ret);
                 obj.filter.children[columnId + 1].innerHTML = '';
                 obj.filter.children[columnId + 1].appendChild(div);
                 obj.filter.children[columnId + 1].style.paddingLeft = '0px';
-                obj.filter.children[columnId + 1].style.paddingRight = '20px';
+                obj.filter.children[columnId + 1].style.paddingRight = '0px';
                 obj.filter.children[columnId + 1].style.overflow = 'initial';
 
-                // Dynamic dropdown
-                jSuites.dropdown(div, {
+                var opt = {
                     data: optionsFiltered,
                     multiple: true,
                     autocomplete: true,
                     opened: true,
-                    value: obj.filters[columnId] ? obj.filters[columnId] : '',
+                    value: obj.filters[columnId] !== undefined ? obj.filters[columnId] : null,
                     width:'100%',
                     position: (obj.options.tableOverflow == true || obj.options.fullscreen == true) ? true : false,
                     onclose: function(o) {
@@ -9650,7 +13146,10 @@ console.log(ret);
                         obj.filter.children[columnId + 1].style.overflow = '';
                         obj.closeFilter(columnId);
                     }
-                });
+                };
+
+                // Dynamic dropdown
+                jSuites.dropdown(div, opt);
             }
         }
 
@@ -9675,9 +13174,15 @@ console.log(ret);
             // Search filter
             var search = function(query, x, y) {
                 for (var i = 0; i < query.length; i++) {
-                    if ((''+obj.options.data[y][x]).search(query[i]) >= 0 ||
-                        (''+obj.records[y][x].innerHTML).search(query[i]) >= 0) {
-                        return true;
+                    if (query[i] == '') {
+                        if (obj.options.data[y][x] == '') {
+                            return true;
+                        }
+                    } else {
+                        if ((''+obj.options.data[y][x]).search(query[i]) >= 0 ||
+                            (''+obj.records[y][x].innerHTML).search(query[i]) >= 0) {
+                            return true;
+                        }
                     }
                 }
                 return false;
@@ -9732,6 +13237,9 @@ console.log(ret);
                 cell.innerHTML = '';
                 cell.appendChild(editor);
     
+                // On edition start
+                obj.dispatch('oncreateeditor', el, cell, x, y, editor);
+
                 return editor;
             }
     
@@ -9760,6 +13268,9 @@ console.log(ret);
                     } else if (obj.options.columns[x].type == 'dropdown' || obj.options.columns[x].type == 'autocomplete') {
                         // Get current value
                         var value = obj.options.data[y][x];
+                        if (obj.options.columns[x].multiple && !Array.isArray(value)) {
+                            value = value.split(';');
+                        }
     
                         // Create dropdown
                         if (typeof(obj.options.columns[x].filter) == 'function') {
@@ -9768,14 +13279,20 @@ console.log(ret);
                             var source = obj.options.columns[x].source;
                         }
     
+                        // Do not change the original source
+                        var data = [];
+                        for (var j = 0; j < source.length; j++) {
+                            data.push(source[j]);
+                        }
+
                         // Create editor
                         var editor = createEditor('div');
                         var options = {
-                            data: source,
+                            data: data,
                             multiple: obj.options.columns[x].multiple ? true : false,
                             autocomplete: obj.options.columns[x].autocomplete || obj.options.columns[x].type == 'autocomplete' ? true : false,
                             opened:true,
-                            value: obj.options.columns[x].multiple ? value.split(';') : value,
+                            value: value,
                             width:'100%',
                             height:editor.style.minHeight,
                             position: (obj.options.tableOverflow == true || obj.options.fullscreen == true) ? true : false,
@@ -10201,7 +13718,18 @@ console.log(ret);
                 obj.onafterchanges(el, records);
             }
         }
-    
+
+        /**
+         * Strip tags
+         */
+        var stripScript = function(a) {
+            var b = new Option;
+            b.innerHTML = a;
+            var c = null;
+            for (a = b.getElementsByTagName('script'); c=a[0];) c.parentNode.removeChild(c);
+            return b.innerHTML;
+        }
+
         /**
          * Update cell content
          * 
@@ -10219,6 +13747,15 @@ console.log(ret);
                     row: y
                 }
             } else {
+                // Security
+                if ((''+value).substr(0,1) == '=' && obj.options.secureFormulas == true) {
+                    var val = secureFormula(value);
+                    if (val != value) {
+                        // Update the data container
+                        value = val;
+                    }
+                }
+
                 // On change
                 var val = obj.dispatch('onbeforechange', el, obj.records[y][x], x, y, value);
 
@@ -10260,13 +13797,13 @@ console.log(ret);
                     } else if (obj.options.columns[x].type == 'dropdown' || obj.options.columns[x].type == 'autocomplete') {
                         // Update data and cell
                         obj.options.data[y][x] = value;
-                        obj.records[y][x].innerHTML = obj.getDropDownValue(x, value);
+                        obj.records[y][x].innerText = obj.getDropDownValue(x, value);
                     } else if (obj.options.columns[x].type == 'calendar') {
                         // Update calendar
                         var formatted = jSuites.calendar.extractDateFromString(value, obj.options.columns[x].options.format);
                         // Update data and cell
                         obj.options.data[y][x] = value;
-                        obj.records[y][x].innerHTML = jSuites.calendar.getDateString(formatted ? formatted : value, obj.options.columns[x].options.format);
+                        obj.records[y][x].innerText = jSuites.calendar.getDateString(formatted ? formatted : value, obj.options.columns[x].options.format);
                     } else if (obj.options.columns[x].type == 'color') {
                         // Update color
                         obj.options.data[y][x] = value;
@@ -10275,11 +13812,11 @@ console.log(ret);
                             var color = document.createElement('div');
                             color.className = 'color';
                             color.style.backgroundColor = value;
-                            obj.records[y][x].innerHTML = '';
+                            obj.records[y][x].innerText = '';
                             obj.records[y][x].appendChild(color);
                         } else {
-                        obj.records[y][x].style.color = value;
-                            obj.records[y][x].innerHTML = value;
+                            obj.records[y][x].style.color = value;
+                            obj.records[y][x].innerText = value;
                         }
                     } else if (obj.options.columns[x].type == 'image') {
                         value = ''+value;
@@ -10294,7 +13831,15 @@ console.log(ret);
                         // Update data and cell
                         obj.options.data[y][x] = value;
                         // Label
-                        obj.records[y][x].innerHTML = obj.parseValue(x, y, value);
+                        if (obj.options.columns[x].type == 'html') {
+                            obj.records[y][x].innerHTML = stripScript(obj.parseValue(x, y, value));
+                        } else {
+                            if (obj.options.stripHTML === false || obj.options.columns[x].stripHTML === false) {
+                                obj.records[y][x].innerHTML = stripScript(obj.parseValue(x, y, value));
+                            } else {
+                                obj.records[y][x].innerText = obj.parseValue(x, y, value);
+                            }
+                        }
                         // Handle big text inside a cell
                         if (obj.options.columns[x].wordWrap != false && (obj.options.wordWrap == true || obj.options.columns[x].wordWrap == true || obj.records[y][x].innerHTML.length > 200)) {
                             obj.records[y][x].style.whiteSpace = 'pre-wrap';
@@ -10798,7 +14343,7 @@ console.log(ret);
                     var uy = parseInt(y1) - 1;
                 }
     
-                if (ux - px < uy - py) {
+                if (ux - px <= uy - py) {
                     var px = parseInt(x1);
                     var ux = parseInt(x2);
                 } else {
@@ -10859,10 +14404,14 @@ console.log(ret);
                     if (x2 - x1 + w2 < width) {
                         obj.corner.style.display = 'none';
                     } else {
-                        obj.corner.style.display = '';
+                        if (obj.options.selectionCopy == true) {
+                            obj.corner.style.display = '';
+                        }
                     }
                 } else {
-                    obj.corner.style.display = '';
+                    if (obj.options.selectionCopy == true) {
+                        obj.corner.style.display = '';
+                    }
                 }
             }
         }
@@ -11119,7 +14668,7 @@ console.log(ret);
                             var colAlign = obj.options.columns[i].align ? obj.options.columns[i].align : 'center';
                             td.style.textAlign = colAlign;
                         }
-                        td.innerHTML = obj.parseValue(i, j, obj.options.footers[j][i]);
+                        td.innerText = obj.parseValue(i, j, obj.options.footers[j][i]);
                     }
                 }
             }
@@ -11150,7 +14699,7 @@ console.log(ret);
                 }
     
                 if (newValue) {
-                    obj.headers[column].innerHTML = newValue;
+                    obj.headers[column].innerText = newValue;
                     // Keep the title property
                     obj.headers[column].setAttribute('title', newValue);
                     // Update title
@@ -11507,9 +15056,9 @@ console.log(ret);
                 // Filter
                 Array.prototype.orderBy = function(p, o) {
                     return this.slice(0).sort(function(a, b) {
-                        var valueA = a[p] == '' ? '' : Number(a[p]) == a[p] ? Number(a[p]) : a[p].toLowerCase();
-                        var valueB = b[p] == '' ? '' : Number(b[p]) == b[p] ? Number(b[p]) : b[p].toLowerCase();
-    
+                        var valueA = a[p];
+                        var valueB = b[p];
+
                         if (! o) {
                             return (valueA == '' && valueB != '') ? 1 : (valueA != '' && valueB == '') ? -1 : (valueA > valueB) ? 1 : (valueA < valueB) ? -1 :  0;
                         } else {
@@ -11517,18 +15066,20 @@ console.log(ret);
                         }
                     });
                 }
-    
+
                 // Test order
                 var temp = [];
-                if (obj.options.columns[column].type == 'calendar' ||
-                    obj.options.columns[column].type == 'checkbox' ||
-                    obj.options.columns[column].type == 'radio') {
+                if (obj.options.columns[column].type == 'number' || obj.options.columns[column].type == 'percentage' || obj.options.columns[column].type == 'autonumber' || obj.options.columns[column].type == 'color') {
+                    for (var j = 0; j < obj.options.data.length; j++) {
+                        temp[j] = [ j, Number(obj.options.data[j][column]) ];
+                    }
+                } else if (obj.options.columns[column].type == 'calendar' || obj.options.columns[column].type == 'checkbox' || obj.options.columns[column].type == 'radio') {
                     for (var j = 0; j < obj.options.data.length; j++) {
                         temp[j] = [ j, obj.options.data[j][column] ];
                     }
                 } else {
                     for (var j = 0; j < obj.options.data.length; j++) {
-                        temp[j] = [ j, obj.records[j][column].innerHTML ];
+                        temp[j] = [ j, obj.records[j][column].innerText.toLowerCase() ];
                     }
                 }
                 temp = temp.orderBy(1, order);
@@ -11603,7 +15154,7 @@ console.log(ret);
             obj.updateTableReferences();
     
             // Redo search
-            if (obj.results.length) {
+            if (obj.results && obj.results.length) {
                 if (obj.searchInput.value) {
                     obj.search(obj.searchInput.value);
                 } else {
@@ -12596,6 +16147,28 @@ console.log(ret);
         }
 
         /**
+         * Readonly
+         */
+        obj.isReadOnly = function(cell) {
+            if (cell = obj.getCell(cell)) {
+                return cell.classList.contains('readonly') ? true : false;
+            }
+        }
+
+        /**
+         * Readonly
+         */
+        obj.setReadOnly = function(cell, state) {
+            if (cell = obj.getCell(cell)) {
+                if (state) {
+                    cell.classList.add('readonly');
+                } else {
+                    cell.classList.remove('readonly');
+                }
+            }
+        }
+
+        /**
          * Show row
          */
         obj.showRow = function(rowNumber) {
@@ -12763,6 +16336,32 @@ console.log(ret);
             return newFormula;
         }
     
+        /**
+         * Secure formula
+         */
+        var secureFormula = function(oldValue) {
+            var newValue = '';
+            var inside = 0;
+
+            for (var i = 0; i < oldValue.length; i++) {
+                if (oldValue[i] == '"') {
+                    if (inside == 0) {
+                        inside = 1;
+                    } else {
+                        inside = 0;
+                    }
+                }
+
+                if (inside == 1) {
+                    newValue += oldValue[i];
+                } else {
+                    newValue += oldValue[i].toUpperCase();
+                }
+            }
+
+            return newValue;
+        }
+
         /**
          * Parse formulas
          */
@@ -13346,7 +16945,7 @@ console.log(ret);
             // pageNumber
             if (pageNumber == null || pageNumber == -1) {
                 // Last page
-                pageNumber = Math.ceil(results.length / quantityPerPage); 
+                pageNumber = Math.ceil(results.length / quantityPerPage) - 1; 
             }
     
             var startRow = (pageNumber * quantityPerPage);
@@ -13612,7 +17211,7 @@ console.log(ret);
             // pageNumber
             if (pageNumber == null || pageNumber == -1) {
                 // Last page
-                pageNumber = Math.ceil(results.length / quantityPerPage); 
+                pageNumber = Math.ceil(results.length / quantityPerPage) - 1;
             }
     
             // Page number
@@ -13760,7 +17359,7 @@ console.log(ret);
 
                 // IE Compatibility
                 if (window.navigator && window.navigator.msSaveOrOpenBlob) {
-                    window.navigator.msSaveOrOpenBlob(blob, options.csvFileName + '.csv');
+                    window.navigator.msSaveOrOpenBlob(blob, obj.options.csvFileName + '.csv');
                 } else {
                     // Download element
                     var pom = document.createElement('a');
@@ -13805,6 +17404,7 @@ console.log(ret);
             }
     
             // Controls
+            var header = [];
             var col = [];
             var colLabel = [];
             var row = [];
@@ -13812,15 +17412,7 @@ console.log(ret);
             var x = obj.options.data[0].length
             var y = obj.options.data.length
             var tmp = '';
-
-            // Headers
-            if (obj.options.includeHeadersOnCopy == true) {
-                if (obj.options.copyCompatibility == true) {
-                    strLabel.push(obj.getHeaders(true).join(delimiter));
-                } else {
-                    str.push(obj.getHeaders(true).join(delimiter));
-                }
-            }
+            var copyHeader = obj.options.includeHeadersOnCopy;
 
             // Reset container
             obj.style = [];
@@ -13833,6 +17425,9 @@ console.log(ret);
                 for (var i = 0; i < x; i++) {
                     // If cell is highlighted
                     if (! highlighted || obj.records[j][i].classList.contains('highlight')) {
+                        if (copyHeader == true) {
+                            header.push(obj.headers[i].innerText);
+                        }
                         // Values
                         var value = obj.options.data[j][i];
                         if (value.match && (value.match(/,/g) || value.match(/\n/) || value.match(/\"/))) {
@@ -13845,7 +17440,11 @@ console.log(ret);
                         if (obj.options.columns[i].type == 'checkbox' || obj.options.columns[i].type == 'radio') {
                             var label = value;
                         } else {
-                            var label = obj.records[j][i].innerHTML;
+                            if (obj.options.stripHTMLOnCopy == true) {
+                                var label = obj.records[j][i].innerText;
+                            } else {
+                                var label = obj.records[j][i].innerHTML;
+                            }
                             if (label.match && (label.match(/,/g) || label.match(/\n/) || label.match(/\"/))) {
                                 // Scape double quotes
                                 label = label.replace(new RegExp('"', 'g'), '""');
@@ -13862,11 +17461,18 @@ console.log(ret);
                 }
     
                 if (col.length) {
+                    if (copyHeader) {
+                        row.push(header.join(delimiter));
+                    }
                     row.push(col.join(delimiter));
                 }
                 if (colLabel.length) {
+                    if (copyHeader) {
+                        rowLabel.push(header.join(delimiter));
+                    }
                     rowLabel.push(colLabel.join(delimiter));
                 }
+                copyHeader = false;
             }
 
             // Final string
@@ -13893,6 +17499,9 @@ console.log(ret);
             // Keep non visible information
             obj.hashString = obj.hash(obj.data);
     
+            // Any exiting border should go
+            obj.removeCopyingSelection();
+
             // Border
             if (obj.highlighted) {
                 for (var i = 0; i < obj.highlighted.length; i++) {
@@ -13911,6 +17520,9 @@ console.log(ret);
                     }
                 }
             }
+
+            // Paste event
+            obj.dispatch('oncopy', el, obj.options.copyCompatibility == true ? rowLabel : row, obj.hashString);
 
             return obj.data;
         }
@@ -14332,12 +17944,16 @@ console.log(ret);
                     }
                 }
     
-                // Garante single multiple compatibily
-                var keys = ('' + key).split(';')
+                // Guarantee single multiple compatibility
+                var keys = Array.isArray(key) ? key : ('' + key).split(';');
     
                 for (var i = 0; i < keys.length; i++) {
-                    if (combo[keys[i]]) {
-                        value.push(combo[keys[i]]);
+                    if (typeof(keys[i]) === 'object') {
+                        value.push(combo[keys[i].id]);
+                    } else {
+                        if (combo[keys[i]]) {
+                            value.push(combo[keys[i]]);
+                        }
                     }
                 }
             } else {
@@ -15011,8 +18627,7 @@ console.log(ret);
                                     } else if ((e.keyCode == 8) ||
                                                (e.keyCode >= 48 && e.keyCode <= 57) ||
                                                (e.keyCode >= 96 && e.keyCode <= 111) ||
-                                               (e.keyCode == 187) ||
-                                               (e.keyCode == 189) ||
+                                               (e.keyCode >= 187 && e.keyCode <= 190) ||
                                                ((String.fromCharCode(e.keyCode) == e.key || String.fromCharCode(e.keyCode).toLowerCase() == e.key.toLowerCase()) && jexcel.validLetter(String.fromCharCode(e.keyCode)))) {
                                         // Start edition
                                         jexcel.current.openEditor(jexcel.current.records[rowId][columnId], true);
@@ -15357,7 +18972,7 @@ console.log(ret);
                         } else {
                             var position = parseInt(jexcel.current.dragging.element.previousSibling.getAttribute('data-y'));
                         }
-                        if (jexcel.current.dragging.row != position) {
+                        if (jexcel.current.dragging.row != jexcel.current.dragging.destination) {
                             jexcel.current.moveRow(jexcel.current.dragging.row, position, true);
                         }
                         jexcel.current.dragging.element.classList.remove('dragging');
@@ -15532,7 +19147,10 @@ console.log(ret);
                                 console.error('JEXCEL: This row is part of a merged cell.');
                             } else {
                                 var target = (e.target.clientHeight / 2 > e.offsetY) ? e.target.parentNode.nextSibling : e.target.parentNode;
-                                e.target.parentNode.parentNode.insertBefore(jexcel.current.dragging.element, target);
+                                if (jexcel.current.dragging.element != target) {
+                                    e.target.parentNode.parentNode.insertBefore(jexcel.current.dragging.element, target);
+                                    jexcel.current.dragging.destination = Array.prototype.indexOf.call(jexcel.current.dragging.element.parentNode.children, jexcel.current.dragging.element);
+                                }
                             }
                         }
                     }
@@ -15768,6 +19386,7 @@ console.log(ret);
      */
     
     jexcel.tabs = function(tabs, result) {
+        var instances = [];
         // Create tab container
         if (! tabs.classList.contains('jexcel_tabs')) {
             tabs.innerHTML = '';
@@ -15791,7 +19410,7 @@ console.log(ret);
             spreadsheet[i].classList.add('jexcel_tab');
             var worksheet = jexcel(spreadsheet[i], result[i]);
             content.appendChild(spreadsheet[i]);
-            tabs.jexcel.push(worksheet);
+            instances[i] = tabs.jexcel.push(worksheet);
 
             // Tab link
             link[i] = document.createElement('div');
@@ -15817,6 +19436,8 @@ console.log(ret);
         }
         headers.children[headers.children.length - 1].classList.add('selected');
         content.children[headers.children.length - 1].style.display = 'block';
+
+        return instances;
     }
 
     // Compability to older versions
@@ -16115,7 +19736,7 @@ console.log(ret);
                     options.columns[i].type = 'text';
                 }
                 options.columns[i].width = width + 'px';
-                options.columns[i].title = header.innerText;
+                options.columns[i].title = header.innerHTML;
                 options.columns[i].align = header.style.textAlign || 'center';
             }
 
@@ -16152,7 +19773,7 @@ console.log(ret);
                                 value = '=' + value;
                             }
                         } else {
-                            var value = content[j].children[i].innerText;
+                            var value = content[j].children[i].innerHTML;
                         }
                         options.data[rowNumber].push(value);
 
@@ -32767,9 +36388,8 @@ if(false) {}
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-
 /**
- * (c) jSuites Javascript Web Components (v2.8)
+ * (c) jSuites Javascript Web Components (v3.5.0)
  *
  * Author: Paul Hodel <paul.hodel@gmail.com>
  * Website: https://bossanova.uk/jsuites/
@@ -32789,569 +36409,327 @@ var jSuites = function(options) {
     var obj = {}
 
     obj.init = function() {
-        // Find root element
-        var app = document.querySelector('.japp');
+    }
 
-        // Root element
-        if (app) {
-            obj.el = app;
-        } else {
-            obj.el = document.body;
+    return obj;
+}
+
+jSuites.ajax = (function(options, complete) {
+    if (Array.isArray(options)) {
+        // Create multiple request controller 
+        var multiple = {
+            instance: [],
+            complete: complete,
         }
 
-        // Loading modules
-        var modules = document.querySelectorAll('[data-autoload]');
-        for (var i = 0; i < modules.length; i++) {
-            var m = modules[i].getAttribute('data-autoload');
-            if (typeof(window[m]) == 'function') {
-                window[m](modules[i]);
-            }
-        }
-    }
-
-    obj.guid = function() {
-        var guid = '';
-        for (var i = 0; i < 32; i++) {
-            guid += Math.floor(Math.random()*0xF).toString(0xF);
-        }
-        return guid;
-    }
-
-    obj.getWindowWidth = function() {
-        var w = window,
-        d = document,
-        e = d.documentElement,
-        g = d.getElementsByTagName('body')[0],
-        x = w.innerWidth || e.clientWidth || g.clientWidth;
-        return x;
-    }
-
-    obj.getWindowHeight = function() {
-        var w = window,
-        d = document,
-        e = d.documentElement,
-        g = d.getElementsByTagName('body')[0],
-        y = w.innerHeight|| e.clientHeight|| g.clientHeight;
-        return  y;
-    }
-
-    obj.getPosition = function(e) {
-        if (e.changedTouches && e.changedTouches[0]) {
-            var x = e.changedTouches[0].pageX;
-            var y = e.changedTouches[0].pageY;
-        } else {
-            var x = (window.Event) ? e.pageX : e.clientX + (document.documentElement.scrollLeft ? document.documentElement.scrollLeft : document.body.scrollLeft);
-            var y = (window.Event) ? e.pageY : e.clientY + (document.documentElement.scrollTop ? document.documentElement.scrollTop : document.body.scrollTop);
-        }
-
-        return [ x, y ];
-    }
-
-    obj.click = function(el) {
-        if (el.click) {
-            el.click();
-        } else {
-            var evt = new MouseEvent('click', {
-                bubbles: true,
-                cancelable: true,
-                view: window
-            });
-            el.dispatchEvent(evt);
-        }
-    }
-
-    obj.getElement = function(element, className) {
-        var foundElement = false;
-
-        function path (element) {
-            if (element.className) {
-                if (element.classList.contains(className)) {
-                    foundElement = element;
-                }
-            }
-
-            if (element.parentNode) {
-                path(element.parentNode);
+        if (options.length > 0) {
+            for (var i = 0; i < options.length; i++) {
+                options[i].multiple = multiple;
+                multiple.instance.push(jSuites.ajax(options[i]));
             }
         }
 
-        path(element);
-
-        return foundElement;
+        return multiple;
     }
 
-    obj.getLinkElement = function(element) {
-        var targetElement = false;
-
-        function path (element) {
-            if ((element.tagName == 'A' || element.tagName == 'DIV') && element.getAttribute('data-href')) {
-                targetElement = element;
-            }
-
-            if (element.parentNode) {
-                path(element.parentNode);
-            }
-        }
-
-        path(element);
-
-        return targetElement;
+    if (! options.data) {
+        options.data = {};
     }
 
-    obj.getFormElements = function(formObject) {
-        var ret = {};
-
-        if (formObject) {
-            var elements = formObject.querySelectorAll("input, select, textarea");
-        } else {
-            var elements = document.querySelectorAll("input, select, textarea");
-        }
-
-        for (var i = 0; i < elements.length; i++) {
-            var element = elements[i];
-            var name = element.name;
-            var value = element.value;
-
-            if (name) {
-                ret[name] = value;
-            }
-        }
-
-        return ret;
+    if (options.type) {
+        options.method = options.type;
     }
 
-    obj.exists = function(url, __callback) {
-        var http = new XMLHttpRequest();
-        http.open('HEAD', url, false);
-        http.send();
-        if (http.status) {
-            __callback(http.status);
-        }
+    // Default method
+    if (! options.method) {
+        options.method = 'GET';
     }
 
-    obj.getFiles = function(element) {
-        if (! element) {
-            console.error('No element defined in the arguments of your method');
-        }
-
-        // Get attachments
-        var files = element.querySelectorAll('.jfile');
-
-        if (files.length > 0) {
-            var data = [];
-            for (var i = 0; i < files.length; i++) {
-                var file = {};
-
-                var src = files[i].getAttribute('src');
-
-                if (files[i].classList.contains('jremove')) {
-                    file.remove = 1;
-                } else {
-                    if (src.substr(0,4) == 'data') {
-                        file.content = src.substr(src.indexOf(',') + 1);
-                        file.extension = files[i].getAttribute('data-extension');
-                    } else {
-                        file.file = src;
-                        file.extension = files[i].getAttribute('data-extension');
-                        if (! file.extension) {
-                            file.extension =  src.substr(src.lastIndexOf('.') + 1);
-                        }
-                        if (jSuites.files[file.file]) {
-                            file.content = jSuites.files[file.file];
-                        }
-                    }
-
-                    // Optional file information
-                    if (files[i].getAttribute('data-name')) {
-                        file.name = files[i].getAttribute('data-name');
-                    }
-
-                    if (files[i].getAttribute('data-file')) {
-                        file.file = files[i].getAttribute('data-file');
-                    }
-
-                    if (files[i].getAttribute('data-size')) {
-                        file.size = files[i].getAttribute('data-size');
-                    }
-
-                    if (files[i].getAttribute('data-date')) {
-                        file.date = files[i].getAttribute('data-date');
-                    }
-
-                    if (files[i].getAttribute('data-cover')) {
-                        file.cover = files[i].getAttribute('data-cover');
-                    }
-                }
-
-                // TODO SMALL thumbs?
-
-                data[i] = file;
-            }
-
-            return data;
-        }
+    // Default type
+    if (! options.dataType) {
+        options.dataType = 'json';
     }
 
-    obj.ajax = function(options) {
-        if (! options.data) {
-            options.data = {};
-        }
-
-        if (options.type) {
-            options.method = options.type;
-        }
-
-        if (options.data) {
-            var data = [];
-            var keys = Object.keys(options.data);
-
+    if (options.data) {
+        // Parse object to variables format
+        var parseData = function(value, key) {
+            var vars = [];
+            var keys = Object.keys(value);
             if (keys.length) {
                 for (var i = 0; i < keys.length; i++) {
-                    if (typeof(options.data[keys[i]]) == 'object') {
-                        var o = options.data[keys[i]];
+                    if (key) {
+                        var k = key + '[' + keys[i] + ']';
+                    } else {
+                        var k = keys[i];
+                    }
+
+                    if (typeof(value[keys[i]]) == 'object') {
+                        var r = parseData(value[keys[i]], k);
+                        var o = Object.keys(r);
                         for (var j = 0; j < o.length; j++) {
-                            if (typeof(o[j]) == 'string') {
-                                data.push(keys[i] + '[' + j + ']=' + encodeURIComponent(o[j]));
-                            } else {
-                                var prop = Object.keys(o[j]);
-                                for (var z = 0; z < prop.length; z++) {
-                                    data.push(keys[i] + '[' + j + '][' + prop[z] + ']=' + encodeURIComponent(o[j][prop[z]]));
-                                }
-                            }
+                            vars[o[j]] = r[o[j]];
                         }
                     } else {
-                        data.push(keys[i] + '=' + encodeURIComponent(options.data[keys[i]]));
+                        vars[k] = value[keys[i]];
                     }
                 }
             }
 
-            if (options.method == 'GET' && data.length > 0) {
-                if (options.url.indexOf('?') < 0) {
-                    options.url += '?';
-                }
-                options.url += data.join('&');
-            }
+            return vars;
         }
 
-        var httpRequest = new XMLHttpRequest();
-        httpRequest.open(options.method, options.url, true);
-        httpRequest.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        var data = [];
+        var d = parseData(options.data);
+        var k = Object.keys(d);
+        for (var i = 0; i < k.length; i++) {
+            data.push(k[i] + '=' + encodeURIComponent(d[k[i]]));
+        }
 
-        if (options.method == 'POST') {
-            httpRequest.setRequestHeader('Accept', 'application/json');
-            httpRequest.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-        } else {
+        if (options.method == 'GET' && data.length > 0) {
+            if (options.url.indexOf('?') < 0) {
+                options.url += '?';
+            }
+            options.url += data.join('&');
+        }
+    }
+
+    var httpRequest = new XMLHttpRequest();
+    httpRequest.open(options.method, options.url, true);
+    httpRequest.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+    if (options.method == 'POST') {
+        httpRequest.setRequestHeader('Accept', 'application/json');
+        httpRequest.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+    } else {
+        if (options.dataType == 'json') {
+            httpRequest.setRequestHeader('Content-Type', 'text/json');
+        }
+    }
+
+    // No cache
+    if (options.cache != true) {
+        httpRequest.setRequestHeader('pragma', 'no-cache');
+        httpRequest.setRequestHeader('cache-control', 'no-cache');
+    }
+
+    // Authentication
+    if (options.withCredentials == true) {
+        httpRequest.withCredentials = true
+    }
+
+    // Before send
+    if (typeof(options.beforeSend) == 'function') {
+        options.beforeSend(httpRequest);
+    }
+
+    httpRequest.onload = function() {
+        if (httpRequest.status === 200) {
             if (options.dataType == 'json') {
-                httpRequest.setRequestHeader('Content-Type', 'text/json');
-            }
-        }
-
-        // No cache
-        if (options.cache != true) {
-            httpRequest.setRequestHeader('pragma', 'no-cache');
-            httpRequest.setRequestHeader('cache-control', 'no-cache');
-        }
-
-        // Authentication
-        if (options.withCredentials == true) {
-            httpRequest.withCredentials = true
-        }
-
-        // Before send
-        if (typeof(options.beforeSend) == 'function') {
-            options.beforeSend(httpRequest);
-        }
-
-        httpRequest.onload = function() {
-            if (httpRequest.status === 200) {
-                if (options.dataType == 'json') {
-                    try {
-                        var result = JSON.parse(httpRequest.responseText);
-
-                        if (options.success && typeof(options.success) == 'function') {
-                            options.success(result);
-                        }
-                    } catch(err) {
-                        if (options.error && typeof(options.error) == 'function') {
-                            options.error(result);
-                        }
-                    }
-                } else {
-                    var result = httpRequest.responseText;
+                try {
+                    var result = JSON.parse(httpRequest.responseText);
 
                     if (options.success && typeof(options.success) == 'function') {
                         options.success(result);
                     }
+                } catch(err) {
+                    if (options.error && typeof(options.error) == 'function') {
+                        options.error(err, result);
+                    }
                 }
             } else {
-                if (options.error && typeof(options.error) == 'function') {
-                    options.error(httpRequest.responseText);
+                var result = httpRequest.responseText;
+
+                if (options.success && typeof(options.success) == 'function') {
+                    options.success(result);
                 }
             }
+        } else {
+            if (options.error && typeof(options.error) == 'function') {
+                options.error(httpRequest.responseText);
+            }
+        }
 
-            // Global complete method
-            if (obj.ajax.requests && obj.ajax.requests.length) {
+        // Global queue
+        if (jSuites.ajax.queue && jSuites.ajax.queue.length > 0) {
+            jSuites.ajax.send(jSuites.ajax.queue.shift());
+        }
+
+        // Global complete method
+        if (jSuites.ajax.requests && jSuites.ajax.requests.length) {
+            // Get index of this request in the container
+            var index = jSuites.ajax.requests.indexOf(httpRequest);
+            // Remove from the ajax requests container
+            jSuites.ajax.requests.splice(index, 1);
+            // Last one?
+            if (! jSuites.ajax.requests.length) {
+                if (options.complete && typeof(options.complete) == 'function') {
+                    options.complete(result);
+                }
+            }
+            // Controllers
+            if (options.multiple && options.multiple.instance) {
                 // Get index of this request in the container
-                var index = obj.ajax.requests.indexOf(httpRequest)
+                var index = options.multiple.instance.indexOf(httpRequest);
                 // Remove from the ajax requests container
-                obj.ajax.requests.splice(index, 1);
-                // Last one?
-                if (! obj.ajax.requests.length) {
-                    if (options.complete && typeof(options.complete) == 'function') {
-                        options.complete(result);
-                    }
-                }
-            }
-        }
-
-        if (data) {
-            httpRequest.send(data.join('&'));
-        } else {
-            httpRequest.send();
-        }
-
-        obj.ajax.requests.push(httpRequest);
-
-        return httpRequest;
-    }
-
-    obj.ajax.requests = [];
-
-    obj.slideLeft = function(element, direction, done) {
-        if (direction == true) {
-            element.classList.add('slide-left-in');
-            setTimeout(function() {
-                element.classList.remove('slide-left-in');
-                if (typeof(done) == 'function') {
-                    done();
-                }
-            }, 400);
-        } else {
-            element.classList.add('slide-left-out');
-            setTimeout(function() {
-                element.classList.remove('slide-left-out');
-                if (typeof(done) == 'function') {
-                    done();
-                }
-            }, 400);
-        }
-    }
-
-    obj.slideRight = function(element, direction, done) {
-        if (direction == true) {
-            element.classList.add('slide-right-in');
-            setTimeout(function() {
-                element.classList.remove('slide-right-in');
-                if (typeof(done) == 'function') {
-                    done();
-                }
-            }, 400);
-        } else {
-            element.classList.add('slide-right-out');
-            setTimeout(function() {
-                element.classList.remove('slide-right-out');
-                if (typeof(done) == 'function') {
-                    done();
-                }
-            }, 400);
-        }
-    }
-
-    obj.slideTop = function(element, direction, done) {
-        if (direction == true) {
-            element.classList.add('slide-top-in');
-            setTimeout(function() {
-                element.classList.remove('slide-top-in');
-                if (typeof(done) == 'function') {
-                    done();
-                }
-            }, 400);
-        } else {
-            element.classList.add('slide-top-out');
-            setTimeout(function() {
-                element.classList.remove('slide-top-out');
-                if (typeof(done) == 'function') {
-                    done();
-                }
-            }, 400);
-        }
-    }
-
-    obj.slideBottom = function(element, direction, done) {
-        if (direction == true) {
-            element.classList.add('slide-bottom-in');
-            setTimeout(function() {
-                element.classList.remove('slide-bottom-in');
-                if (typeof(done) == 'function') {
-                    done();
-                }
-            }, 400);
-        } else {
-            element.classList.add('slide-bottom-out');
-            setTimeout(function() {
-                element.classList.remove('slide-bottom-out');
-                if (typeof(done) == 'function') {
-                    done();
-                }
-            }, 100);
-        }
-    }
-
-    obj.fadeIn = function(element, done) {
-        element.classList.add('fade-in');
-        setTimeout(function() {
-            element.classList.remove('fade-in');
-            if (typeof(done) == 'function') {
-                done();
-            }
-        }, 2000);
-    }
-
-    obj.fadeOut = function(element, done) {
-        element.classList.add('fade-out');
-        setTimeout(function() {
-            element.classList.remove('fade-out');
-            if (typeof(done) == 'function') {
-                done();
-            }
-        }, 1000);
-    }
-
-    obj.keyDownControls = function(e) {
-        if (e.which == 27) {
-            var nodes = document.querySelectorAll('.jslider');
-            if (nodes.length > 0) {
-                for (var i = 0; i < nodes.length; i++) {
-                    nodes[i].slider.close();
-                }
-            }
-
-            if (document.querySelector('.jdialog')) {
-                jSuites.dialog.close();
-            }
-        } else if (e.which == 13) {
-            if (document.querySelector('.jdialog')) {
-                if (typeof(jSuites.dialog.options.onconfirm) == 'function') {
-                    jSuites.dialog.options.onconfirm();
-                }
-                jSuites.dialog.close();
-            }
-        }
-
-        // Verify mask
-        if (jSuites.mask) {
-            jSuites.mask.apply(e);
-        }
-    }
-
-    var actionUpControl = function(e) {
-        var element = null;
-        if (element = jSuites.getLinkElement(e.target)) {
-            var link = element.getAttribute('data-href');
-            if (link == '#back') {
-                window.history.back();
-            } else if (link == '#panel') {
-                jSuites.panel();
-            } else {
-                jSuites.pages(link);
-            }
-        }
-    }
-
-    var controlSwipeLeft = function(e) {
-        var element = jSuites.getElement(e.target, 'option');
-
-        if (element && element.querySelector('.option-actions')) {
-            element.scrollTo({
-                left: 100,
-                behavior: 'smooth'
-            });
-        } else {
-            var element = jSuites.getElement(e.target, 'jcalendar');
-            if (element && jSuites.calendar.current) {
-                jSuites.calendar.current.prev();
-            } else {
-                if (jSuites.panel) {
-                    var element = jSuites.panel.get();
-                    if (element) {
-                        if (element.style.display != 'none') {
-                            jSuites.panel.close();
-                        }
+                options.multiple.instance.splice(index, 1);
+                // If this is the last one call method complete
+                if (! options.multiple.instance.length) {
+                    if (options.multiple.complete && typeof(options.multiple.complete) == 'function') {
+                        options.multiple.complete(result);
                     }
                 }
             }
         }
     }
 
-    var controlSwipeRight = function(e) {
-        var element = jSuites.getElement(e.target, 'option');
-        if (element && element.querySelector('.option-actions')) {
-            element.scrollTo({
-                left: 0,
-                behavior: 'smooth'
-            });
-        } else {
-            var element = jSuites.getElement(e.target, 'jcalendar');
-            if (element && jSuites.calendar.current) {
-                jSuites.calendar.current.next();
-            } else {
-                if (jSuites.panel) {
-                    var element = jSuites.panel.get();
-                    if (element) {
-                        if (element.style.display == 'none') {
-                            jSuites.panel();
-                        }
-                    }
-                }
-            }
-        }
-    }
+    // Data
+    httpRequest.data = data;
 
-    var actionOverControl = function(e) {
-        // Tooltip
-        if (jSuites.tooltip) {
-            jSuites.tooltip(e);
-        }
-    }
-
-    var actionOutControl = function(e) {
-        // Tooltip
-        if (jSuites.tooltip) {
-            jSuites.tooltip.hide();
-        }
-    }
-
-    // Create page container
-    document.addEventListener('swipeleft', controlSwipeLeft);
-    document.addEventListener('swiperight', controlSwipeRight);
-    document.addEventListener('keydown', obj.keyDownControls);
-
-    if ('ontouchend' in document.documentElement === true) {
-        document.addEventListener('touchend', actionUpControl);
+    // Queue
+    if (options.queue == true && jSuites.ajax.requests.length > 0) {
+        jSuites.ajax.queue.push(httpRequest);
     } else {
-        document.addEventListener('mouseup', actionUpControl);
+        jSuites.ajax.send(httpRequest)
     }
 
-    // Onmouseover
-    document.addEventListener('mouseover', actionOverControl);
-    document.addEventListener('mouseout', actionOutControl);
-    document.addEventListener('DOMContentLoaded', function() {
-        obj.init();
-    });
+    return httpRequest;
+});
 
-    // Pop state control
-    window.onpopstate = function(e) {
-        if (e.state && e.state.route) {
-            if (jSuites.pages.get(e.state.route)) {
-                jSuites.pages(e.state.route, { ignoreHistory:true });
+jSuites.ajax.send = function(httpRequest) {
+    if (httpRequest.data) {
+        httpRequest.send(httpRequest.data.join('&'));
+    } else {
+        httpRequest.send();
+    }
+
+    jSuites.ajax.requests.push(httpRequest);
+}
+
+jSuites.ajax.exists = function(url, __callback) {
+    var http = new XMLHttpRequest();
+    http.open('HEAD', url, false);
+    http.send();
+    if (http.status) {
+        __callback(http.status);
+    }
+}
+
+jSuites.ajax.requests = [];
+
+jSuites.ajax.queue = [];
+
+jSuites.alert = function(message) {
+    if (jSuites.getWindowWidth() < 800 && jSuites.dialog) {
+        jSuites.dialog.open({
+            title:'Alert',
+            message:message,
+        });
+    } else {
+        alert(message);
+    }
+}
+
+jSuites.animation = {};
+
+jSuites.animation.slideLeft = function(element, direction, done) {
+    if (direction == true) {
+        element.classList.add('slide-left-in');
+        setTimeout(function() {
+            element.classList.remove('slide-left-in');
+            if (typeof(done) == 'function') {
+                done();
             }
-        }
+        }, 400);
+    } else {
+        element.classList.add('slide-left-out');
+        setTimeout(function() {
+            element.classList.remove('slide-left-out');
+            if (typeof(done) == 'function') {
+                done();
+            }
+        }, 400);
     }
+}
 
-    return obj;
-}();
+jSuites.animation.slideRight = function(element, direction, done) {
+    if (direction == true) {
+        element.classList.add('slide-right-in');
+        setTimeout(function() {
+            element.classList.remove('slide-right-in');
+            if (typeof(done) == 'function') {
+                done();
+            }
+        }, 400);
+    } else {
+        element.classList.add('slide-right-out');
+        setTimeout(function() {
+            element.classList.remove('slide-right-out');
+            if (typeof(done) == 'function') {
+                done();
+            }
+        }, 400);
+    }
+}
 
-jSuites.files = [];
+jSuites.animation.slideTop = function(element, direction, done) {
+    if (direction == true) {
+        element.classList.add('slide-top-in');
+        setTimeout(function() {
+            element.classList.remove('slide-top-in');
+            if (typeof(done) == 'function') {
+                done();
+            }
+        }, 400);
+    } else {
+        element.classList.add('slide-top-out');
+        setTimeout(function() {
+            element.classList.remove('slide-top-out');
+            if (typeof(done) == 'function') {
+                done();
+            }
+        }, 400);
+    }
+}
+
+jSuites.animation.slideBottom = function(element, direction, done) {
+    if (direction == true) {
+        element.classList.add('slide-bottom-in');
+        setTimeout(function() {
+            element.classList.remove('slide-bottom-in');
+            if (typeof(done) == 'function') {
+                done();
+            }
+        }, 400);
+    } else {
+        element.classList.add('slide-bottom-out');
+        setTimeout(function() {
+            element.classList.remove('slide-bottom-out');
+            if (typeof(done) == 'function') {
+                done();
+            }
+        }, 100);
+    }
+}
+
+jSuites.animation.fadeIn = function(element, done) {
+    element.classList.add('fade-in');
+    setTimeout(function() {
+        element.classList.remove('fade-in');
+        if (typeof(done) == 'function') {
+            done();
+        }
+    }, 2000);
+}
+
+jSuites.animation.fadeOut = function(element, done) {
+    element.classList.add('fade-out');
+    setTimeout(function() {
+        element.classList.remove('fade-out');
+        if (typeof(done) == 'function') {
+            done();
+        }
+    }, 1000);
+}
 
 jSuites.calendar = (function(el, options) {
     var obj = {};
@@ -33388,18 +36766,23 @@ jSuites.calendar = (function(el, options) {
         months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
         weekdays: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
         weekdays_short: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+        textDone: 'Done',
+        textReset: 'Reset',
+        textUpdate: 'Update',
         // Value
         value: null,
-        // Events
-        onclose: null,
-        onchange: null,
         // Fullscreen (this is automatic set for screensize < 800)
         fullscreen: false,
+        // Create the calendar closed as default
+        opened: false,
+        // Events
+        onopen: null,
+        onclose: null,
+        onchange: null,
+        onupdate: null,
         // Internal mode controller
         mode: null,
         position: null,
-        // Create the calendar closed as default
-        opened: false,
     };
 
     // Loop through our object
@@ -33421,54 +36804,37 @@ jSuites.calendar = (function(el, options) {
     // Make sure use upper case in the format
     obj.options.format = obj.options.format.toUpperCase();
 
+    // Date
+    obj.date = null;
+
     if (obj.options.value) {
-        var date = obj.options.value.split(' ');
-        var time = date[1];
-        var date = date[0].split('-');
-        var y = parseInt(date[0]);
-        var m = parseInt(date[1]);
-        var d = parseInt(date[2]);
-
-        if (time) {
-            var time = time.split(':');
-            var h = parseInt(time[0]);
-            var i = parseInt(time[1]);
-        } else {
-            var h = 0;
-            var i = 0;
-        }
+        obj.date = jSuites.calendar.toArray(obj.options.value);
     } else {
-        var date = new Date();
-        var y = date.getFullYear();
-        var m = date.getMonth() + 1;
-        var d = date.getDate();
-        var h = date.getHours();
-        var i = date.getMinutes();
-    }
+        if (obj.options.today) {
+            var date = new Date();
+            var y = date.getFullYear();
+            var m = date.getMonth() + 1;
+            var d = date.getDate();
+            var h = date.getHours();
+            var i = date.getMinutes();
 
-    // Current value
-    obj.date = [ y, m, d, h, i, 0 ];
-
-    // Two digits
-    var two = function(value) {
-        value = '' + value;
-        if (value.length == 1) {
-            value = '0' + value;
+            obj.date = [ y, m, d, h, i, 0 ];
         }
-        return value;
     }
 
     // Calendar elements
     var calendarReset = document.createElement('div');
     calendarReset.className = 'jcalendar-reset';
-    calendarReset.innerHTML = 'Reset';
+    calendarReset.innerHTML = obj.options.textReset;
 
     var calendarConfirm = document.createElement('div');
     calendarConfirm.className = 'jcalendar-confirm';
-    calendarConfirm.innerHTML = 'Done';
+    calendarConfirm.innerHTML = obj.options.textDone;
 
     var calendarControls = document.createElement('div');
     calendarControls.className = 'jcalendar-controls'
+    calendarControls.style.borderBottom = '1px solid #ddd';
+
     if (obj.options.resetButton) {
         calendarControls.appendChild(calendarReset);
     }
@@ -33479,7 +36845,11 @@ jSuites.calendar = (function(el, options) {
 
     var calendarContent = document.createElement('div');
     calendarContent.className = 'jcalendar-content';
-    calendarContent.appendChild(calendarControls);
+
+    if (el.tagName == 'INPUT') {
+        calendarContent.appendChild(calendarControls);
+    }
+
     calendarContainer.appendChild(calendarContent);
 
     // Table container
@@ -33490,10 +36860,11 @@ jSuites.calendar = (function(el, options) {
     // Main element
     if (el.tagName == 'INPUT') {
         var calendar = document.createElement('div');
+        calendar.className = 'jcalendar';
     } else {
         var calendar = el;
+        calendar.className = 'jcalendar-inline';
     }
-    calendar.className = 'jcalendar';
     calendar.appendChild(calendarContainer);
 
     // Previous button
@@ -33542,25 +36913,35 @@ jSuites.calendar = (function(el, options) {
     calendarSelectHour.className = 'jcalendar-select';
     calendarSelectHour.onchange = function() {
         obj.date[3] = this.value; 
+
+        // Event
+        if (typeof(obj.options.onupdate) == 'function') {
+            obj.options.onupdate(el, obj.getValue());
+        }
     }
 
     for (var i = 0; i < 24; i++) {
         var element = document.createElement('option');
         element.value = i;
-        element.innerHTML = two(i);
+        element.innerHTML = jSuites.two(i);
         calendarSelectHour.appendChild(element);
     }
 
     var calendarSelectMin = document.createElement('select');
     calendarSelectMin.className = 'jcalendar-select';
     calendarSelectMin.onchange = function() {
-        obj.date[4] = this.value; 
+        obj.date[4] = this.value;
+
+        // Event
+        if (typeof(obj.options.onupdate) == 'function') {
+            obj.options.onupdate(el, obj.getValue());
+        }
     }
 
     for (var i = 0; i < 60; i++) {
         var element = document.createElement('option');
         element.value = i;
-        element.innerHTML = two(i);
+        element.innerHTML = jSuites.two(i);
         calendarSelectMin.appendChild(element);
     }
 
@@ -33577,13 +36958,18 @@ jSuites.calendar = (function(el, options) {
     var calendarControlsUpdateButton = document.createElement('input');
     calendarControlsUpdateButton.setAttribute('type', 'button');
     calendarControlsUpdateButton.className = 'jcalendar-update';
-    calendarControlsUpdateButton.value = 'Update';
+    calendarControlsUpdateButton.value = obj.options.textUpdate;
 
     var calendarControlsUpdate = document.createElement('div');
     calendarControlsUpdate.style.flexGrow = '10';
     calendarControlsUpdate.appendChild(calendarControlsUpdateButton);
     calendarControlsFooter.appendChild(calendarControlsTime);
-    calendarControlsFooter.appendChild(calendarControlsUpdate);
+    
+    // Only show the update button for input elements
+    if (el.tagName == 'INPUT') {
+        calendarControlsFooter.appendChild(calendarControlsUpdate);
+    }
+
     calendarContent.appendChild(calendarControlsFooter);
 
     var calendarBackdrop = document.createElement('div');
@@ -33605,7 +36991,9 @@ jSuites.calendar = (function(el, options) {
         }
     }
 
-    // Methods
+    /**
+     * Open the calendar
+     */
     obj.open = function (value) {
         if (! calendar.classList.contains('jcalendar-focus')) {
             if (jSuites.calendar.current) {
@@ -33628,7 +37016,7 @@ jSuites.calendar = (function(el, options) {
                 // Full
                 calendar.classList.add('jcalendar-fullsize');
                 // Animation
-                jSuites.slideBottom(calendarContent, 1);
+                jSuites.animation.slideBottom(calendarContent, 1);
             } else {
                 const rect = el.getBoundingClientRect();
                 const rectContent = calendarContent.getBoundingClientRect();
@@ -33648,6 +37036,11 @@ jSuites.calendar = (function(el, options) {
                         calendarContainer.style.top = 2 + 'px'; 
                     }
                 }
+            }
+
+            // Events
+            if (typeof(obj.options.onopen) == 'function') {
+                obj.options.onopen(el);
             }
         }
     }
@@ -33767,9 +37160,9 @@ jSuites.calendar = (function(el, options) {
     obj.getValue = function() {
         if (obj.date) {
             if (obj.options.time) {
-                return two(obj.date[0]) + '-' + two(obj.date[1]) + '-' + two(obj.date[2]) + ' ' + two(obj.date[3]) + ':' + two(obj.date[4]) + ':' + two(0);
+                return jSuites.two(obj.date[0]) + '-' + jSuites.two(obj.date[1]) + '-' + jSuites.two(obj.date[2]) + ' ' + jSuites.two(obj.date[3]) + ':' + jSuites.two(obj.date[4]) + ':' + jSuites.two(0);
             } else {
-                return two(obj.date[0]) + '-' + two(obj.date[1]) + '-' + two(obj.date[2]) + ' ' + two(0) + ':' + two(0) + ':' + two(0);
+                return jSuites.two(obj.date[0]) + '-' + jSuites.two(obj.date[1]) + '-' + jSuites.two(obj.date[2]) + ' ' + jSuites.two(0) + ':' + jSuites.two(0) + ':' + jSuites.two(0);
             }
         } else {
             return "";
@@ -33797,6 +37190,11 @@ jSuites.calendar = (function(el, options) {
                 elements.classList.remove('jcalendar-selected');
             }
             element.classList.add('jcalendar-selected');
+
+            // Event
+            if (typeof(obj.options.onupdate) == 'function') {
+                obj.options.onupdate(el, obj.getValue());
+            }
         }
 
         // Update
@@ -33808,7 +37206,8 @@ jSuites.calendar = (function(el, options) {
      */
     obj.reset = function() {
         // Close calendar
-        obj.close(false, '');
+        obj.setValue('');
+        obj.close(false, false);
     }
 
     /**
@@ -33824,7 +37223,7 @@ jSuites.calendar = (function(el, options) {
         // Current selection
         var year = obj.date && obj.date[0] ? obj.date[0] : parseInt(date.getFullYear());
         var month = obj.date && obj.date[1] ? obj.date[1] : parseInt(date.getMonth()) + 1;
-        var day = obj.date && obj.date[2] ? obj.date[2] : parseInt(date.getDay());
+        var day = obj.date && obj.date[2] ? obj.date[2] : parseInt(date.getDate());
         var hour = obj.date && obj.date[3] ? obj.date[3] : parseInt(date.getHours());
         var min = obj.date && obj.date[4] ? obj.date[4] : parseInt(date.getMinutes());
 
@@ -33880,7 +37279,7 @@ jSuites.calendar = (function(el, options) {
         var d = 0;
  
         // Calendar table
-        for (var j = 0; j < 5; j++) {
+        for (var j = 0; j < 6; j++) {
             // Reset cells container
             var row = document.createElement('tr');
             row.setAttribute('align', 'center');
@@ -34087,18 +37486,18 @@ jSuites.calendar = (function(el, options) {
 
     // Add global events
     calendar.addEventListener("swipeleft", function(e) {
-        jSuites.slideLeft(calendarTable, 0, function() {
+        jSuites.animation.slideLeft(calendarTable, 0, function() {
             obj.next();
-            jSuites.slideRight(calendarTable, 1);
+            jSuites.animation.slideRight(calendarTable, 1);
         });
         e.preventDefault();
         e.stopPropagation();
     });
 
     calendar.addEventListener("swiperight", function(e) {
-        jSuites.slideRight(calendarTable, 0, function() {
+        jSuites.animation.slideRight(calendarTable, 0, function() {
             obj.prev();
-            jSuites.slideLeft(calendarTable, 1);
+            jSuites.animation.slideLeft(calendarTable, 1);
         });
         e.preventDefault();
         e.stopPropagation();
@@ -34118,6 +37517,30 @@ jSuites.calendar = (function(el, options) {
         });
     }
 
+    if (! jSuites.calendar.hasEvents) {
+        if ('ontouchstart' in document.documentElement === true) {
+            document.addEventListener("touchstart", jSuites.calendar.isOpen);
+        } else {
+            document.addEventListener("mousedown", jSuites.calendar.isOpen);
+        }
+
+        document.addEventListener("keydown", function(e) {
+            if (e.which == 13) {
+                // ENTER
+                if (jSuites.calendar.current) {
+                    jSuites.calendar.current.close(false, true);
+                }
+            } else if (e.which == 27) {
+                // ESC
+                if (jSuites.calendar.current) {
+                    jSuites.calendar.current.close(false, false);
+                }
+            }
+        });
+
+        jSuites.calendar.hasEvents = true;
+    }
+
     // Append element to the DOM
     if (el.tagName == 'INPUT') {
         el.parentNode.insertBefore(calendar, el.nextSibling);
@@ -34135,6 +37558,14 @@ jSuites.calendar = (function(el, options) {
         el.classList.add('jcalendar-input');
         // Value
         el.value = obj.setLabel(obj.getValue(), obj.options.format);
+    } else {
+        // Get days
+        obj.getDays();
+        // Hour
+        if (obj.options.time) {
+            calendarSelectHour.value = obj.date[3];
+            calendarSelectMin.value = obj.date[4];
+        }
     }
 
     // Keep object available from the node
@@ -34210,24 +37641,39 @@ jSuites.calendar.now = function(date, dateOnly) {
     var i = date.getMinutes();
     var s = date.getSeconds();
 
-    // Two digits
-    var two = function(value) {
-        value = '' + value;
-        if (value.length == 1) {
-            value = '0' + value;
-        }
-        return value;
-    }
-
     if (dateOnly == true) {
-        return two(y) + '-' + two(m) + '-' + two(d);
+        return jSuites.two(y) + '-' + jSuites.two(m) + '-' + jSuites.two(d);
     } else {
-        return two(y) + '-' + two(m) + '-' + two(d) + ' ' + two(h) + ':' + two(i) + ':' + two(s);
+        return jSuites.two(y) + '-' + jSuites.two(m) + '-' + jSuites.two(d) + ' ' + jSuites.two(h) + ':' + jSuites.two(i) + ':' + jSuites.two(s);
     }
+}
+
+jSuites.calendar.toArray = function(value) {
+    var date = value.split(((value.indexOf('T') !== -1) ? 'T' : ' '));
+    var time = date[1];
+    var date = date[0].split('-');
+    var y = parseInt(date[0]);
+    var m = parseInt(date[1]);
+    var d = parseInt(date[2]);
+
+    if (time) {
+        var time = time.split(':');
+        var h = parseInt(time[0]);
+        var i = parseInt(time[1]);
+    } else {
+        var h = 0;
+        var i = 0;
+    }
+    return [ y, m, d, h, i, 0 ];
 }
 
 // Helper to extract date from a string
 jSuites.calendar.extractDateFromString = function(date, format) {
+    if (date > 0 && Number(date) == date) {
+        var d = new Date(Math.round((date - 25569)*86400*1000));
+        return d.getFullYear() + "-" + jSuites.two(d.getMonth()) + "-" + jSuites.two(d.getDate()) + ' 00:00:00';
+    }
+
     var v1 = '' + date;
     var v2 = format.replace(/[0-9]/g,'');
 
@@ -34289,9 +37735,7 @@ jSuites.calendar.extractDateFromString = function(date, format) {
 
     if (test == 1 && date.length == v2.length) {
         // Update source
-        var data = y + '-' + m + '-' + d + ' ' + h + ':' +  i + ':' + s;
-
-        return data;
+        return y + '-' + m + '-' + d + ' ' + h + ':' +  i + ':' + s;
     }
 
     return '';
@@ -34306,7 +37750,8 @@ jSuites.calendar.getDateString = function(value, format) {
 
     if (value) {
         var d = ''+value;
-        d = d.split(' ');
+        var splitStr = (d.indexOf('T') !== -1) ? 'T' : ' ';
+        d = d.split(splitStr);
 
         var h = '';
         var m = '';
@@ -34375,11 +37820,6 @@ jSuites.calendar.isOpen = function(e) {
     }
 }
 
-if ('ontouchstart' in document.documentElement === true) {
-    document.addEventListener("touchstart", jSuites.calendar.isOpen);
-} else {
-    document.addEventListener("mousedown", jSuites.calendar.isOpen);
-}
 
 jSuites.color = (function(el, options) {
     var obj = {};
@@ -34404,6 +37844,8 @@ jSuites.color = (function(el, options) {
         onclose: null,
         onchange: null,
         closeOnChange: true,
+        palette: null,
+        position: null,
     };
 
     // Loop through our object
@@ -34415,232 +37857,29 @@ jSuites.color = (function(el, options) {
         }
     }
 
-    var palette = {
-          "red": {
-            "50": "#ffebee",
-            "100": "#ffcdd2",
-            "200": "#ef9a9a",
-            "300": "#e57373",
-            "400": "#ef5350",
-            "500": "#f44336",
-            "600": "#e53935",
-            "700": "#d32f2f",
-            "800": "#c62828",
-            "900": "#b71c1c",
-          },
-          "pink": {
-            "50": "#fce4ec",
-            "100": "#f8bbd0",
-            "200": "#f48fb1",
-            "300": "#f06292",
-            "400": "#ec407a",
-            "500": "#e91e63",
-            "600": "#d81b60",
-            "700": "#c2185b",
-            "800": "#ad1457",
-            "900": "#880e4f",
-          },
-          "purple": {
-            "50": "#f3e5f5",
-            "100": "#e1bee7",
-            "200": "#ce93d8",
-            "300": "#ba68c8",
-            "400": "#ab47bc",
-            "500": "#9c27b0",
-            "600": "#8e24aa",
-            "700": "#7b1fa2",
-            "800": "#6a1b9a",
-            "900": "#4a148c",
-          },
-          "indigo": {
-            "50": "#e8eaf6",
-            "100": "#c5cae9",
-            "200": "#9fa8da",
-            "300": "#7986cb",
-            "400": "#5c6bc0",
-            "500": "#3f51b5",
-            "600": "#3949ab",
-            "700": "#303f9f",
-            "800": "#283593",
-            "900": "#1a237e",
-          },
-          "blue": {
-            "50": "#e3f2fd",
-            "100": "#bbdefb",
-            "200": "#90caf9",
-            "300": "#64b5f6",
-            "400": "#42a5f5",
-            "500": "#2196f3",
-            "600": "#1e88e5",
-            "700": "#1976d2",
-            "800": "#1565c0",
-            "900": "#0d47a1",
-          },
-          "cyan": {
-            "50": "#e0f7fa",
-            "100": "#b2ebf2",
-            "200": "#80deea",
-            "300": "#4dd0e1",
-            "400": "#26c6da",
-            "500": "#00bcd4",
-            "600": "#00acc1",
-            "700": "#0097a7",
-            "800": "#00838f",
-            "900": "#006064",
-          },
-          "teal": {
-            "50": "#e0f2f1",
-            "100": "#b2dfdb",
-            "200": "#80cbc4",
-            "300": "#4db6ac",
-            "400": "#26a69a",
-            "500": "#009688",
-            "600": "#00897b",
-            "700": "#00796b",
-            "800": "#00695c",
-            "900": "#004d40",
-          },
-          "green": {
-            "50": "#e8f5e9",
-            "100": "#c8e6c9",
-            "200": "#a5d6a7",
-            "300": "#81c784",
-            "400": "#66bb6a",
-            "500": "#4caf50",
-            "600": "#43a047",
-            "700": "#388e3c",
-            "800": "#2e7d32",
-            "900": "#1b5e20",
-          },
-          "lightgreen": {
-            "50": "#f1f8e9",
-            "100": "#dcedc8",
-            "200": "#c5e1a5",
-            "300": "#aed581",
-            "400": "#9ccc65",
-            "500": "#8bc34a",
-            "600": "#7cb342",
-            "700": "#689f38",
-            "800": "#558b2f",
-            "900": "#33691e",
-          },
-          "lime": {
-            "50": "#f9fbe7",
-            "100": "#f0f4c3",
-            "200": "#e6ee9c",
-            "300": "#dce775",
-            "400": "#d4e157",
-            "500": "#cddc39",
-            "600": "#c0ca33",
-            "700": "#afb42b",
-            "800": "#9e9d24",
-            "900": "#827717",
-          },
-          "yellow": {
-            "50": "#fffde7",
-            "100": "#fff9c4",
-            "200": "#fff59d",
-            "300": "#fff176",
-            "400": "#ffee58",
-            "500": "#ffeb3b",
-            "600": "#fdd835",
-            "700": "#fbc02d",
-            "800": "#f9a825",
-            "900": "#f57f17",
-          },
-          "amber": {
-            "50": "#fff8e1",
-            "100": "#ffecb3",
-            "200": "#ffe082",
-            "300": "#ffd54f",
-            "400": "#ffca28",
-            "500": "#ffc107",
-            "600": "#ffb300",
-            "700": "#ffa000",
-            "800": "#ff8f00",
-            "900": "#ff6f00",
-          },
-          "orange": {
-            "50": "#fff3e0",
-            "100": "#ffe0b2",
-            "200": "#ffcc80",
-            "300": "#ffb74d",
-            "400": "#ffa726",
-            "500": "#ff9800",
-            "600": "#fb8c00",
-            "700": "#f57c00",
-            "800": "#ef6c00",
-            "900": "#e65100",
-          },
-          "deeporange": {
-            "50": "#fbe9e7",
-            "100": "#ffccbc",
-            "200": "#ffab91",
-            "300": "#ff8a65",
-            "400": "#ff7043",
-            "500": "#ff5722",
-            "600": "#f4511e",
-            "700": "#e64a19",
-            "800": "#d84315",
-            "900": "#bf360c",
-          },
-          "brown": {
-            "50": "#efebe9",
-            "100": "#d7ccc8",
-            "200": "#bcaaa4",
-            "300": "#a1887f",
-            "400": "#8d6e63",
-            "500": "#795548",
-            "600": "#6d4c41",
-            "700": "#5d4037",
-            "800": "#4e342e",
-            "900": "#3e2723"
-          },
-          "grey": {
-            "50": "#fafafa",
-            "100": "#f5f5f5",
-            "200": "#eeeeee",
-            "300": "#e0e0e0",
-            "400": "#bdbdbd",
-            "500": "#9e9e9e",
-            "600": "#757575",
-            "700": "#616161",
-            "800": "#424242",
-            "900": "#212121"
-          },
-          "bluegrey": {
-            "50": "#eceff1",
-            "100": "#cfd8dc",
-            "200": "#b0bec5",
-            "300": "#90a4ae",
-            "400": "#78909c",
-            "500": "#607d8b",
-            "600": "#546e7a",
-            "700": "#455a64",
-            "800": "#37474f",
-            "900": "#263238"
-          }
-    };
-
-    var x = 0;
-    var y = 0;
-    var colors = [];
-
-    var col = Object.keys(palette);
-    var shade = Object.keys(palette[col[0]]);
-
-    for (var i = 0; i < col.length; i++) {
-        for (var j = 0; j < shade.length; j++) {
-            if (! colors[j]) {
-                colors[j] = [];
-            }
-            colors[j][i] = palette[col[i]][shade[j]];
-        }
-    };
+    if (! obj.options.palette) {
+        // Default pallete
+        obj.options.palette = [
+            [ "#ffebee", "#fce4ec", "#f3e5f5", "#e8eaf6", "#e3f2fd", "#e0f7fa", "#e0f2f1", "#e8f5e9", "#f1f8e9", "#f9fbe7", "#fffde7", "#fff8e1", "#fff3e0", "#fbe9e7", "#efebe9", "#fafafa", "#eceff1" ],
+            [ "#ffcdd2", "#f8bbd0", "#e1bee7", "#c5cae9", "#bbdefb", "#b2ebf2", "#b2dfdb", "#c8e6c9", "#dcedc8", "#f0f4c3", "#fff9c4", "#ffecb3", "#ffe0b2", "#ffccbc", "#d7ccc8", "#f5f5f5", "#cfd8dc" ],
+            [ "#ef9a9a", "#f48fb1", "#ce93d8", "#9fa8da", "#90caf9", "#80deea", "#80cbc4", "#a5d6a7", "#c5e1a5", "#e6ee9c", "#fff59d", "#ffe082", "#ffcc80", "#ffab91", "#bcaaa4", "#eeeeee", "#b0bec5" ],
+            [ "#e57373", "#f06292", "#ba68c8", "#7986cb", "#64b5f6", "#4dd0e1", "#4db6ac", "#81c784", "#aed581", "#dce775", "#fff176", "#ffd54f", "#ffb74d", "#ff8a65", "#a1887f", "#e0e0e0", "#90a4ae" ],
+            [ "#ef5350", "#ec407a", "#ab47bc", "#5c6bc0", "#42a5f5", "#26c6da", "#26a69a", "#66bb6a", "#9ccc65", "#d4e157", "#ffee58", "#ffca28", "#ffa726", "#ff7043", "#8d6e63", "#bdbdbd", "#78909c" ],
+            [ "#f44336", "#e91e63", "#9c27b0", "#3f51b5", "#2196f3", "#00bcd4", "#009688", "#4caf50", "#8bc34a", "#cddc39", "#ffeb3b", "#ffc107", "#ff9800", "#ff5722", "#795548", "#9e9e9e", "#607d8b" ],
+            [ "#e53935", "#d81b60", "#8e24aa", "#3949ab", "#1e88e5", "#00acc1", "#00897b", "#43a047", "#7cb342", "#c0ca33", "#fdd835", "#ffb300", "#fb8c00", "#f4511e", "#6d4c41", "#757575", "#546e7a" ],
+            [ "#d32f2f", "#c2185b", "#7b1fa2", "#303f9f", "#1976d2", "#0097a7", "#00796b", "#388e3c", "#689f38", "#afb42b", "#fbc02d", "#ffa000", "#f57c00", "#e64a19", "#5d4037", "#616161", "#455a64" ],
+            [ "#c62828", "#ad1457", "#6a1b9a", "#283593", "#1565c0", "#00838f", "#00695c", "#2e7d32", "#558b2f", "#9e9d24", "#f9a825", "#ff8f00", "#ef6c00", "#d84315", "#4e342e", "#424242", "#37474f" ],
+            [ "#b71c1c", "#880e4f", "#4a148c", "#1a237e", "#0d47a1", "#006064", "#004d40", "#1b5e20", "#33691e", "#827717", "#f57f17", "#ff6f00", "#e65100", "#bf360c", "#3e2723", "#212121", "#263238" ],
+        ];
+    }
 
     // Value
     if (obj.options.value) {
         el.value = obj.options.value;
+    }
+
+    if (el.tagName == 'INPUT') {
+        el.classList.add('jcolor-input');
     }
 
     // Table container
@@ -34670,22 +37909,22 @@ jSuites.color = (function(el, options) {
     table.setAttribute('cellpadding', '7');
     table.setAttribute('cellspacing', '0');
 
-    for (var i = 0; i < colors.length; i++) {
+    for (var j = 0; j < obj.options.palette.length; j++) {
         var tr = document.createElement('tr');
-        for (var j = 0; j < colors[i].length; j++) {
+        for (var i = 0; i < obj.options.palette[j].length; i++) {
             var td = document.createElement('td');
-            td.style.backgroundColor = colors[i][j];
-            td.setAttribute('data-value', colors[i][j]);
+            td.style.backgroundColor = obj.options.palette[j][i];
+            td.setAttribute('data-value', obj.options.palette[j][i]);
             td.innerHTML = '';
             tr.appendChild(td);
 
             // Selected color
-            if (obj.options.value == colors[i][j]) {
+            if (obj.options.value == obj.options.palette[j][i]) {
                 td.classList.add('jcolor-selected');
             }
 
             // Possible values
-            obj.values[colors[i][j]] = td;
+            obj.values[obj.options.palette[j][i]] = td;
         }
         table.appendChild(tr);
     }
@@ -34711,7 +37950,7 @@ jSuites.color = (function(el, options) {
             if (jSuites.getWindowWidth() < 800) {
                 content.style.top = '';
                 content.classList.add('jcolor-fullscreen');
-                jSuites.slideBottom(content, 1);
+                jSuites.animation.slideBottom(content, 1);
                 backdrop.style.display = 'block';
             } else {
                 if (content.classList.contains('jcolor-fullscreen')) {
@@ -34721,10 +37960,20 @@ jSuites.color = (function(el, options) {
 
                 const rect = el.getBoundingClientRect();
 
-                if (window.innerHeight < rect.bottom + rectContent.height) {
-                    content.style.top = -1 * (rectContent.height + rect.height + 2) + 'px';
+                if (obj.options.position) {
+                    content.style.position = 'fixed';
+                    if (window.innerHeight < rect.bottom + rectContent.height) {
+                        content.style.top = (rect.top - (rectContent.height + 2)) + 'px';
+                    } else {
+                        content.style.top = (rect.top + rect.height + 2) + 'px';
+                    }
+                    content.style.left = rect.left + 'px';
                 } else {
-                    content.style.top = '2px';
+                    if (window.innerHeight < rect.bottom + rectContent.height) {
+                        content.style.top = -1 * (rectContent.height + rect.height + 2) + 'px';
+                    } else {
+                        content.style.top = '2px';
+                    }
                 }
             }
 
@@ -34766,7 +38015,9 @@ jSuites.color = (function(el, options) {
         }
 
         // Mark cell as selected
-        obj.values[color].classList.add('jcolor-selected');
+        if (obj.values[color]) {
+            obj.values[color].classList.add('jcolor-selected');
+        }
 
         // Onchange
         if (typeof(obj.options.onchange) == 'function') {
@@ -34815,7 +38066,7 @@ jSuites.color = (function(el, options) {
     // Close controller
     document.addEventListener("mousedown", function(e) {
         if (jSuites.color.current) {
-            var element = jSuites.getElement(e.target, 'jcolor');
+            var element = jSuites.findElement(e.target, 'jcolor');
             if (! element) {
                 jSuites.color.current.close();
             }
@@ -34882,34 +38133,37 @@ jSuites.contextmenu = (function(el, options) {
             // Create items
             obj.create(items);
         }
+
         // Coordinates
-        if (e.target) {
-            var x = e.clientX;
-            var y = e.clientY;
-        } else {
-            var x = e.x;
-            var y = e.y;
-        }
-
-        el.classList.add('jcontextmenu-focus');
-        el.focus();
-
-        const rect = el.getBoundingClientRect();
-
-        if (window.innerHeight < y + rect.height) {
-            el.style.top = (y - rect.height) + 'px';
-        } else {
-            el.style.top = y + 'px';
-        }
-
-        if (window.innerWidth < x + rect.width) {
-            if (x - rect.width > 0) {
-                el.style.left = (x - rect.width) + 'px';
+        if ((obj.options.items && obj.options.items.length > 0) || el.children.length) {
+            if (e.target) {
+                var x = e.clientX;
+                var y = e.clientY;
             } else {
-                el.style.left = '10px';
+                var x = e.x;
+                var y = e.y;
             }
-        } else {
-            el.style.left = x + 'px';
+
+            el.classList.add('jcontextmenu-focus');
+            el.focus();
+
+            const rect = el.getBoundingClientRect();
+
+            if (window.innerHeight < y + rect.height) {
+                el.style.top = (y - rect.height) + 'px';
+            } else {
+                el.style.top = y + 'px';
+            }
+
+            if (window.innerWidth < x + rect.width) {
+                if (x - rect.width > 0) {
+                    el.style.left = (x - rect.width) + 'px';
+                } else {
+                    el.style.left = '10px';
+                }
+            } else {
+                el.style.left = x + 'px';
+            }
         }
     }
 
@@ -34932,7 +38186,7 @@ jSuites.contextmenu = (function(el, options) {
 
         // Append items
         for (var i = 0; i < items.length; i++) {
-            if (items[i].type && items[i].type == 'line') {
+            if (items[i].type && (items[i].type == 'line' || items[i].type == 'divisor')) {
                 var itemContainer = document.createElement('hr');
             } else {
                 var itemContainer = document.createElement('div');
@@ -34967,19 +38221,36 @@ jSuites.contextmenu = (function(el, options) {
         });
     }
 
+    // Create items
+    if (obj.options.items) {
+        obj.create(obj.options.items);
+    }
+
     el.addEventListener('blur', function(e) {
         setTimeout(function() {
             obj.close();
         }, 120);
     });
 
-    window.addEventListener("mousewheel", function() {
-        obj.close();
-    });
+    if (! jSuites.contextmenu.hasEvents) {
+        window.addEventListener("mousewheel", function() {
+            obj.close();
+        });
 
-    // Create items
-    if (obj.options.items) {
-        obj.create(obj.options.items);
+        document.addEventListener("contextmenu", function(e) {
+            var id = jSuites.contextmenu.getElement(e.target);
+            if (id) {
+                var element = document.querySelector('#' + id);
+                if (! element) {
+                    console.error('JSUITES: Contextmenu id not found');
+                } else {
+                    element.contextmenu.open(e);
+                    e.preventDefault();
+                }
+            }
+        });
+
+        jSuites.contextmenu.hasEvents = true;
     }
 
     el.contextmenu = obj;
@@ -35005,168 +38276,6 @@ jSuites.contextmenu.getElement = function(element) {
     return foundId;
 }
 
-document.addEventListener("contextmenu", function(e) {
-    var id = jSuites.contextmenu.getElement(e.target);
-    if (id) {
-        var element = document.querySelector('#' + id);
-        if (! element) {
-            console.error('JSUITES: Contextmenu id not found');
-        } else {
-            element.contextmenu.open(e);
-            e.preventDefault();
-        }
-    }
-});
-
-/**
- * Dialog v1.0.1
- * Author: paul.hodel@gmail.com
- * https://github.com/paulhodel/jtools
- */
- 
-jSuites.dialog = (function() {
-    var obj = {};
-    obj.options = {};
-
-    var dialog = document.createElement('div');
-    dialog.setAttribute('tabindex', '901');
-    dialog.className = 'jdialog';
-    dialog.id = 'dialog';
-
-    var dialogHeader = document.createElement('div');
-    dialogHeader.className = 'jdialog-header';
-
-    var dialogTitle = document.createElement('div');
-    dialogTitle.className = 'jdialog-title';
-    dialogHeader.appendChild(dialogTitle);
-
-    var dialogMessage = document.createElement('div');
-    dialogMessage.className = 'jdialog-message';
-    dialogHeader.appendChild(dialogMessage);
-
-    var dialogFooter = document.createElement('div');
-    dialogFooter.className = 'jdialog-footer';
-
-    var dialogContainer = document.createElement('div');
-    dialogContainer.className = 'jdialog-container';
-    dialogContainer.appendChild(dialogHeader);
-    dialogContainer.appendChild(dialogFooter);
-
-    // Confirm
-    var dialogConfirm = document.createElement('div');
-    var dialogConfirmButton = document.createElement('input');
-    dialogConfirmButton.value = obj.options.confirmLabel;
-    dialogConfirmButton.type = 'button';
-    dialogConfirmButton.onclick = function() {
-        if (typeof(obj.options.onconfirm) == 'function') {
-            obj.options.onconfirm();
-        }
-        obj.close();
-    };
-    dialogConfirm.appendChild(dialogConfirmButton);
-    dialogFooter.appendChild(dialogConfirm);
-
-    // Cancel
-    var dialogCancel = document.createElement('div');
-    var dialogCancelButton = document.createElement('input');
-    dialogCancelButton.value = obj.options.cancelLabel;
-    dialogCancelButton.type = 'button';
-    dialogCancelButton.onclick = function() {
-        if (typeof(obj.options.oncancel) == 'function') {
-            obj.options.oncancel();
-        }
-        obj.close();
-    }
-    dialogCancel.appendChild(dialogCancelButton);
-    dialogFooter.appendChild(dialogCancel);
-
-    // Dialog
-    dialog.appendChild(dialogContainer);
-
-    obj.open = function(options) {
-        obj.options = options;
-
-        if (obj.options.title) {
-            dialogTitle.innerHTML = obj.options.title;
-        }
-
-        if (obj.options.message) {
-            dialogMessage.innerHTML = obj.options.message;
-        }
-
-        if (! obj.options.confirmLabel) {
-            obj.options.confirmLabel = 'OK';
-        }
-        dialogConfirmButton.value = obj.options.confirmLabel;
-
-        if (! obj.options.cancelLabel) {
-            obj.options.cancelLabel = 'Cancel';
-        }
-        dialogCancelButton.value = obj.options.cancelLabel;
-
-        if (obj.options.type == 'confirm') {
-            dialogCancelButton.parentNode.style.display = '';
-        } else {
-            dialogCancelButton.parentNode.style.display = 'none';
-        }
-
-        // Append element to the app
-        dialog.style.opacity = 100;
-
-        // Append to the page
-        if (jSuites.el) {
-            jSuites.el.appendChild(dialog);
-        } else {
-            document.body.appendChild(dialog);
-        }
-
-        // Focus
-        dialog.focus();
-
-        // Show
-        setTimeout(function() {
-            dialogContainer.style.opacity = 100;
-        }, 0);
-    };
-
-    obj.close = function() {
-        dialog.style.opacity = 0;
-        dialogContainer.style.opacity = 0;
-        setTimeout(function() {
-            dialog.remove();
-        }, 100);
-    };
-
-    return obj;
-})();
-
-jSuites.confirm = (function(message, onconfirm) {
-    if (jSuites.getWindowWidth() < 800) {
-        jSuites.dialog.open({
-            type: 'confirm',
-            message: message,
-            title: 'Confirmation',
-            onconfirm: onconfirm,
-        });
-    } else {
-        if (confirm(message)) {
-            onconfirm();
-        }
-    }
-});
-
-jSuites.alert = function(message) {
-    if (jSuites.getWindowWidth() < 800) {
-        jSuites.dialog.open({
-            title:'Alert',
-            message:message,
-        });
-    } else {
-        alert(message);
-    }
-}
-
-
 jSuites.dropdown = (function(el, options) {
     var obj = {};
     obj.options = {};
@@ -35184,17 +38293,23 @@ jSuites.dropdown = (function(el, options) {
         data: [],
         multiple: false,
         autocomplete: false,
+        remoteSearch: false,
+        lazyLoading: false,
         type: null,
         width: null,
+        maxWidth: null,
         opened: false,
         value: null,
         placeholder: '',
+        newOptions: false,
         position: false,
         onchange: null,
         onload: null,
         onopen: null,
         onclose: null,
+        onfocus: null,
         onblur: null,
+        oninsert: null,
     };
 
     // Loop through our object
@@ -35211,10 +38326,20 @@ jSuites.dropdown = (function(el, options) {
         jSuites.dropdown.current = null;
     }
 
+    // Force autocomplete search
+    if (obj.options.remoteSearch == true) {
+        obj.options.autocomplete = true;
+    }
+
     // Containers
     obj.items = [];
     obj.groups = [];
-    obj.selected = [];
+    obj.value = [];
+
+    // Search options
+    obj.search = '';
+    obj.results = null;
+    obj.numOfItems = 0;
 
     // Create dropdown
     el.classList.add('jdropdown');
@@ -35244,12 +38369,22 @@ jSuites.dropdown = (function(el, options) {
     containerHeader.className = 'jdropdown-container-header';
 
     // Header
-    var header = document.createElement('input');
-    header.className = 'jdropdown-header';
+    obj.header = document.createElement('input');
+    obj.header.className = 'jdropdown-header';
+    obj.header.setAttribute('autocomplete', 'off');
+    if (typeof(obj.options.onfocus) == 'function') {
+        obj.header.onfocus = function() {
+            obj.options.onfocus(el);
+        }
+    }
     if (typeof(obj.options.onblur) == 'function') {
-        header.onblur = function() {
+        obj.header.onblur = function() {
             obj.options.onblur(el);
         }
+    }
+    
+    if (obj.options.newOptions == true) {
+        obj.header.classList.add('jdropdown-add');
     }
 
     // Container
@@ -35265,6 +38400,15 @@ jSuites.dropdown = (function(el, options) {
     closeButton.className = 'jdropdown-close';
     closeButton.innerHTML = 'Done';
 
+    // Reset button
+    var resetButton  = document.createElement('div');
+    resetButton.className = 'jdropdown-reset';
+    resetButton.innerHTML = 'x';
+    resetButton.onclick = function() {
+        obj.reset();
+        obj.close();
+    }
+
     // Create backdrop
     var backdrop  = document.createElement('div');
     backdrop.className = 'jdropdown-backdrop';
@@ -35275,23 +38419,22 @@ jSuites.dropdown = (function(el, options) {
 
         // Handler
         var keyTimer = null;
-        header.addEventListener('keyup', function(e) {
-            if (keyTimer) {
-                clearTimeout(keyTimer);
-            }
-            keyTimer = setTimeout(function() {
-                obj.find(header.value);
-                keyTimer = null;
-            }, 500);
+        obj.header.addEventListener('keyup', function(e) {
+            if (! keyTimer) {
+                if (obj.search != obj.header.value.trim()) {
+                    keyTimer = setTimeout(function() {
+                        obj.find(obj.header.value.trim());
+                        keyTimer = null;
+                    }, 400);
+                }
 
-            if (! el.classList.contains('jdropdown-focus')) {
-                if (e.which > 65) {
+                if (! el.classList.contains('jdropdown-focus')) {
                     obj.open();
                 }
             }
         });
     } else {
-        header.setAttribute('readonly', 'readonly');
+        obj.header.setAttribute('readonly', 'readonly');
     }
 
     // Place holder
@@ -35300,26 +38443,35 @@ jSuites.dropdown = (function(el, options) {
     }
 
     if (obj.options.placeholder) {
-        header.setAttribute('placeholder', obj.options.placeholder);
+        obj.header.setAttribute('placeholder', obj.options.placeholder);
     }
 
     // Append elements
-    containerHeader.appendChild(header);
+    containerHeader.appendChild(obj.header);
     if (obj.options.type == 'searchbar') {
         containerHeader.appendChild(closeButton);
     } else {
         container.appendChild(closeButton);
+    }
+    if (! obj.options.type || obj.options.type == 'default') {
+        //containerHeader.appendChild(resetButton);
     }
     container.appendChild(content);
     el.appendChild(containerHeader);
     el.appendChild(container);
     el.appendChild(backdrop);
 
+    var filter = function(a) {
+        return a.filter(function(v) {
+            return v;
+        });
+    }
+
     /**
      * Init dropdown
      */
     obj.init = function() {
-        if (obj.options.url) {
+        if (obj.options.url && ! obj.options.data.length) {
             jSuites.ajax({
                 url: obj.options.url,
                 method: 'GET',
@@ -35340,15 +38492,21 @@ jSuites.dropdown = (function(el, options) {
                 }
             });
         } else {
+            var data = [];
+            if (obj.options.data.length) {
+                for (var j = 0; j < obj.options.data.length; j++) {
+                    data.push(obj.options.data[j]); 
+                }
+            }
             // Set data
-            obj.setData();
+            obj.setData(data);
             // Set value
             if (obj.options.value != null) {
                 obj.setValue(obj.options.value);
             }
             // Onload
             if (typeof(obj.options.onload) == 'function') {
-                obj.options.onload(el, obj, data);
+                obj.options.onload(el, obj, obj.options.data);
             }
         }
 
@@ -35376,16 +38534,77 @@ jSuites.dropdown = (function(el, options) {
     }
 
     /**
+     * Add a new item
+     */
+    obj.add = function(title) {
+        if (! title) {
+            var current = obj.options.autocomplete == true ? obj.header.value : '';
+            var title = prompt('Text', current);
+            if (! title) {
+                return false;
+            }
+        }
+
+        // Create new item
+        var item = {
+            value: jSuites.guid(),
+            text: title,
+        };
+
+        // Add item to the main list
+        obj.options.data.push(item);
+
+        var newItem = obj.createItem(item);
+
+        // Append DOM to the list
+        content.appendChild(newItem.element);
+
+        // Callback
+        if (typeof(obj.options.oninsert) == 'function') {
+            obj.options.oninsert(obj, newItem, item)
+        }
+
+        // Show content
+        if (content.style.display == 'none') {
+            content.style.display = '';
+        }
+
+        return item;
+    }
+
+    /**
      * Create a new item
      */
-    obj.createItem = function(data) {
+    obj.createItem = function(data, group) {
+        var text = data.text || '';
+        if (! text && data.name) {
+            text = data.name;
+        }
+        if (! text.trim()) {
+            text = '&nbsp;';
+        }
+        var value = data.value || '';
+        if (! value && data.id) {
+            value = data.id;
+        }
         // Create item
         var item = {};
         item.element = document.createElement('div');
         item.element.className = 'jdropdown-item';
-        item.value = data.id;
-        item.text = data.name;
-        item.textLowerCase = '' + data.name.toLowerCase();
+        item.element.indexValue = obj.items.length;
+        item.value = value;
+        item.text = text;
+        item.textLowerCase = item.text.toLowerCase();
+
+        // Id
+        if (data.id) {
+            item.element.setAttribute('id', data.id);
+        }
+
+        // Group reference
+        if (group) {
+            item.group = group;
+        }
 
         // Image
         if (data.image) {
@@ -35396,12 +38615,17 @@ jSuites.dropdown = (function(el, options) {
                image.classList.add('jdropdown-image-small');
             }
             item.element.appendChild(image);
+        } else if (data.color) {
+            var color = document.createElement('div');
+            color.className = 'jdropdown-color';
+            color.style.backgroundColor = data.color;
+            item.element.appendChild(color);
         }
 
         // Set content
         var node = document.createElement('div');
         node.className = 'jdropdown-description';
-        node.innerHTML = data.name;
+        node.innerHTML = text || '&nbsp;';
 
         // Title
         if (data.title) {
@@ -35411,47 +38635,33 @@ jSuites.dropdown = (function(el, options) {
             node.appendChild(title);
         }
 
+        // Value
+        if (obj.value && obj.value[data.value]) {
+            item.element.classList.add('jdropdown-selected');
+            item.selected = true;
+        }
+
+        // Keep DOM accessible
+        obj.items.push(item);
+
         // Add node to item
         item.element.appendChild(node);
 
         return item;
     }
 
-    obj.setData = function(data) {
-        // Update data
-        if (data) {
-            obj.options.data = data;
-        }
-
-        // Data
-        var data = obj.options.data;
-
-        // Remove content from the DOM
-        container.removeChild(content);
-
-        // Make sure the content container is blank
-        content.innerHTML = '';
-
-        // Reset
-        obj.reset();
-
-        // Reset items
-        obj.items = [];
-
-        // Helpers
-        var items = [];
-        var groups = [];
-
+    obj.appendData = function(data) {
         // Create elements
         if (data.length) {
+            // Reset counter
+            obj.numOfItems = 0;
+
+            // Helpers
+            var items = [];
+            var groups = [];
+
             // Prepare data
             for (var i = 0; i < data.length; i++) {
-                // Compatibility
-                if (typeof(data[i]) != 'object') {
-                    // Correct format
-                    obj.options.data[i] = data[i] = { id: data[i], name: data[i] };
-                }
-
                 // Process groups
                 if (data[i].group) {
                     if (! groups[data[i].group]) {
@@ -35484,224 +38694,305 @@ jSuites.dropdown = (function(el, options) {
                     var groupContent = document.createElement('div');
                     groupContent.className = 'jdropdown-group-items';
                     for (var j = 0; j < groups[groupNames[i]].length; j++) {
-                        var item = obj.createItem(data[groups[groupNames[i]][j]]);
-                        groupContent.appendChild(item.element);
-                        // Items
-                        obj.items.push(item);
+                        var item = obj.createItem(data[groups[groupNames[i]][j]], group);
+
+                        if (obj.options.lazyLoading == false || obj.numOfItems < 200) {
+                            groupContent.appendChild(item.element);
+                            obj.numOfItems++;
+                        }
                     }
                     // Group itens
                     group.appendChild(groupName);
                     group.appendChild(groupArrow);
                     group.appendChild(groupContent);
-                    content.appendChild(group);
+                    // Keep group DOM
+                    obj.groups.push(group);
+                    // Only add to the screen if children on the group
+                    if (groupContent.children.length > 0) {
+                        // Add DOM to the content
+                        content.appendChild(group);
+                    }
                 }
             }
 
             if (items.length) {
                 for (var i = 0; i < items.length; i++) {
                     var item = obj.createItem(data[items[i]]);
-                    obj.items.push(item);
-                    content.appendChild(item.element);
+                    if (obj.options.lazyLoading == false || obj.numOfItems < 200) {
+                        content.appendChild(item.element);
+                        obj.numOfItems++;
+                    }
+                }
+            }
+        }
+    }
+
+    obj.setData = function(data) {
+        // Prepare data
+        if (data.length) {
+            for (var i = 0; i < data.length; i++) {
+                // Compatibility
+                if (typeof(data[i]) != 'object') {
+                    // Correct format
+                    data[i] = {
+                        value: data[i],
+                        text: data[i]
+                    }
                 }
             }
 
-            // Create the Indexes
-            for (var i = 0; i < obj.items.length; i++) {
-                obj.items[i].element.setAttribute('data-index', i);
+            // Make sure the content container is blank
+            content.innerHTML = '';
+
+            // Reset
+            obj.reset();
+
+            // Reset items
+            obj.items = [];
+
+            // Append data
+            obj.appendData(data);
+        }
+
+        // Update data
+        obj.options.data = data;
+    }
+
+    /**
+     * Get position of the item
+     */
+    obj.getPosition = function(value) {
+        for (var i = 0; i < obj.items.length; i++) {
+            if (obj.items[i].value == value) {
+                return i;
             }
         }
 
-        // Re-insert the content to the container
-        container.appendChild(content);
+        return 0;
     }
 
+    /**
+     * Get dropdown current text
+     */
     obj.getText = function(asArray) {
-        // Result
-        var result = [];
-        // Append options
-        for (var i = 0; i < obj.selected.length; i++) {
-            if (obj.items[obj.selected[i]]) {
-                result.push(obj.items[obj.selected[i]].text);
-            }
+        var v = [];
+        var k = Object.keys(obj.value);
+        for (var i = 0; i < k.length; i++) {
+            v.push(obj.value[k[i]]);
         }
-
         if (asArray) {
-            return result;
+            return v;
         } else {
-            return result.join('; ');
+            return v.join('; ');
         }
     }
 
+    /**
+     * Get dropdown current value
+     */
     obj.getValue = function(asArray) {
-        // Result
-        var result = [];
-        // Append options
-        for (var i = 0; i < obj.selected.length; i++) {
-            if (obj.items[obj.selected[i]]) {
-                result.push(obj.items[obj.selected[i]].value);
-            }
-        }
-
         if (asArray) {
-            return result;
+            return Object.keys(obj.value);
         } else {
-            return result.join(';');
+            return Object.keys(obj.value).join(';');
         }
     }
 
     obj.setValue = function(value) {
-        // Remove values
-        for (var i = 0; i < obj.selected.length; i++) {
-            obj.items[obj.selected[i]].element.classList.remove('jdropdown-selected')
+        var setValue = function(item, value) {
+            if (obj.items[item].value == value) {
+                if (obj.items[item].element) {
+                    obj.items[item].element.classList.add('jdropdown-selected');
+                }
+                obj.items[item].selected = true;
+
+                // Push to the values container
+                obj.value[value] = obj.items[item].text;
+            }
+        }
+
+        // Old value
+        var oldValue = obj.getValue();
+
+        // Remove selected
+        for (var i = 0; i < obj.items.length; i++) {
+            if (obj.items[i].selected == true) {
+                if (obj.items[i].element) {
+                    obj.items[i].element.classList.remove('jdropdown-selected')
+                }
+                obj.items[i].selected = null;
+            }
         } 
 
-        // Reset selected
-        obj.selected = [];
+        // Reset
+        obj.value = [];
 
         // Set values
         if (value != null) {
-            if (Array.isArray(value)) {
+            if (! Array.isArray(value)) {
                 for (var i = 0; i < obj.items.length; i++) {
-                    for (var j = 0; j < value.length; j++) {
-                        if (obj.items[i].value == value[j]) {
-                            // Keep index of the selected item
-                            obj.selected.push(i);
-                            // Visual selection
-                            obj.items[i].element.classList.add('jdropdown-selected');
-                        }
-                    }
+                    setValue(i, value);
                 }
             } else {
                 for (var i = 0; i < obj.items.length; i++) {
-                    if (obj.items[i].value == value) {
-                        // Keep index of the selected item
-                        obj.selected.push(i);
-                        // Visual selection
-                        obj.items[i].element.classList.add('jdropdown-selected');
+                    for (var j = 0; j < value.length; j++) {
+                        setValue(i, value[j]);
                     }
                 }
             }
         }
 
-        // Update labels
-        obj.updateLabel();
+        obj.header.value = obj.getText();
+
+        // Events
+        if (typeof(obj.options.onchange) == 'function') {
+            obj.options.onchange(el, null, oldValue, obj.getValue());
+        }
     }
 
+    obj.resetSelected = function() {
+        obj.setValue(null);
+    } 
+
     obj.selectIndex = function(index) {
+        // Make sure is a number
+        var index = parseInt(index);
+
         // Only select those existing elements
         if (obj.items && obj.items[index]) {
-            var index = index = parseInt(index);
             // Current selection
             var oldValue = obj.getValue();
-            var oldLabel = obj.getText();
 
-            // Remove cursor style
-            if (obj.currentIndex != null) {
-                obj.items[obj.currentIndex].element.classList.remove('jdropdown-cursor');
-            }
-            // Set cursor style
-            obj.items[index].element.classList.add('jdropdown-cursor');
+            // Reset cursor to a new position
+            obj.setCursor(index, false);
 
-            // Update cursor position
-            obj.currentIndex = index;
-
-            // Focus behaviour
+            // Behaviour
             if (! obj.options.multiple) {
-                // Unselect option
-                if (obj.items[index].element.classList.contains('jdropdown-selected')) {
-                    // Reset selected
-                    obj.resetSelected();
+                // Update value
+                if (! obj.value[obj.items[index].value]) {
+                    obj.setValue(obj.items[index].value);
                 } else {
-                    // Reset selected
-                    obj.resetSelected();
-                    // Update selected item
-                    obj.items[index].element.classList.add('jdropdown-selected');
-                    // Add to the selected list
-                    obj.selected.push(index);
-                    // Close
-                    obj.close();
+                    obj.setValue(null);
                 }
+                obj.close();
             } else {
                 // Toggle option
-                if (obj.items[index].element.classList.contains('jdropdown-selected')) {
+                if (obj.items[index].selected) {
                     obj.items[index].element.classList.remove('jdropdown-selected');
+                    obj.items[index].selected = false;
                     // Remove from selected list
-                    var indexToRemove = obj.selected.indexOf(index);
-                    // Remove select
-                    obj.selected.splice(indexToRemove, 1);
+                    delete obj.value[obj.items[index].value];
                 } else {
                     // Select element
                     obj.items[index].element.classList.add('jdropdown-selected');
+                    obj.items[index].selected = true;
                     // Add to the selected list
-                    obj.selected.push(index);
+                    obj.value[obj.items[index].value] = obj.items[index].text;
                 }
 
                 // Update labels for multiple dropdown
                 if (! obj.options.autocomplete) {
-                    obj.updateLabel();
+                    obj.header.value = obj.getText();
                 }
-            }
 
-            // Current selection
-            var newValue = obj.getValue();
-            var newLabel = obj.getText();
-
-            // Events
-            if (typeof(obj.options.onchange) == 'function') {
-                obj.options.onchange(el, index, oldValue, newValue, oldLabel, newLabel);
+                // Events
+                if (typeof(obj.options.onchange) == 'function') {
+                    obj.options.onchange(el, index, oldValue, obj.getValue());
+                }
             }
         }
     }
 
     obj.selectItem = function(item) {
         if (jSuites.dropdown.current) {
-            var index = item.getAttribute('data-index');
-            if (index != null) {
-                obj.selectIndex(index);
-            }
+            obj.selectIndex(item.indexValue);
         }
     }
 
     obj.find = function(str) {
+        if (obj.search == str.trim()) {
+            return false;
+        }
+
+        // Results
+        obj.numOfItems = 0;
+
+        // Search term
+        obj.search = str;
+
         // Force lowercase
-        var str = str ? str.toLowerCase() : null;
+        var str = str ? str.toLowerCase() : '';
 
-        // Append options
-        for (var i = 0; i < obj.items.length; i++) {
-            if (str == null || obj.items[i].textLowerCase.indexOf(str) != -1) {
-                obj.items[i].element.style.display = '';
-            } else {
-                if (obj.selected.indexOf(i) == -1) {
-                    obj.items[i].element.style.display = 'none';
+        // Remove current items in the remote search
+        if (obj.options.remoteSearch == true) {
+            obj.currentIndex = null;
+            obj.results = null;
+            jSuites.ajax({
+                url: obj.options.url + '?q=' + str,
+                method: 'GET',
+                dataType: 'json',
+                success: function(result) {
+                    // Reset items
+                    obj.items = [];
+                    content.innerHTML = '';
+                    obj.appendData(result);
+
+                    if (! result.length) {
+                        content.style.display = 'none';
+                    } else {
+                        content.style.display = '';
+                    }
+                }
+            });
+        } else {
+            // Reset search
+            obj.results = [];
+
+            // Append options
+            for (var i = 0; i < obj.items.length; i++) {
+                if (str == null || obj.items[i].textLowerCase.indexOf(str) != -1 || obj.value[obj.items[i].value] != undefined) {
+                    obj.results.push(obj.items[i]);
+
+                    if (obj.items[i].group && obj.items[i].group.children[2].children[0]) {
+                        // Remove all nodes
+                        while (obj.items[i].group.children[2].children[0]) {
+                            obj.items[i].group.children[2].removeChild(obj.items[i].group.children[2].children[0]);
+                        }
+                    }
+                }
+            }
+
+            // Remove all nodes
+            while (content.children[0]) {
+                content.removeChild(content.children[0]);
+            }
+
+            // Show 200 items at once
+            var number = obj.results.length || 0;
+
+            // Lazyloading
+            if (obj.options.lazyLoading == true && number > 200) {
+                number = 200;
+            }
+
+            for (var i = 0; i < number; i++) {
+                if (obj.results[i].group) {
+                    if (! obj.results[i].group.parentNode) {
+                        content.appendChild(obj.results[i].group);
+                    }
+                    obj.results[i].group.children[2].appendChild(obj.results[i].element);
                 } else {
-                    obj.items[i].element.style.display = '';
+                    content.appendChild(obj.results[i].element);
                 }
+                obj.numOfItems++;
             }
-        }
 
-        var numVisibleItems = function(items) {
-            var visible = 0;
-            for (var j = 0; j < items.length; j++) {
-                if (items[j].style.display != 'none') {
-                    visible++;
-                }
-            }
-            return visible;
-        }
-
-        // Hide groups
-        /*for (var i = 0; i < obj.groups.length; i++) {
-            if (numVisibleItems(obj.groups[i].querySelectorAll('.jdropdown-item'))) {
-                obj.groups[i].children[0].style.display = '';
+            if (! obj.results.length) {
+                content.style.display = 'none';
             } else {
-                obj.groups[i].children[0].style.display = 'none';
+                content.style.display = '';
             }
-        }*/
-    }
-
-    obj.updateLabel = function() {
-        // Update label
-        header.value = obj.getText();
+        }
     }
 
     obj.open = function() {
@@ -35720,22 +39011,24 @@ jSuites.dropdown = (function(el, options) {
             // Animation
             if (jSuites.getWindowWidth() < 800) {
                 if (obj.options.type == null || obj.options.type == 'picker') {
-                    jSuites.slideBottom(container, 1);
+                    jSuites.animation.slideBottom(container, 1);
                 }
             }
 
             // Filter
             if (obj.options.autocomplete == true) {
-                // Redo search
-                obj.find();
-                // Clear search field
-                header.value = '';
-                header.focus();
+                obj.header.value = obj.search;
+                obj.header.focus();
             }
 
             // Set cursor for the first or first selected element
-            var cursor = (obj.selected && obj.selected[0]) ? obj.selected[0] : 0;
-            obj.updateCursor(cursor);
+            var k = Object.keys(obj.value);
+            if (k[0]) {
+                var cursor = obj.getPosition(k[0]);
+                if (cursor) {
+                    obj.setCursor(cursor);
+                }
+            }
 
             // Container Size
             if (! obj.options.type || obj.options.type == 'default') {
@@ -35763,6 +39056,16 @@ jSuites.dropdown = (function(el, options) {
                 }
 
                 container.style.minWidth = rect.width + 'px';
+
+                if (obj.options.maxWidth) {
+                    container.style.maxWidth = obj.options.maxWidth;
+                }
+
+                if (! obj.items.length && obj.options.autocomplete == true) {
+                    content.style.display = 'none';
+                } else {
+                    content.style.display = '';
+                }
             }
         }
 
@@ -35777,16 +39080,16 @@ jSuites.dropdown = (function(el, options) {
             // Remove controller
             jSuites.dropdown.current = null
             // Remove cursor
-            obj.resetCursor();
+            obj.setCursor();
             // Update labels
-            obj.updateLabel();
+            obj.header.value = obj.getText();
             // Events
             if (! ignoreEvents && typeof(obj.options.onclose) == 'function') {
                 obj.options.onclose(el);
             }
             // Blur
-            if (header.blur) {
-                header.blur();
+            if (obj.header.blur) {
+                obj.header.blur();
             }
             // Remove focus
             el.classList.remove('jdropdown-focus');
@@ -35796,71 +39099,47 @@ jSuites.dropdown = (function(el, options) {
     }
 
     /**
-     * Update position cursor
+     * Set cursor
      */
-    obj.updateCursor = function(index) {
-        // Set new cursor
-        if (obj.items && obj.items[index] && obj.items[index].element) {
-            // Reset cursor
-            obj.resetCursor();
-
-            // Set new cursor
-            obj.items[index].element.classList.add('jdropdown-cursor');
-
-            // Update position
-            obj.currentIndex = parseInt(index);
-    
-            // Update scroll to the cursor element
-            var container = content.scrollTop;
-            var element = obj.items[obj.currentIndex].element;
-            content.scrollTop = element.offsetTop - element.scrollTop + element.clientTop - 95;
-        }
-    }
-
-    /**
-     * Reset cursor
-     */
-    obj.resetCursor = function() {
+    obj.setCursor = function(index, setPosition) {
         // Remove current cursor
         if (obj.currentIndex != null) {
             // Remove visual cursor
             if (obj.items && obj.items[obj.currentIndex]) {
                 obj.items[obj.currentIndex].element.classList.remove('jdropdown-cursor');
             }
-            // Reset cursor
+        }
+
+        if (index == undefined) {
             obj.currentIndex = null;
+        } else {
+            parseInt(index);
+
+            obj.items[index].element.classList.add('jdropdown-cursor');
+            obj.currentIndex = index;
+
+            // Update scroll to the cursor element
+            if (setPosition !== false && obj.items[obj.currentIndex].element) {
+                var container = content.scrollTop;
+                var element = obj.items[obj.currentIndex].element;
+                content.scrollTop = element.offsetTop - element.scrollTop + element.clientTop - 95;
+            }
         }
     }
 
-    /**
-     * Reset cursor
-     */
-    obj.resetSelected = function() {
-        // Unselected all
-        if (obj.selected) {
-            // Remove visual selection
-            for (var i = 0; i < obj.selected.length; i++) {
-                if (obj.items[obj.selected[i]]) {
-                    obj.items[obj.selected[i]].element.classList.remove('jdropdown-selected');
-                }
-            }
-            // Reset current selected items
-            obj.selected = [];
-        }
-    }
+    // Compatibility
+    obj.resetCursor = obj.setCursor;
+    obj.updateCursor = obj.setCursor;
 
     /**
      * Reset cursor and selected items
      */
     obj.reset = function() {
         // Reset cursor
-        obj.resetCursor();
+        obj.setCursor();
 
         // Reset selected
-        obj.resetSelected();
-
-        // Update labels
-        obj.updateLabel();
+        obj.setValue(null);
     }
 
     /**
@@ -35869,7 +39148,7 @@ jSuites.dropdown = (function(el, options) {
     obj.firstVisible = function() {
         var newIndex = null;
         for (var i = 0; i < obj.items.length; i++) {
-            if (obj.items[i].element.style.display != 'none') {
+            if (obj.items && obj.items[i] && obj.items[i].element.parentNode && obj.items[i].element.style.display != 'none') {
                 newIndex = i;
                 break;
             }
@@ -35879,7 +39158,7 @@ jSuites.dropdown = (function(el, options) {
             return false;
         }
 
-        obj.updateCursor(newIndex);
+        obj.setCursor(newIndex);
     }
 
     /**
@@ -35888,7 +39167,7 @@ jSuites.dropdown = (function(el, options) {
     obj.first = function() {
         var newIndex = null;
         for (var i = obj.currentIndex - 1; i >= 0; i--) {
-            if (obj.items[i].element.style.display != 'none') {
+            if (obj.items && obj.items[i] && obj.items[i].element.parentNode && obj.items[i].element.style.display != 'none') {
                 newIndex = i;
             }
         }
@@ -35897,13 +39176,13 @@ jSuites.dropdown = (function(el, options) {
             return false;
         }
 
-        obj.updateCursor(newIndex);
+        obj.setCursor(newIndex);
     }
 
     obj.last = function() {
         var newIndex = null;
         for (var i = obj.currentIndex + 1; i < obj.items.length; i++) {
-            if (obj.items[i].element.style.display != 'none') {
+            if (obj.items && obj.items[i] && obj.items[i].element.parentNode && obj.items[i].element.style.display != 'none') {
                 newIndex = i;
             }
         }
@@ -35912,13 +39191,13 @@ jSuites.dropdown = (function(el, options) {
             return false;
         }
 
-        obj.updateCursor(newIndex);
+        obj.setCursor(newIndex);
     }
 
     obj.next = function() {
         var newIndex = null;
         for (var i = obj.currentIndex + 1; i < obj.items.length; i++) {
-            if (obj.items[i].element.style.display != 'none') {
+            if (obj.items && obj.items[i] && obj.items[i].element.parentNode) {
                 newIndex = i;
                 break;
             }
@@ -35928,13 +39207,13 @@ jSuites.dropdown = (function(el, options) {
             return false;
         }
 
-        obj.updateCursor(newIndex);
+        obj.setCursor(newIndex);
     }
 
     obj.prev = function() {
         var newIndex = null;
         for (var i = obj.currentIndex - 1; i >= 0; i--) {
-            if (obj.items[i].element.style.display != 'none') {
+            if (obj.items && obj.items[i] && obj.items[i].element.parentNode) {
                 newIndex = i;
                 break;
             }
@@ -35944,7 +39223,48 @@ jSuites.dropdown = (function(el, options) {
             return false;
         }
 
-        obj.updateCursor(newIndex);
+        obj.setCursor(newIndex);
+    }
+
+    obj.loadUp = function() {
+        return false;
+    }
+
+    obj.loadDown = function() {
+        var test = false;
+
+        // Search
+        if (obj.results) {
+            var results = obj.results;
+        } else {
+            var results = obj.items;
+        }
+
+        if (results.length > obj.numOfItems) {
+            var numberOfItems = obj.numOfItems;
+            var number = results.length - numberOfItems;
+            if (number > 200) {
+                number = 200;
+            }
+
+            for (var i = numberOfItems; i < numberOfItems + number; i++) {
+                if (results[i].group) {
+                    if (! results[i].group.parentNode) {
+                        content.appendChild(results[i].group);
+                    }
+                    results[i].group.children[2].appendChild(results[i].element);
+                } else {
+                    content.appendChild(results[i].element);
+                }
+
+                obj.numOfItems++;
+            }
+
+            // New item added
+            test = true;
+        }
+
+        return test;
     }
 
     if (! jSuites.dropdown.hasEvents) {
@@ -35956,6 +39276,14 @@ jSuites.dropdown = (function(el, options) {
         document.addEventListener('keydown', jSuites.dropdown.onkeydown);
 
         jSuites.dropdown.hasEvents = true;
+    }
+
+    // Lazyloading
+    if (obj.options.lazyLoading == true) {
+        jSuites.lazyLoading(content, {
+            loadUp: obj.loadUp,
+            loadDown: obj.loadDown,
+        });
     }
 
     // Start dropdown
@@ -35970,12 +39298,32 @@ jSuites.dropdown = (function(el, options) {
 jSuites.dropdown.hasEvents = false;
 
 jSuites.dropdown.mouseup = function(e) {
-    var element = jSuites.getElement(e.target, 'jdropdown');
+    var element = jSuites.findElement(e.target, 'jdropdown');
     if (element) {
         var dropdown = element.dropdown;
         if (e.target.classList.contains('jdropdown-header')) {
             if (element.classList.contains('jdropdown-focus') && element.classList.contains('jdropdown-default')) {
-                dropdown.close();
+                var rect = element.getBoundingClientRect();
+
+                if (e.changedTouches && e.changedTouches[0]) {
+                    var x = e.changedTouches[0].clientX;
+                    var y = e.changedTouches[0].clientY;
+                } else {
+                    var x = e.clientX;
+                    var y = e.clientY;
+                }
+
+                if (rect.width - (x - rect.left) < 30) {
+                    if (e.target.classList.contains('jdropdown-add')) {
+                        dropdown.add();
+                    } else {
+                        dropdown.close();
+                    }
+                } else {
+                    if (dropdown.options.autocomplete == false) {
+                        dropdown.close();
+                    }
+                }
             } else {
                 dropdown.open();
             }
@@ -36001,13 +39349,12 @@ jSuites.dropdown.mouseup = function(e) {
         } else if (e.target.classList.contains('jdropdown-item')) {
             dropdown.selectItem(e.target);
         } else if (e.target.classList.contains('jdropdown-image')) {
-            dropdown.selectIndex(e.target.parentNode.getAttribute('data-index'));
+            dropdown.selectItem(e.target.parentNode);
         } else if (e.target.classList.contains('jdropdown-description')) {
-            dropdown.selectIndex(e.target.parentNode.getAttribute('data-index'));
+            dropdown.selectItem(e.target.parentNode);
         } else if (e.target.classList.contains('jdropdown-title')) {
-            dropdown.selectIndex(e.target.parentNode.parentNode.getAttribute('data-index'));
+            dropdown.selectItem(e.target.parentNode.parentNode);
         } else if (e.target.classList.contains('jdropdown-close') || e.target.classList.contains('jdropdown-backdrop')) {
-            // Close
             dropdown.close();
         }
 
@@ -36020,7 +39367,6 @@ jSuites.dropdown.mouseup = function(e) {
     }
 }
 
-
 // Keydown controls
 jSuites.dropdown.onkeydown = function(e) {
     if (jSuites.dropdown.current) {
@@ -36029,13 +39375,11 @@ jSuites.dropdown.onkeydown = function(e) {
         // Index
         var index = element.currentIndex;
 
-        if (e.shiftKey) {
-
-        } else {
+        if (! e.shiftKey) {
             if (e.which == 13 || e.which == 27 || e.which == 35 || e.which == 36 || e.which == 38 || e.which == 40) {
                 // Move cursor
                 if (e.which == 13) {
-                    element.selectIndex(index)
+                    element.selectIndex(index);
                 } else if (e.which == 38) {
                     if (index == null) {
                         element.firstVisible();
@@ -36045,7 +39389,7 @@ jSuites.dropdown.onkeydown = function(e) {
                 } else if (e.which == 40) {
                     if (index == null) {
                         element.firstVisible();
-                    } else if (index + 1 < element.options.data.length) {
+                    } else if (index + 1 < element.items.length) {
                         element.next();
                     }
                 } else if (e.which == 36) {
@@ -36091,15 +39435,15 @@ jSuites.dropdown.extractFromDom = function(el, options) {
             if (el.children[j].tagName == 'OPTGROUP') {
                 for (var i = 0; i < el.children[j].children.length; i++) {
                     options.data.push({
-                        id: el.children[j].children[i].value,
-                        name: el.children[j].children[i].innerHTML,
+                        value: el.children[j].children[i].value,
+                        text: el.children[j].children[i].innerHTML,
                         group: el.children[j].getAttribute('label'),
                     });
                 }
             } else {
                 options.data.push({
-                    id: el.children[j].value,
-                    name: el.children[j].innerHTML,
+                    value: el.children[j].value,
+                    text: el.children[j].innerHTML,
                 });
             }
         }
@@ -36146,32 +39490,26 @@ jSuites.editor = (function(el, options) {
         snippet: null,
         // Add toolbar
         toolbar: null,
-        // Max height
-        maxHeight: null,
         // Website parser is to read websites and images from cross domain
         remoteParser: null,
-        // Key from youtube to read properties from URL
-        youtubeKey: null,
-        // User list
-        userSearch: null,
         // Parse URL
         parseURL: false,
         // Accept drop files
-        dropZone: true,
+        dropZone: false,
         dropAsAttachment: false,
-        acceptImages: true,
+        acceptImages: false,
         acceptFiles: false,
         maxFileSize: 5000000, 
-        // Border
+        // Style
         border: true,
         padding: true,
+        maxHeight: null,
         focus: false,
         // Events
         onclick: null,
         onfocus: null,
         onblur: null,
         onload: null,
-        onenter: null,
         onkeyup: null,
         onkeydown: null,
     };
@@ -36193,6 +39531,12 @@ jSuites.editor = (function(el, options) {
     // Make sure element is empty
     el.innerHTML = '';
 
+    if (typeof(obj.options.onclick) == 'function') {
+        el.onclick = function(e) {
+            obj.options.onclick(el, obj, e);
+        }
+    }
+
     // Prepare container
     el.classList.add('jeditor-container');
 
@@ -36208,7 +39552,7 @@ jSuites.editor = (function(el, options) {
 
     // Snippet
     var snippet = document.createElement('div');
-    snippet.className = 'snippet';
+    snippet.className = 'jsnippet';
     snippet.setAttribute('contenteditable', false);
 
     // Toolbar
@@ -36288,7 +39632,7 @@ jSuites.editor = (function(el, options) {
 
         if (data.image) {
             var div = document.createElement('div');
-            div.className = 'snippet-image';
+            div.className = 'jsnippet-image';
             div.setAttribute('data-k', 'image');
             snippet.appendChild(div);
 
@@ -36298,25 +39642,25 @@ jSuites.editor = (function(el, options) {
         }
 
         var div = document.createElement('div');
-        div.className = 'snippet-title';
+        div.className = 'jsnippet-title';
         div.setAttribute('data-k', 'title');
         div.innerHTML = data.title;
         snippet.appendChild(div);
 
         var div = document.createElement('div');
-        div.className = 'snippet-description';
+        div.className = 'jsnippet-description';
         div.setAttribute('data-k', 'description');
         div.innerHTML = data.description;
         snippet.appendChild(div);
 
         var div = document.createElement('div');
-        div.className = 'snippet-host';
+        div.className = 'jsnippet-host';
         div.setAttribute('data-k', 'host');
         div.innerHTML = data.host;
         snippet.appendChild(div);
 
         var div = document.createElement('div');
-        div.className = 'snippet-url';
+        div.className = 'jsnippet-url';
         div.setAttribute('data-k', 'url');
         div.innerHTML = data.url;
         snippet.appendChild(div);
@@ -36327,7 +39671,7 @@ jSuites.editor = (function(el, options) {
     var verifyEditor = function() {
         clearTimeout(editorTimer);
         editorTimer = setTimeout(function() {
-            var snippet = editor.querySelector('.snippet');
+            var snippet = editor.querySelector('.jsnippet');
             var thumbsContainer = el.querySelector('.jeditor-thumbs-container');
 
             if (! snippet && ! thumbsContainer) {
@@ -36350,12 +39694,7 @@ jSuites.editor = (function(el, options) {
                         }
                     } else {
                         var id = jSuites.editor.youtubeParser(url[0]);
-
-                        if (id) {
-                            obj.getYoutube(id);
-                        } else {
-                            obj.getWebsite(url[0]);
-                        }
+                        obj.parseWebsite(url[0], id);
                     }
                 }
             }
@@ -36366,82 +39705,47 @@ jSuites.editor = (function(el, options) {
         verifyEditor();
     }
 
-    /**
-     * Get metadata from a youtube video
-     */
-    obj.getYoutube = function(id) {
-        if (! obj.options.youtubeKey) {
-            console.error('The youtubeKey is not defined');
-        } else {
-            jSuites.ajax({
-                url: 'https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&key=' + obj.options.youtubeKey + '&id=' + id,
-                method: 'GET',
-                dataType: 'json',
-                success: function(result) {
-                    // Only valid elements to be appended
-                    if (result.items && result.items[0]) {
-                        var p = {
-                            title: '',
-                            description: '',
-                            image: '',
-                            host: 'www.youtube.com',
-                            url: 'https://www.youtube.com?watch=' + id,
-                        }
-                        if (result.items[0].snippet.title) {
-                            p.title = result.items[0].snippet.title;
-                        }
-                        if (result.items[0].snippet.description) {
-                            p.description = result.items[0].snippet.description;
-
-                            if (p.description.length > 150) {
-                                p.description = p.description.substr(0, 150) + '...';
-                            }
-                        }
-                        if (result.items[0].snippet.thumbnails.medium.url) {
-                            p.image = result.items[0].snippet.thumbnails.medium.url;
-                        }
-
-                        appendElement(p);
-                    }
-                }
-            });
-        }
-    }
-
-    /**
-     * Get meta information from a website
-     */
-    obj.getWebsite = function(url) {
+    obj.parseWebsite = function(url, youtubeId) {
         if (! obj.options.remoteParser) {
             console.log('The remoteParser is not defined');
         } else {
+            // Youtube definitions
+            if (youtubeId) {
+                var url = 'https://www.youtube.com/watch?v=' + youtubeId;
+            }
+
+            var p = {
+                title: '',
+                description: '',
+                image: '',
+                host: url.split('/')[2],
+                url: url,
+            }
+
             jSuites.ajax({
                 url: obj.options.remoteParser + encodeURI(url.trim()),
                 method: 'GET',
                 dataType: 'json',
                 success: function(result) {
-                    var p = {
-                        title: '',
-                        description: '',
-                        image: '',
-                        host: url,
-                        url: url,
-                    }
-
+                    // Get title
                     if (result.title) {
                         p.title = result.title;
                     }
+                    // Description
                     if (result.description) {
                         p.description = result.description;
                     }
+                    // Image
                     if (result.image) {
                         p.image = result.image;
                     } else if (result['og:image']) {
                         p.image = result['og:image'];
                     }
+                    // Host
                     if (result.host) {
                         p.host = result.host;
                     }
+                    // Url
                     if (result.url) {
                         p.url = result.url;
                     }
@@ -36457,7 +39761,11 @@ jSuites.editor = (function(el, options) {
      */
     obj.setData = function(html) {
         editor.innerHTML = html;
-        cursor();
+        jSuites.editor.setCursor(editor, true);
+    }
+
+    obj.getText = function() {
+        return editor.innerText;
     }
 
     /**
@@ -36725,9 +40033,9 @@ jSuites.editor = (function(el, options) {
                 editorAction = true;
             }
         } else { 
-            if (e.target.classList.contains('snippet')) {
+            if (e.target.classList.contains('jsnippet')) {
                 close(e.target);
-            } else if (e.target.parentNode.classList.contains('snippet')) {
+            } else if (e.target.parentNode.classList.contains('jsnippet')) {
                 close(e.target.parentNode);
             }
 
@@ -36781,7 +40089,7 @@ jSuites.editor = (function(el, options) {
             if (! newHeight) {
                 if (editorAction.d == 's-resize' || editorAction.d == 'se-resize' || editorAction.d == 'sw-resize') {
                     if (! e.shiftKey) {
-                        editorAction.e.style.height = editorAction.h + (e.clientY - editorAction.y);
+                        editorAction.e.style.height = editorAction.h + (e.clientY - editorAction.y) + 'px';
                     }
                 }
             }
@@ -36794,7 +40102,7 @@ jSuites.editor = (function(el, options) {
         }
 
         if (typeof(obj.options.onkeyup) == 'function') { 
-            obj.options.onkeyup(e, el);
+            obj.options.onkeyup(el, obj, e);
         }
     }
 
@@ -36805,14 +40113,8 @@ jSuites.editor = (function(el, options) {
             verifyEditor();
         }
 
-        // Closable
-        if (typeof(obj.options.onenter) == 'function' && e.which == 13) {
-            var data = obj.getData();
-            obj.options.onenter(obj, el, data, e);
-        }
-
         if (typeof(obj.options.onkeydown) == 'function') { 
-            obj.options.onkeydown(e, el);
+            obj.options.onkeydown(el, obj, e);
         }
     }
 
@@ -36834,23 +40136,25 @@ jSuites.editor = (function(el, options) {
             // Paste text
             text = text.split('\r\n');
             var str = '';
-            if (e.target.nodeName == 'DIV' && ! e.target.classList.contains('jeditor')) {
+            if (e.target.nodeName == 'DIV' && e.target.classList.contains('jeditor')) {
                 for (var i = 0; i < text.length; i++) {
+                    var tmp = document.createElement('div');
                     if (text[i]) {
-                        str += text[i] + "<br>\r\n";
+                        tmp.innerHTML = text[i];
+                    } else {
+                        tmp.innerHTML = '<br/>';
                     }
+                    e.target.appendChild(tmp);
                 }
             } else {
                 for (var i = 0; i < text.length; i++) {
                     if (text[i]) {
-                        str += '<div>' + text[i] + '</div>';
-                    } else {
-                        str += '<div><br></div>';
+                        str += '<div>' + text[i] + "</div>\r\n";
                     }
                 }
+                // Insert text
+                document.execCommand('insertHtml', false, str);
             }
-            // Insert text
-            document.execCommand('insertHtml', false, str);
 
             // Extra images from the paste
             if (obj.options.acceptImages == true) {
@@ -36921,12 +40225,12 @@ jSuites.editor = (function(el, options) {
         }
     }
 
-    var editorBlur = function() {
-        obj.options.onblur(obj, el, obj.getData());
+    var editorBlur = function(e) {
+        obj.options.onblur(el, obj, e);
     }
 
-    var editorFocus = function() {
-        obj.options.onfocus(obj, el, obj.getData());
+    var editorFocus = function(e) {
+        obj.options.onfocus(el, obj, e);
     }
 
     editor.addEventListener('mouseup', editorMouseUp);
@@ -36952,7 +40256,7 @@ jSuites.editor = (function(el, options) {
 
     // Onload
     if (typeof(obj.options.onload) == 'function') {
-        obj.options.onload(el, editor);
+        obj.options.onload(el, obj, editor);
     }
 
     // Set value to the editor
@@ -36973,35 +40277,11 @@ jSuites.editor = (function(el, options) {
 
     // Add toolbar
     if (obj.options.toolbar) {
-        for (var i = 0; i < obj.options.toolbar.length; i++) {
-            if (obj.options.toolbar[i].icon) {
-                var item = document.createElement('div');
-                item.style.userSelect = 'none';
-                var itemIcon = document.createElement('i');
-                itemIcon.className = 'material-icons';
-                itemIcon.innerHTML = obj.options.toolbar[i].icon;
-                itemIcon.onclick = (function (a) {
-                    var b = a;
-                    return function () {
-                        obj.options.toolbar[b].onclick(el, obj, this)
-                    };
-                })(i);
-                item.appendChild(itemIcon);
-                toolbar.appendChild(item);
-            } else {
-                if (obj.options.toolbar[i].type == 'divisor') {
-                    var item = document.createElement('div');
-                    item.className = 'jeditor-toolbar-divisor';
-                    toolbar.appendChild(item);
-                } else if (obj.options.toolbar[i].type == 'button') {
-                    var item = document.createElement('div');
-                    item.classList.add('jeditor-toolbar-button');
-                    item.innerHTML = obj.options.toolbar[i].value;
-                    toolbar.appendChild(item);
-                }
-            }
-        }
-
+        // Create toolbar
+        jSuites.toolbar(toolbar, {
+            items: obj.options.toolbar
+        });
+        // Append to the DOM
         el.appendChild(toolbar);
     }
 
@@ -37060,13 +40340,13 @@ jSuites.editor.youtubeParser = function(url) {
 jSuites.editor.getDefaultToolbar = function() { 
     return [
         {
-            icon:'undo',
+            content: 'undo',
             onclick: function() {
                 document.execCommand('undo');
             }
         },
         {
-            icon:'redo',
+            content: 'redo',
             onclick: function() {
                 document.execCommand('redo');
             }
@@ -37075,7 +40355,7 @@ jSuites.editor.getDefaultToolbar = function() {
             type:'divisor'
         },
         {
-            icon:'format_bold',
+            content: 'format_bold',
             onclick: function(a,b,c) {
                 document.execCommand('bold');
 
@@ -37087,7 +40367,7 @@ jSuites.editor.getDefaultToolbar = function() {
             }
         },
         {
-            icon:'format_italic',
+            content: 'format_italic',
             onclick: function(a,b,c) {
                 document.execCommand('italic');
 
@@ -37099,7 +40379,7 @@ jSuites.editor.getDefaultToolbar = function() {
             }
         },
         {
-            icon:'format_underline',
+            content: 'format_underline',
             onclick: function(a,b,c) {
                 document.execCommand('underline');
 
@@ -37114,7 +40394,7 @@ jSuites.editor.getDefaultToolbar = function() {
             type:'divisor'
         },
         {
-            icon:'format_list_bulleted',
+            content: 'format_list_bulleted',
             onclick: function(a,b,c) {
                 document.execCommand('insertUnorderedList');
 
@@ -37126,7 +40406,7 @@ jSuites.editor.getDefaultToolbar = function() {
             }
         },
         {
-            icon:'format_list_numbered',
+            content: 'format_list_numbered',
             onclick: function(a,b,c) {
                 document.execCommand('insertOrderedList');
 
@@ -37138,7 +40418,7 @@ jSuites.editor.getDefaultToolbar = function() {
             }
         },
         {
-            icon:'format_indent_increase',
+            content: 'format_indent_increase',
             onclick: function(a,b,c) {
                 document.execCommand('indent', true, null);
 
@@ -37150,18 +40430,30 @@ jSuites.editor.getDefaultToolbar = function() {
             }
         },
         {
-            icon:'format_indent_decrease',
-            onclick: function(a,b,c) {
+            content: 'format_indent_decrease',
+            onclick: function() {
                 document.execCommand('outdent');
 
                 if (document.queryCommandState("outdent")) {
-                    c.classList.add('selected');
+                    this.classList.add('selected');
                 } else {
-                    c.classList.remove('selected');
+                    this.classList.remove('selected');
+                }
+            }
+        }/*,
+        {
+            icon: ['format_align_left', 'format_align_right', 'format_align_center'],
+            onclick: function() {
+                document.execCommand('justifyCenter');
+
+                if (document.queryCommandState("justifyCenter")) {
+                    this.classList.add('selected');
+                } else {
+                    this.classList.remove('selected');
                 }
             }
         }
-        /*{
+        {
             type:'select',
             items: ['Verdana','Arial','Courier New'],
             onchange: function() {
@@ -37237,283 +40529,91 @@ jSuites.editor.getDefaultToolbar = function() {
 }
 
 
-jSuites.image = (function(el, options) {
+jSuites.files = (function(element) {
+    if (! element) {
+        console.error('No element defined in the arguments of your method');
+    }
+
     var obj = {};
-    obj.options = {};
-
-    // Default configuration
-    var defaults = {
-        minWidth: false,
-        onchange: null,
-        singleFile: true,
-        remoteParser: null,
-        text:{
-            extensionNotAllowed:'The extension is not allowed',
-            imageTooSmall:'The resolution is too low, try a image with a better resolution. width > 800px',
-        }
-    };
-
-    // Loop through our object
-    for (var property in defaults) {
-        if (options && options.hasOwnProperty(property)) {
-            obj.options[property] = options[property];
-        } else {
-            obj.options[property] = defaults[property];
-        }
+    obj.files = [];
+    obj.get = function() {
+        return obj.files;
     }
+    obj.set = function() {
+        // Get attachments
+        var files = element.querySelectorAll('.jfile');
 
-    // Upload icon
-    el.classList.add('jupload');
+        if (files.length > 0) {
+            var data = [];
+            for (var i = 0; i < files.length; i++) {
+                var file = {};
 
-    // Add image
-    obj.addImage = function(file) {
-        if (! file.date) {
-            file.date = '';
-        }
-        var img = document.createElement('img');
-        img.setAttribute('data-date', file.lastmodified ? file.lastmodified : file.date);
-        img.setAttribute('data-name', file.name);
-        img.setAttribute('data-size', file.size);
-        img.setAttribute('data-small', file.small ? file.small : '');
-        img.setAttribute('data-cover', file.cover ? 1 : 0);
-        img.setAttribute('data-extension', file.extension);
-        img.setAttribute('src', file.file);
-        img.className = 'jfile';
-        img.style.width = '100%';
+                var src = files[i].getAttribute('src');
 
-        return img;
-    }
-
-    // Add image
-    obj.addImages = function(files) {
-        if (obj.options.singleFile == true) {
-            el.innerHTML = '';
-        }
-
-        for (var i = 0; i < files.length; i++) {
-            el.appendChild(obj.addImage(files[i]));
-        }
-    }
-
-    obj.addFromFile = function(file) {
-        var type = file.type.split('/');
-        if (type[0] == 'image') {
-            if (obj.options.singleFile == true) {
-                el.innerHTML = '';
-            }
-
-            var imageFile = new FileReader();
-            imageFile.addEventListener("load", function (v) {
-
-                var img = new Image();
-
-                img.onload = function onload() {
-                    var canvas = document.createElement('canvas');
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-
-                    var ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                    var data = {
-                        file: canvas.toDataURL(),
-                        extension: file.name.substr(file.name.lastIndexOf('.') + 1),
-                        name: file.name,
-                        size: file.size,
-                        lastmodified: file.lastModified,
+                if (files[i].classList.contains('jremove')) {
+                    file.remove = 1;
+                } else {
+                    if (src.substr(0,4) == 'data') {
+                        file.content = src.substr(src.indexOf(',') + 1);
+                        file.extension = files[i].getAttribute('data-extension');
+                    } else {
+                        file.file = src;
+                        file.extension = files[i].getAttribute('data-extension');
+                        if (! file.extension) {
+                            file.extension =  src.substr(src.lastIndexOf('.') + 1);
+                        }
+                        if (obj.files[file.file]) {
+                            file.content = obj.files[file.file];
+                        }
                     }
-                    var newImage = obj.addImage(data);
-                    el.appendChild(newImage);
 
-                    // Onchange
-                    if (typeof(obj.options.onchange) == 'function') {
-                        obj.options.onchange(newImage);
+                    // Optional file information
+                    if (files[i].getAttribute('data-name')) {
+                        file.name = files[i].getAttribute('data-name');
                     }
-                };
-
-                img.src = v.srcElement.result;
-            });
-
-            imageFile.readAsDataURL(file);
-        } else {
-            alert(text.extentionNotAllowed);
-        }
-    }
-
-    obj.addFromUrl = function(src) {
-        if (src.substr(0,4) != 'data' && ! obj.options.remoteParser) {
-            console.error('remoteParser not defined in your initialization');
-        } else {
-            // This is to process cross domain images
-            if (src.substr(0,4) == 'data') {
-                var extension = src.split(';')
-                extension = extension[0].split('/');
-                extension = extension[1];
-            } else {
-                var extension = src.substr(src.lastIndexOf('.') + 1);
-                // Work for cross browsers
-                src = obj.options.remoteParser + src;
-            }
-
-            var img = new Image();
-
-            img.onload = function onload() {
-                var canvas = document.createElement('canvas');
-                canvas.width = img.width;
-                canvas.height = img.height;
-
-                var ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                canvas.toBlob(function(blob) {
-                    var data = {
-                        file: window.URL.createObjectURL(blob),
-                        extension: extension
+                    if (files[i].getAttribute('data-file')) {
+                        file.file = files[i].getAttribute('data-file');
                     }
-                    var newImage = obj.addImage(data);
-                    el.appendChild(newImage);
-
-                    // Keep base64 ready to go
-                    var content = canvas.toDataURL();
-                    jSuites.files[data.file] = content.substr(content.indexOf(',') + 1);
-
-                    // Onchange
-                    if (typeof(obj.options.onchange) == 'function') {
-                        obj.options.onchange(newImage);
+                    if (files[i].getAttribute('data-size')) {
+                        file.size = files[i].getAttribute('data-size');
                     }
-                });
-            };
-
-            img.src = src;
-        }
-    }
-
-    var attachmentInput = document.createElement('input');
-    attachmentInput.type = 'file';
-    attachmentInput.setAttribute('accept', 'image/*');
-    attachmentInput.onchange = function() {
-        for (var i = 0; i < this.files.length; i++) {
-            obj.addFromFile(this.files[i]);
-        }
-    }
-
-    el.addEventListener("dblclick", function(e) {
-        jSuites.click(attachmentInput);
-    });
-
-    el.addEventListener('dragenter', function(e) {
-        el.style.border = '1px dashed #000';
-    });
-
-    el.addEventListener('dragleave', function(e) {
-        el.style.border = '1px solid #eee';
-    });
-
-    el.addEventListener('dragstop', function(e) {
-        el.style.border = '1px solid #eee';
-    });
-
-    el.addEventListener('dragover', function(e) {
-        e.preventDefault();
-    });
-
-    el.addEventListener('drop', function(e) {
-        e.preventDefault();  
-        e.stopPropagation();
-
-
-        var html = (e.originalEvent || e).dataTransfer.getData('text/html');
-        var file = (e.originalEvent || e).dataTransfer.files;
-
-        if (file.length) {
-            for (var i = 0; i < e.dataTransfer.files.length; i++) {
-                obj.addFromFile(e.dataTransfer.files[i]);
-            }
-        } else if (html) {
-            if (obj.options.singleFile == true) {
-                el.innerHTML = '';
-            }
-
-            // Create temp element
-            var div = document.createElement('div');
-            div.innerHTML = html;
-
-            // Extract images
-            var img = div.querySelectorAll('img');
-
-            if (img.length) {
-                for (var i = 0; i < img.length; i++) {
-                    obj.addFromUrl(img[i].src);
+                    if (files[i].getAttribute('data-date')) {
+                        file.date = files[i].getAttribute('data-date');
+                    }
+                    if (files[i].getAttribute('data-cover')) {
+                        file.cover = files[i].getAttribute('data-cover');
+                    }
                 }
+                data[i] = file;
             }
+
+            return data;
         }
+    }
 
-        el.style.border = '1px solid #eee';
-
-        return false;
-    });
-
-    el.image = obj;
+    obj.set();
 
     return obj;
 });
 
-/**
- * (c) jLoading
- * https://github.com/paulhodel/jtools
- *
- * @author: Paul Hodel <paul.hodel@gmail.com>
- * @description: Page loading spin
- */
-
-jSuites.loading = (function() {
-    var obj = {};
-
-    var loading = document.createElement('div');
-    loading.className = 'jloading';
-
-    obj.show = function() {
-        document.body.appendChild(loading);
-    };
-
-    obj.hide = function() {
-        document.body.removeChild(loading);
-    };
-
-    return obj;
-})();
-
-/**
- * (c) jLogin
- * https://github.com/paulhodel/jtools
- *
- * @author: Paul Hodel <paul.hodel@gmail.com>
- * @description: Login helper
- */
-
-jSuites.login = (function(el, options) {
+jSuites.form = (function(el, options) {
     var obj = {};
     obj.options = {};
 
     // Default configuration
     var defaults = {
-        url: window.location.href,
-        prepareRequest: null,
-        accessToken: null,
-        deviceToken: null,
-        facebookUrl: null,
-        facebookAuthentication: null,
-        maxHeight: null,
+        url: null,
+        message: 'Are you sure? There are unsaved information in your form',
+        ignore: false,
+        currentHash: null,
+        submitButton:null,
+        validations: null,
         onload: null,
-        onsuccess: null,
-        onerror: null,
-        message: null,
-        logo: null,
-        newProfile: false,
-        newProfileUrl: false,
-        newProfileLogin: false,
-        fullscreen: false,
-        newPasswordValidation: null,
+        onbeforesave: null,
+        onsave: null,
+        onerror: function(el, message) {
+            jSuites.alert(message);
+        }
     };
 
     // Loop through our object
@@ -37525,578 +40625,397 @@ jSuites.login = (function(el, options) {
         }
     }
 
-    // Message console container
-    if (! obj.options.message) {
-        var messageElement = document.querySelector('.message');
-        if (messageElement) {
-            obj.options.message = messageElement;
+    // Validations
+    if (! obj.options.validations) {
+        obj.options.validations = {};
+    }
+
+    // submitButton
+    if (obj.options.submitButton && obj.options.url) {
+        obj.options.submitButton.onclick = function() {
+            obj.save();
         }
     }
 
-    // Action
-    var action = null;
-
-    // Container
-    var container = document.createElement('form');
-    el.appendChild(container);
-
-    // Logo
-    var divLogo = document.createElement('div');
-    divLogo.className = 'jlogin-logo'
-    container.appendChild(divLogo);
-
-    if (obj.options.logo) {
-        var logo = document.createElement('img');
-        logo.src = obj.options.logo;
-        divLogo.appendChild(logo);
-    }
-
-    // Code
-    var labelCode = document.createElement('label');
-    labelCode.innerHTML = 'Please enter here the code received';
-    var inputCode = document.createElement('input');
-    inputCode.type = 'number';
-    inputCode.id = 'code';
-    inputCode.setAttribute('maxlength', 6);
-    var divCode = document.createElement('div');
-    divCode.appendChild(labelCode);
-    divCode.appendChild(inputCode);
-
-    // Hash
-    var inputHash = document.createElement('input');
-    inputHash.type = 'hidden';
-    inputHash.name = 'h';
-    var divHash = document.createElement('div');
-    divHash.appendChild(inputHash);
-
-    // Recovery
-    var inputRecovery = document.createElement('input');
-    inputRecovery.type = 'hidden';
-    inputRecovery.name = 'recovery';
-    inputRecovery.value = '1';
-    var divRecovery = document.createElement('div');
-    divRecovery.appendChild(inputRecovery);
-
-    // Login
-    var labelLogin = document.createElement('label');
-    labelLogin.innerHTML = 'Login';
-    var inputLogin = document.createElement('input');
-    inputLogin.type = 'text';
-    inputLogin.name = 'login';
-    inputLogin.setAttribute('autocomplete', 'off');
-    inputLogin.onkeyup = function() {
-        this.value = this.value.toLowerCase().replace(/[^a-zA-Z0-9_+]+/gi, '');
-    } 
-    var divLogin = document.createElement('div');
-    divLogin.appendChild(labelLogin);
-    divLogin.appendChild(inputLogin);
-
-    // Name
-    var labelName = document.createElement('label');
-    labelName.innerHTML = 'Name';
-    var inputName = document.createElement('input');
-    inputName.type = 'text';
-    inputName.name = 'name';
-    var divName = document.createElement('div');
-    divName.appendChild(labelName);
-    divName.appendChild(inputName);
-
-    // Email
-    var labelUsername = document.createElement('label');
-    labelUsername.innerHTML = 'E-mail';
-    var inputUsername = document.createElement('input');
-    inputUsername.type = 'text';
-    inputUsername.name = 'username';
-    inputUsername.setAttribute('autocomplete', 'new-username');
-    var divUsername = document.createElement('div');
-    divUsername.appendChild(labelUsername);
-    divUsername.appendChild(inputUsername);
-
-    // Password
-    var labelPassword = document.createElement('label');
-    labelPassword.innerHTML = 'New password';
-    var inputPassword = document.createElement('input');
-    inputPassword.type = 'password';
-    inputPassword.name = 'password';
-    inputPassword.setAttribute('autocomplete', 'new-password');
-    var divPassword = document.createElement('div');
-    divPassword.appendChild(labelPassword);
-    divPassword.appendChild(inputPassword);
-    divPassword.onkeydown = function(e) {
-        if (e.keyCode == 13) {
-            obj.execute();
+    if (! obj.options.validations.email) {
+        obj.options.validations.email = function(data) {
+            var reg = new RegExp(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+            return data && reg.test(data) ? true : false; 
         }
     }
 
-    // Repeat password
-    var labelRepeatPassword = document.createElement('label');
-    labelRepeatPassword.innerHTML = 'Repeat the new password';
-    var inputRepeatPassword = document.createElement('input');
-    inputRepeatPassword.type = 'password';
-    inputRepeatPassword.name = 'password';
-    var divRepeatPassword = document.createElement('div');
-    divRepeatPassword.appendChild(labelRepeatPassword);
-    divRepeatPassword.appendChild(inputRepeatPassword);
-
-    // Remember checkbox
-    var labelRemember = document.createElement('label');
-    labelRemember.innerHTML = 'Remember me on this device';
-    var inputRemember = document.createElement('input');
-    inputRemember.type = 'checkbox';
-    inputRemember.name = 'remember';
-    inputRemember.value = '1';
-    labelRemember.appendChild(inputRemember);
-    var divRememberButton = document.createElement('div');
-    divRememberButton.className = 'rememberButton';
-    divRememberButton.appendChild(labelRemember);
-
-    // Login button
-    var actionButton = document.createElement('input');
-    actionButton.type = 'button';
-    actionButton.value = 'Log In';
-    actionButton.onclick = function() {
-        obj.execute();
-    }
-    var divActionButton = document.createElement('div');
-    divActionButton.appendChild(actionButton);
-
-    // Cancel button
-    var cancelButton = document.createElement('div');
-    cancelButton.innerHTML = 'Cancel';
-    cancelButton.className = 'cancelButton';
-    cancelButton.onclick = function() {
-        obj.requestAccess();
-    }
-    var divCancelButton = document.createElement('div');
-    divCancelButton.appendChild(cancelButton);
-
-    // Captcha
-    var labelCaptcha = document.createElement('label');
-    labelCaptcha.innerHTML = 'Please type here the code below';
-    var inputCaptcha = document.createElement('input');
-    inputCaptcha.type = 'text';
-    inputCaptcha.name = 'captcha';
-    var imageCaptcha = document.createElement('img');
-    var divCaptcha = document.createElement('div');
-    divCaptcha.className = 'jlogin-captcha';
-    divCaptcha.appendChild(labelCaptcha);
-    divCaptcha.appendChild(inputCaptcha);
-    divCaptcha.appendChild(imageCaptcha);
-
-    // Facebook
-    var facebookButton = document.createElement('div');
-    facebookButton.innerHTML = 'Login with Facebook';
-    facebookButton.className = 'facebookButton';
-    var divFacebookButton = document.createElement('div');
-    divFacebookButton.appendChild(facebookButton);
-    divFacebookButton.onclick = function() {
-        obj.requestLoginViaFacebook();
-    }
-    // Forgot password
-    var inputRequest = document.createElement('span');
-    inputRequest.innerHTML = 'Request a new password';
-    var divRequestButton = document.createElement('div');
-    divRequestButton.className = 'requestButton';
-    divRequestButton.appendChild(inputRequest);
-    divRequestButton.onclick = function() {
-        obj.requestNewPassword();
-    }
-    // Create a new Profile
-    var inputNewProfile = document.createElement('span');
-    inputNewProfile.innerHTML = 'Create a new profile';
-    var divNewProfileButton = document.createElement('div');
-    divNewProfileButton.className = 'newProfileButton';
-    divNewProfileButton.appendChild(inputNewProfile);
-    divNewProfileButton.onclick = function() {
-        obj.newProfile();
-    }
-
-    el.className = 'jlogin';
-
-    if (obj.options.fullscreen == true) {
-        el.classList.add('jlogin-fullscreen');
-    }
-
-    /** 
-     * Show message
-     */
-    obj.showMessage = function(data) {
-        var message = (typeof(data) == 'object') ? data.message : data;
-
-        if (typeof(obj.options.showMessage) == 'function') {
-            obj.options.showMessage(data);
-        } else {
-            jSuites.alert(data);
+    if (! obj.options.validations.length) {
+        obj.options.validations.length = function(data, element) {
+            var len = element.getAttribute('data-length') || 5;
+            return (data.length >= len) ? true : false;
         }
     }
 
-    /**
-     * New profile
-     */
-    obj.newProfile = function() {
-        container.innerHTML = '';
-        container.appendChild(divLogo);
-        if (obj.options.newProfileLogin) {
-            container.appendChild(divLogin);
+    if (! obj.options.validations.required) {
+        obj.options.validations.required = function(data) {
+            return data.trim() ? true : false;
         }
-        container.appendChild(divName);
-        container.appendChild(divUsername);
-        container.appendChild(divActionButton);
-        if (obj.options.facebookAuthentication == true) {
-            container.appendChild(divFacebookButton);
-        }
-        container.appendChild(divCancelButton);
-
-        // Reset inputs
-        inputLogin.value = '';
-        inputUsername.value = '';
-        inputPassword.value = '';
-
-        // Button
-        actionButton.value = 'Create new profile';
-
-        // Action
-        action = 'newProfile';
     }
 
-    /**
-     * Request the email with the recovery instructions
-     */
-    obj.requestNewPassword = function() {
-        if (Array.prototype.indexOf.call(container.children, divCaptcha) >= 0) {
-            var captcha = true;
-        }
-
-        container.innerHTML = '';
-        container.appendChild(divLogo);
-        container.appendChild(divRecovery);
-        container.appendChild(divUsername);
-        if (captcha) {
-            container.appendChild(divCaptcha);
-        }
-        container.appendChild(divActionButton);
-        container.appendChild(divCancelButton);
-        actionButton.value = 'Request a new password';
-        inputRecovery.value = 1;
-
-        // Action
-        action = 'requestNewPassword';
+    obj.setUrl = function(url) {
+        obj.options.url = url;
     }
 
-    /**
-     * Confirm recovery code
-     */
-    obj.codeConfirmation = function() {
-        container.innerHTML = '';
-        container.appendChild(divLogo);
-        container.appendChild(divHash);
-        container.appendChild(divCode);
-        container.appendChild(divActionButton);
-        container.appendChild(divCancelButton);
-        actionButton.value = 'Confirm code';
-        inputRecovery.value = 2;
-
-        // Action
-        action = 'codeConfirmation';
-    }
-
-    /**
-     * Update my password
-     */
-    obj.changeMyPassword = function(hash) {
-        container.innerHTML = '';
-        container.appendChild(divLogo);
-        container.appendChild(divHash);
-        container.appendChild(divPassword);
-        container.appendChild(divRepeatPassword);
-        container.appendChild(divActionButton);
-        container.appendChild(divCancelButton);
-        actionButton.value = 'Change my password';
-        inputHash.value = hash;
-
-        // Action
-        action = 'changeMyPassword';
-    }
-
-    /**
-     * Request access default method
-     */
-    obj.requestAccess = function() {
-        container.innerHTML = '';
-        container.appendChild(divLogo);
-        container.appendChild(divUsername);
-        container.appendChild(divPassword);
-        container.appendChild(divActionButton);
-        if (obj.options.facebookAuthentication == true) {
-            container.appendChild(divFacebookButton);
-        }
-        container.appendChild(divRequestButton);
-        container.appendChild(divRememberButton);
-        container.appendChild(divRequestButton);
-        if (obj.options.newProfile == true) {
-            container.appendChild(divNewProfileButton);
-        }
-
-        // Button
-        actionButton.value = 'Login';
-
-        // Password
-        inputPassword.value = '';
-
-        // Email persistence
-        if (window.localStorage.getItem('username')) {
-            inputUsername.value = window.localStorage.getItem('username');
-            inputPassword.focus();
-        } else {
-            inputUsername.focus();
-        }
-
-        // Action
-        action = 'requestAccess';
-    }
-
-    /**
-     * Request login via facebook
-     */
-    obj.requestLoginViaFacebook = function() {
-        if (typeof(deviceNotificationToken) == 'undefined') {
-            FB.getLoginStatus(function(response) {
-                if (! response.status || response.status != 'connected') {
-                    FB.login(function(response) {
-                        if (response.authResponse) {
-                            obj.execute({ f:response.authResponse.accessToken });
-                        } else {
-                            obj.showMessage('Not authorized by facebook');
-                        }
-                    }, {scope: 'public_profile,email'});
-                } else {
-                    obj.execute({ f:response.authResponse.accessToken });
-                }
-            }, true);
-        } else {
-            jDestroy = function() {
-                fbLogin.removeEventListener('loadstart', jStart);
-                fbLogin.removeEventListener('loaderror', jError);
-                fbLogin.removeEventListener('exit', jExit);
-                fbLogin.close();
-                fbLogin = null;
-            }
-
-            jStart = function(event) {
-                var url = event.url;
-                if (url.indexOf("access_token") >= 0) {
-                    setTimeout(function(){
-                        var u = url.match(/=(.*?)&/);
-                        if (u[1].length > 32) {
-                            obj.execute({ f:u[1] });
-                        }
-                        jDestroy();
-                   },500);
-                }
-
-                if (url.indexOf("error=access_denied") >= 0) {
-                   setTimeout(jDestroy ,500);
-                   // Not authorized by facebook
-                   obj.showMessage('Not authorized by facebook');
-                }
-            }
-
-            jError = function(event) {
-                jDestroy();
-            }
-        
-            jExit = function(event) {
-                jDestroy();
-            }
-
-            fbLogin = window.open(obj.options.facebookUrl, "_blank", "location=no,closebuttoncaption=Exit,disallowoverscroll=yes,toolbar=no");
-            fbLogin.addEventListener('loadstart', jStart);
-            fbLogin.addEventListener('loaderror', jError);
-            fbLogin.addEventListener('exit', jExit);
-        }
-
-        // Action
-        action = 'requestLoginViaFacebook';
-    }
-
-    // Perform request
-    obj.execute = function(data) {
-        // New profile
-        if (action == 'newProfile') {
-            var pattern = new RegExp(/^([\w-\.]+@([\w-]+\.)+[\w-]{2,4})?$/);
-            if (! inputUsername.value || ! pattern.test(inputUsername.value)) {
-                var message = 'Invalid e-mail address'; 
-            }
-
-            var pattern = new RegExp(/^[a-zA-Z0-9\_\-\.\s+]+$/);
-            if (! inputLogin.value || ! pattern.test(inputLogin.value)) {
-                var message = 'Invalid username, please use only characters and numbers';
-            }
-
-            if (message) {
-                obj.showMessage(message);
-                return false;
-            }
-        } else if (action == 'changeMyPassword') {
-            if (inputPassword.value.length < 3) {
-                var message = 'Password is too short';
-            } else  if (inputPassword.value != inputRepeatPassword.value) {
-                var message = 'Password should match';
-            } else {
-                if (typeof(obj.options.newPasswordValidation) == 'function') {
-                    var val = obj.options.newPasswordValidation(obj, inputPassword.value, inputPassword.value);
-                    if (val != undefined) {
-                        message = val;
-                    }
-                }
-            }
-
-            if (message) {
-                obj.showMessage(message);
-                return false;
-            }
-        }
-
-        // Keep email
-        if (inputUsername.value != '') {
-            window.localStorage.setItem('username', inputUsername.value);
-        }
-
-        // Captcha
-        if (Array.prototype.indexOf.call(container.children, divCaptcha) >= 0) {
-            if (inputCaptcha.value == '') {
-                obj.showMessage('Please enter the captch code below');
-                return false;
-            }
-        }
-
-        // Url
-        var url = obj.options.url;
-
-        // Device token
-        if (obj.options.deviceToken) {
-            url += '?token=' + obj.options.deviceToken;
-        }
-
-        // Callback
-        var onsuccess = function(result) {
-            if (result) {
-                // Successfully response
-                if (result.success == 1) {
-                    // Recovery process
-                    if (action == 'requestNewPassword') {
-                        obj.codeConfirmation();
-                    } else if (action == 'codeConfirmation') {
-                        obj.requestAccess();
-                    } else if (action == 'newProfile') {
-                        obj.requestAccess();
-                        // New profile
-                        result.newProfile = true;
-                    }
-
-                    // Token
-                    if (result.token) {
-                        // Set token
-                        obj.options.accessToken = result.token;
-                        // Save token
-                        window.localStorage.setItem('Access-Token', result.token);
-                    }
-                }
-
-                // Show message
-                if (result.message) {
-                    // Show message
-                    obj.showMessage(result.message)
-                }
-
-                // Request captcha code
-                if (! result.data) {
-                    if (Array.prototype.indexOf.call(container.children, divCaptcha) >= 0) {
-                        divCaptcha.remove();
-                    }
-                } else {
-                    container.insertBefore(divCaptcha, divActionButton);
-                    imageCaptcha.setAttribute('src', 'data:image/png;base64,' + result.data);
-                }
-
-                // Give time to user see the message
-                if (result.hash) {
-                    // Change password
-                    obj.changeMyPassword(result.hash);
-                } else if (result.url) {
-                    // App initialization
-                    if (result.success == 1) {
-                        if (typeof(obj.options.onsuccess) == 'function') {
-                            obj.options.onsuccess(result);
-                        } else {
-                            if (result.message) {
-                                setTimeout(function() { window.location.href = result.url; }, 2000);
-                            } else {
-                                window.location.href = result.url;
-                            }
-                        }
-                    } else {
-                        if (typeof(obj.options.onerror) == 'function') {
-                            obj.options.onerror(result);
-                        }
-                    }
-                }
-            }
-        }
-
-        // Password
-        if (! data) {
-            var data = jSuites.getFormElements(el);
-            // Encode passworfd
-            if (data.password) {
-                data.password = jSuites.login.sha512(data.password);
-            }
-            // Recovery code
-            if (Array.prototype.indexOf.call(container.children, divCode) >= 0 && inputCode.value) {
-                data.h = jSuites.login.sha512(inputCode.value);
-            }
-        }
-
-        // Loading
-        el.classList.add('jlogin-loading');
-
-        // Url
-        var url = (action == 'newProfile' && obj.options.newProfileUrl) ? obj.options.newProfileUrl : obj.options.url;
-
-        // Remote call
+    obj.load = function() {
         jSuites.ajax({
-            url: url,
-            method: 'POST',
+            url: obj.options.url,
+            method: 'GET',
             dataType: 'json',
-            data: data,
-            success: function(result) {
-                // Remove loading
-                el.classList.remove('jlogin-loading');
-                // Callback
-                onsuccess(result);
-            },
-            error: function(result) {
-                // Error
-                el.classList.remove('jlogin-loading');
+            success: function(data) {
+                jSuites.form.setElements(el, data);
 
-                if (typeof(obj.options.onerror) == 'function') {
-                    obj.options.onerror(result);
+                if (typeof(obj.options.onload) == 'function') {
+                    obj.options.onload(el, data);
                 }
             }
         });
     }
 
-    var queryString = window.location.href.split('?');
-    if (queryString[1] && queryString[1].length == 130 && queryString[1].substr(0,2) == 'h=') {
-        obj.changeMyPassword(queryString[1].substr(2));
-    } else {
-        obj.requestAccess();
+    obj.save = function() {
+        var test = obj.validate();
+
+        if (test) {
+            obj.options.onerror(el, test);
+        } else {
+            var data = jSuites.form.getElements(el, true);
+
+            if (typeof(obj.options.onbeforesave) == 'function') {
+                var data = obj.options.onbeforesave(el, data);
+
+                if (data === false) {
+                    console.log('Onbeforesave returned false');
+                    return; 
+                }
+            }
+
+            jSuites.ajax({
+                url: obj.options.url,
+                method: 'POST',
+                dataType: 'json',
+                data: data,
+                success: function(result) {
+                    if (typeof(obj.options.onsave) == 'function') {
+                        obj.options.onsave(el, data, result);
+                    }
+
+                    obj.reset();
+                }
+            });
+        }
     }
+
+    var addError = function(element) {
+        // Add error in the element
+        element.classList.add('error');
+        // Submit button
+        if (obj.options.submitButton) {
+            obj.options.submitButton.setAttribute('disabled', true);
+        }
+        // Return error message
+        var error = element.getAttribute('data-error') || 'There is an error in the form';
+        element.setAttribute('title', error);
+        return error;
+    }
+
+    var delError = function(element) {
+        var error = false;
+        // Remove class from this element
+        element.classList.remove('error');
+        element.removeAttribute('title');
+        // Get elements in the form
+        var elements = el.querySelectorAll("input, select, textarea");
+        // Run all elements 
+        for (var i = 0; i < elements.length; i++) {
+            if (elements[i].getAttribute('data-validation')) {
+                if (elements[i].classList.contains('error')) {
+                    error = true;
+                }
+            }
+        }
+
+        if (obj.options.submitButton) {
+            if (error) {
+                obj.options.submitButton.setAttribute('disabled', true);
+            } else {
+                obj.options.submitButton.removeAttribute('disabled');
+            }
+        }
+    }
+
+    obj.validateElement = function(element) {
+        // Test results
+        var test = false;
+        // Validation
+        var validation = element.getAttribute('data-validation');
+        // Parse
+        if (typeof(obj.options.validations[validation]) == 'function' && ! obj.options.validations[validation](element.value, element)) {
+            // Not passed in the test
+            test = addError(element);
+        } else {
+            if (element.classList.contains('error')) {
+                delError(element);
+            }
+        }
+
+        return test;
+    }
+
+    obj.reset = function() {
+        // Get elements in the form
+        var elements = el.querySelectorAll("input, select, textarea");
+        // Run all elements 
+        for (var i = 0; i < elements.length; i++) {
+            if (elements[i].tagName == 'INPUT' && elements[i].type == 'checkbox') {
+                elements[i].removeAttribute('checked');
+            } else {
+                elements[i].value = '';
+            }
+        }
+    }
+
+    // Run form validation
+    obj.validate = function() {
+        var test = [];
+        // Get elements in the form
+        var elements = el.querySelectorAll("input, select, textarea");
+        // Run all elements 
+        for (var i = 0; i < elements.length; i++) {
+            // Required
+            if (elements[i].getAttribute('data-validation')) {
+                var res = obj.validateElement(elements[i]);
+                if (res) {
+                    test.push(res);
+                }
+            }
+        }
+        if (test.length > 0) {
+            return test.join('<br>');
+        } else {
+            return false;
+        }
+    }
+
+    // Check the form
+    obj.getError = function() {
+        // Validation
+        return obj.validation() ? true : false;
+    }
+
+    // Return the form hash
+    obj.setHash = function() {
+        return obj.getHash(jSuites.form.getElements(el));
+    }
+
+    // Get the form hash
+    obj.getHash = function(str) {
+        var hash = 0, i, chr;
+
+        if (str.length === 0) {
+            return hash;
+        } else {
+            for (i = 0; i < str.length; i++) {
+              chr = str.charCodeAt(i);
+              hash = ((hash << 5) - hash) + chr;
+              hash |= 0;
+            }
+        }
+
+        return hash;
+    }
+
+    // Is there any change in the form since start tracking?
+    obj.isChanged = function() {
+        var hash = obj.setHash();
+        return (obj.options.currentHash != hash);
+    }
+
+    // Restart tracking
+    obj.resetTracker = function() {
+        obj.options.currentHash = obj.setHash();
+        obj.options.ignore = false;
+    }
+
+    obj.reset = function() {
+        obj.options.currentHash = obj.setHash();
+        obj.options.ignore = false;
+    }
+
+    // Ignore flag
+    obj.setIgnore = function(ignoreFlag) {
+        obj.options.ignore = ignoreFlag ? true : false;
+    }
+
+    // Start tracking in one second
+    setTimeout(function() {
+        obj.options.currentHash = obj.setHash();
+    }, 1000);
+
+    // Validations
+    el.addEventListener("keyup", function(e) {
+        if (e.target.getAttribute('data-validation')) {
+            obj.validateElement(e.target);
+        }
+    });
+
+    // Alert
+    if (! jSuites.form.hasEvents) {
+        window.addEventListener("beforeunload", function (e) {
+            if (obj.isChanged() && obj.options.ignore == false) {
+                var confirmationMessage =  obj.options.message? obj.options.message : "\o/";
+
+                if (confirmationMessage) {
+                    if (typeof e == 'undefined') {
+                        e = window.event;
+                    }
+
+                    if (e) {
+                        e.returnValue = confirmationMessage;
+                    }
+
+                    return confirmationMessage;
+                } else {
+                    return void(0);
+                }
+            }
+        });
+
+        jSuites.form.hasEvents = true;
+    }
+
+    el.form = obj;
 
     return obj;
 });
 
-jSuites.login.sha512 = (function(str) {
+// Get form elements
+jSuites.form.getElements = function(el, asArray) {
+    var data = {};
+    var elements = el.querySelectorAll("input, select, textarea");
+
+    for (var i = 0; i < elements.length; i++) {
+        var element = elements[i];
+        var name = element.name;
+        var value = element.value;
+
+        if (name) {
+            if (elements[i].type == 'checkbox' || elements[i].type == 'radio') {
+                value = elements[i].checked;
+            }
+            data[name] = value;
+        }
+    }
+
+    return asArray == true ? data : JSON.stringify(data);
+}
+
+//Get form elements
+jSuites.form.setElements = function(el, data) {
+    var elements = el.querySelectorAll("input, select, textarea");
+
+    for (var i = 0; i < elements.length; i++) {
+        var name = elements[i].getAttribute('name');
+        if (data[name]) {
+            elements[i].value = data[name];
+        }
+    }
+}
+
+// Legacy
+jSuites.tracker = jSuites.form;
+
+jSuites.isNumeric = (function (num) {
+    return !isNaN(num)
+});
+
+jSuites.guid = function() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+}
+
+jSuites.getWindowWidth = function() {
+    var w = window,
+    d = document,
+    e = d.documentElement,
+    g = d.getElementsByTagName('body')[0],
+    x = w.innerWidth || e.clientWidth || g.clientWidth;
+    return x;
+}
+
+jSuites.getWindowHeight = function() {
+    var w = window,
+    d = document,
+    e = d.documentElement,
+    g = d.getElementsByTagName('body')[0],
+    y = w.innerHeight|| e.clientHeight|| g.clientHeight;
+    return  y;
+}
+
+jSuites.getPosition = function(e) {
+    if (e.changedTouches && e.changedTouches[0]) {
+        var x = e.changedTouches[0].pageX;
+        var y = e.changedTouches[0].pageY;
+    } else {
+        var x = (window.Event) ? e.pageX : e.clientX + (document.documentElement.scrollLeft ? document.documentElement.scrollLeft : document.body.scrollLeft);
+        var y = (window.Event) ? e.pageY : e.clientY + (document.documentElement.scrollTop ? document.documentElement.scrollTop : document.body.scrollTop);
+    }
+
+    return [ x, y ];
+}
+
+jSuites.click = function(el) {
+    if (el.click) {
+        el.click();
+    } else {
+        var evt = new MouseEvent('click', {
+            bubbles: true,
+            cancelable: true,
+            view: window
+        });
+        el.dispatchEvent(evt);
+    }
+}
+
+jSuites.findElement = function(element, condition) {
+    var foundElement = false;
+
+    function path (element) {
+        if (element && ! foundElement) {
+            if (typeof(condition) == 'function') {
+                foundElement = condition(element)
+            } else if (typeof(condition) == 'string') {
+                if (element.classList && element.classList.contains(condition)) {
+                    foundElement = element;
+                }
+            }
+        }
+
+        if (element.parentNode && ! foundElement) {
+            path(element.parentNode);
+        }
+    }
+
+    path(element);
+
+    return foundElement;
+}
+
+// Two digits
+jSuites.two = function(value) {
+    value = '' + value;
+    if (value.length == 1) {
+        value = '0' + value;
+    }
+    return value;
+}
+
+jSuites.sha512 = (function(str) {
     function int64(msint_32, lsint_32) {
         this.highOrder = msint_32;
         this.lowOrder = lsint_32;
@@ -38364,13 +41283,344 @@ jSuites.login.sha512 = (function(str) {
     return binb2hex(binarray);
 });
 
-/**
- * (c) jTools Input Mask
- * https://github.com/paulhodel/jtools
- *
- * @author: Paul Hodel <paul.hodel@gmail.com>
- * @description: Input mask
- */
+if (! jSuites.login) {
+    jSuites.login = {};
+    jSuites.login.sha512 = jSuites.sha512;
+}
+
+jSuites.image = (function(el, options) {
+    var obj = {};
+    obj.options = {};
+
+    // Default configuration
+    var defaults = {
+        input: false,
+        minWidth: false,
+        maxWidth: null,
+        maxHeight: null,
+        maxJpegSizeBytes: null, // For example, 350Kb would be 350000
+        onchange: null,
+        singleFile: true,
+        remoteParser: null,
+        text:{
+            extensionNotAllowed:'The extension is not allowed',
+            imageTooSmall:'The resolution is too low, try a image with a better resolution. width > 800px',
+        }
+    };
+
+    // Loop through our object
+    for (var property in defaults) {
+        if (options && options.hasOwnProperty(property)) {
+            obj.options[property] = options[property];
+        } else {
+            obj.options[property] = defaults[property];
+        }
+    }
+
+    // Upload icon
+    el.classList.add('jupload');
+
+    if (obj.options.input == true) {
+        el.classList.add('input');
+    }
+
+    // Add image
+    obj.addImage = function(file) {
+        if (! file.date) {
+            file.date = '';
+        }
+        var img = document.createElement('img');
+        img.setAttribute('data-date', file.lastmodified ? file.lastmodified : file.date);
+        img.setAttribute('data-name', file.name);
+        img.setAttribute('data-size', file.size);
+        img.setAttribute('data-small', file.small ? file.small : '');
+        img.setAttribute('data-cover', file.cover ? 1 : 0);
+        img.setAttribute('data-extension', file.extension);
+        img.setAttribute('src', file.file);
+        img.className = 'jfile';
+        img.style.width = '100%';
+
+        return img;
+    }
+
+    // Add image
+    obj.addImages = function(files) {
+        if (obj.options.singleFile == true) {
+            el.innerHTML = '';
+        }
+
+        for (var i = 0; i < files.length; i++) {
+            el.appendChild(obj.addImage(files[i]));
+        }
+    }
+
+    obj.addFromFile = function(file) {
+        var type = file.type.split('/');
+        if (type[0] == 'image') {
+            if (obj.options.singleFile == true) {
+                el.innerHTML = '';
+            }
+
+            var imageFile = new FileReader();
+            imageFile.addEventListener("load", function (v) {
+
+                var img = new Image();
+
+                img.onload = function onload() {
+                    var canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+
+                    var ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    var data = {
+                        file: obj.getDataURL(canvas, file.type),
+                        extension: file.name.substr(file.name.lastIndexOf('.') + 1),
+                        name: file.name,
+                        size: file.size,
+                        lastmodified: file.lastModified,
+                    }
+                    var newImage = obj.addImage(data);
+                    el.appendChild(newImage);
+
+                    // Onchange
+                    if (typeof(obj.options.onchange) == 'function') {
+                        obj.options.onchange(newImage);
+                    }
+                };
+
+                img.src = v.srcElement.result;
+            });
+
+            imageFile.readAsDataURL(file);
+        } else {
+            alert(text.extentionNotAllowed);
+        }
+    }
+
+    obj.addFromUrl = function(src) {
+        if (src.substr(0,4) != 'data' && ! obj.options.remoteParser) {
+            console.error('remoteParser not defined in your initialization');
+        } else {
+            // This is to process cross domain images
+            if (src.substr(0,4) == 'data') {
+                var extension = src.split(';')
+                extension = extension[0].split('/');
+                extension = extension[1];
+            } else {
+                var extension = src.substr(src.lastIndexOf('.') + 1);
+                // Work for cross browsers
+                src = obj.options.remoteParser + src;
+            }
+
+            var img = new Image();
+
+            img.onload = function onload() {
+                var canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+
+                var ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                canvas.toBlob(function(blob) {
+                    var data = {
+                        file: window.URL.createObjectURL(blob),
+                        extension: extension
+                    }
+                    var newImage = obj.addImage(data);
+                    el.appendChild(newImage);
+
+                    // Keep base64 ready to go
+                    var content = canvas.toDataURL();
+                    jSuites.files[data.file] = content.substr(content.indexOf(',') + 1);
+
+                    // Onchange
+                    if (typeof(obj.options.onchange) == 'function') {
+                        obj.options.onchange(newImage);
+                    }
+                });
+            };
+
+            img.src = src;
+        }
+    }
+
+    obj.getCanvas = function(img) {
+        var canvas = document.createElement('canvas');
+        var r1 = (obj.options.maxWidth  || img.width ) / img.width;
+        var r2 = (obj.options.maxHeight || img.height) / img.height;
+        var r = Math.min(r1, r2, 1);
+        canvas.width = img.width * r;
+        canvas.height = img.height * r;
+        return canvas;
+    }
+
+    obj.getDataURL = function(canvas, type) {
+        var compression = 0.92;
+        var lastContentLength = null;
+        var content = canvas.toDataURL(type, compression);
+        while (obj.options.maxJpegSizeBytes && type === 'image/jpeg' &&
+               content.length > obj.options.maxJpegSizeBytes && content.length !== lastContentLength) {
+            // Apply the compression
+            compression *= 0.9;
+            lastContentLength = content.length;
+            content = canvas.toDataURL(type, compression);
+        }
+        return content;
+    }
+
+    var attachmentInput = document.createElement('input');
+    attachmentInput.type = 'file';
+    attachmentInput.setAttribute('accept', 'image/*');
+    attachmentInput.onchange = function() {
+        for (var i = 0; i < this.files.length; i++) {
+            obj.addFromFile(this.files[i]);
+        }
+    }
+
+    el.addEventListener("click", function(e) {
+        jSuites.click(attachmentInput);
+    });
+
+    el.addEventListener('dragenter', function(e) {
+        el.style.border = '1px dashed #000';
+    });
+
+    el.addEventListener('dragleave', function(e) {
+        el.style.border = '1px solid #eee';
+    });
+
+    el.addEventListener('dragstop', function(e) {
+        el.style.border = '1px solid #eee';
+    });
+
+    el.addEventListener('dragover', function(e) {
+        e.preventDefault();
+    });
+
+    el.addEventListener('drop', function(e) {
+        e.preventDefault();  
+        e.stopPropagation();
+
+
+        var html = (e.originalEvent || e).dataTransfer.getData('text/html');
+        var file = (e.originalEvent || e).dataTransfer.files;
+
+        if (file.length) {
+            for (var i = 0; i < e.dataTransfer.files.length; i++) {
+                obj.addFromFile(e.dataTransfer.files[i]);
+            }
+        } else if (html) {
+            if (obj.options.singleFile == true) {
+                el.innerHTML = '';
+            }
+
+            // Create temp element
+            var div = document.createElement('div');
+            div.innerHTML = html;
+
+            // Extract images
+            var img = div.querySelectorAll('img');
+
+            if (img.length) {
+                for (var i = 0; i < img.length; i++) {
+                    obj.addFromUrl(img[i].src);
+                }
+            }
+        }
+
+        el.style.border = '1px solid #eee';
+
+        return false;
+    });
+
+    el.image = obj;
+
+    return obj;
+});
+
+
+jSuites.lazyLoading = (function(el, options) {
+    var obj = {}
+
+    // Mandatory options
+    if (! options.loadUp || typeof(options.loadUp) != 'function') {
+        options.loadUp = function() {
+            return false;
+        }
+    }
+    if (! options.loadDown || typeof(options.loadDown) != 'function') {
+        options.loadDown = function() {
+            return false;
+        }
+    }
+    // Timer ms
+    if (! options.timer) {
+        options.timer = 100;
+    }
+
+    // Timer
+    var timeControlLoading = null;
+
+    // Controls
+    var scrollControls = function(e) {
+        if (timeControlLoading == null) {
+            var scrollTop = el.scrollTop;
+            if (el.scrollTop + (el.clientHeight * 2) >= el.scrollHeight) {
+                if (options.loadDown()) {
+                    if (scrollTop == el.scrollTop) {
+                        el.scrollTop = el.scrollTop - (el.clientHeight);
+                    }
+                }
+            } else if (el.scrollTop <= el.clientHeight) {
+                if (options.loadUp()) {
+                    if (scrollTop == el.scrollTop) {
+                        el.scrollTop = el.scrollTop + (el.clientHeight);
+                    }
+                }
+            }
+
+            timeControlLoading = setTimeout(function() {
+                timeControlLoading = null;
+            }, options.timer);
+        }
+    }
+
+    // Onscroll
+    el.onscroll = function(e) {
+        scrollControls(e);
+    }
+
+    el.onwheel = function(e) {
+        scrollControls(e);
+    }
+
+    return obj;
+});
+
+jSuites.loading = (function() {
+    var obj = {};
+
+    var loading = null;
+
+    obj.show = function() {
+        if (! loading) {
+            loading = document.createElement('div');
+            loading.className = 'jloading';
+        }
+        document.body.appendChild(loading);
+    }
+
+    obj.hide = function() {
+        if (loading) {
+            document.body.removeChild(loading);
+        }
+    }
+
+    return obj;
+})();
 
 jSuites.mask = (function() {
     var obj = {};
@@ -38378,18 +41628,25 @@ jSuites.mask = (function() {
     var values = []
     var pieces = [];
 
+    /**
+     * Apply a mask over a value considering a custom decimal representation. Default: '.'
+     */
     obj.run = function(value, mask, decimal) {
-        if (value && mask) {
-            if (! decimal) {
+        if (value.toString().length && mask.toString().length) {
+            // Default decimal separator
+            if (typeof(decimal) == 'undefined') {
                 decimal = '.';
             }
-            if (value == Number(value)) {
+
+            if (jSuites.isNumeric(value)) {
                 var number = (''+value).split('.');
                 var value = number[0];
                 var valueDecimal = number[1];
             } else {
                 value = '' + value;
             }
+
+            // Helpers
             index = 0;
             values = [];
             // Create mask token
@@ -38426,7 +41683,7 @@ jSuites.mask = (function() {
     obj.apply = function(e) {
         if (e.target && ! e.target.getAttribute('readonly')) {
             var mask = e.target.getAttribute('data-mask');
-            if (mask && e.keyCode > 46) {
+            if (mask) {
                 index = 0;
                 values = [];
                 // Create mask token
@@ -38446,7 +41703,11 @@ jSuites.mask = (function() {
                     }
                 }
                 // New input
-                obj.process(obj.fromKeyCode(e));
+                if (e.keyCode > 46) {
+                    obj.process(obj.fromKeyCode(e));
+                    // Prevent default
+                    e.preventDefault();
+                }
                 // Update value to the element
                 e.target.value = values.join('');
                 if (pieces.length == values.length && pieces[pieces.length-1].length == values[values.length-1].length) {
@@ -38454,8 +41715,6 @@ jSuites.mask = (function() {
                 } else {
                     e.target.setAttribute('data-completed', 'false');
                 }
-                // Prevent default
-                e.preventDefault();
             }
         }
     }
@@ -38840,21 +42099,10 @@ jSuites.mask = (function() {
         return c;
     }
 
-    return obj;
-})();
-
-jSuites.mobile = (function(el, options) {
-    var obj = {};
-    obj.options = {};
-
-    if (jSuites.el) {
-        jSuites.el.addEventListener('mousedown', function(e) {
-            if (e.target.classList.contains('option-title')) {
-                if (e.target.classList.contains('selected')) {
-                    e.target.classList.remove('selected');
-                } else {
-                    e.target.classList.add('selected');
-                }
+    if (typeof document !== 'undefined') {
+        document.addEventListener('keydown', function(e) {
+            if (jSuites.mask) {
+                jSuites.mask.apply(e);
             }
         });
     }
@@ -38862,481 +42110,6 @@ jSuites.mobile = (function(el, options) {
     return obj;
 })();
 
-jSuites.pages = (function() {
-    var container = null;
-    var current = null;
-
-    // Create a page
-    var createPage = function(options, callback) {
-        // Create page
-        var page = document.createElement('div');
-        page.classList.add('page');
-
-        // Always hidden
-        page.style.display = 'none';
-
-        // Keep options
-        page.options = options ? options : {};
-
-        if (! current) {
-            container.appendChild(page);
-        } else {
-            container.insertBefore(page, current.nextSibling);
-        }
-
-        jSuites.ajax({
-            url: page.options.url,
-            method: 'GET',
-            success: function(result) {
-                // Push to refresh controls
-                jSuites.refresh(page, page.options.onpush);
-
-                // Open page
-                page.innerHTML = result;
-                // Get javascript
-                var script = page.getElementsByTagName('script');
-                // Run possible inline scripts
-                for (var i = 0; i < script.length; i++) {
-                    // Get type
-                    var type = script[i].getAttribute('type');
-                    if (! type || type == 'text/javascript') {
-                        eval(script[i].innerHTML);
-                    }
-                }
-                // Set title
-                page.setTitle = function(text) {
-                    this.children[0].children[0].children[1].innerHTML = text;
-                }
-                // Show page
-                if (! page.options.closed) {
-                    showPage(page);
-                }
-                // Onload callback
-                if (typeof(page.options.onload) == 'function') {
-                    page.options.onload(page);
-                }
-                // Force callback
-                if (typeof(callback) == 'function') {
-                    callback(page);
-                }
-            }
-        });
-
-        return page;
-    }
-
-    var showPage = function(page, ignoreHistory, callback) {
-        if (current) {
-            if (current == page) {
-                current = page;
-            } else {
-                // Keep scroll in the top
-                window.scrollTo({ top: 0 });
-
-                // Show page
-                page.style.display = '';
-
-                var a = Array.prototype.indexOf.call(container.children, current);
-                var b = Array.prototype.indexOf.call(container.children, page);
-
-                // Leave
-                if (typeof(current.options.onleave) == 'function') {
-                    current.options.onleave(current, page, ignoreHistory);
-                }
-
-                jSuites.slideLeft(container, (a < b ? 0 : 1), function() {
-                    current.style.display = 'none';
-                    current = page;
-                });
-
-                // Enter
-                if (typeof(page.options.onenter) == 'function') {
-                    page.options.onenter(page, current, ignoreHistory);
-                }
-            }
-        } else {
-            // Show
-            page.style.display = '';
-
-            // Keep current
-            current = page;
-
-            // Enter
-            if (typeof(page.options.onenter) == 'function') {
-                page.options.onenter(page);
-            }
-        }
-
-        // Add history
-        if (! ignoreHistory) {
-            // Add history
-            window.history.pushState({ route: page.options.route }, page.options.title, page.options.route);
-        }
-
-        // Callback
-        if (typeof(callback) == 'function') {
-            callback(page);
-        }
-    }
-
-    // Init method
-    var obj = function(route, mixed) {
-
-        // Create page container
-        if (! container) {
-            container = document.querySelector('.pages');
-            if (! container) {
-                container = document.createElement('div');
-                container.className = 'pages';
-            }
-
-            // Append container to the application
-            if (jSuites.el) {
-                jSuites.el.appendChild(container);
-            } else {
-                document.body.appendChild(container);
-            }
-        }
-
-        if (! obj.pages[route]) {
-            if (! route) {
-                alert('Error, no route provided');
-            } else {
-                if (typeof(mixed) == 'function') {
-                    var options = {};
-                    var callback = mixed;
-                } else {
-                    // Page options
-                    var options = mixed ? mixed : {};
-                }
-
-                // Closed
-                options.closed = mixed && mixed.closed ? 1 : 0;
-                // Keep Route
-                options.route = route;
-
-                // New page url
-                if (! options.url) {
-                    var routePath = route.split('#');
-                    options.url = jSuites.pages.path + routePath[0] + '.html';
-                }
-                // Title
-                if (! options.title) {
-                    options.title = 'Untitled';
-                }
-
-                // Create new page
-                obj.pages[route] = createPage(options, callback ? callback : null);
-            }
-        } else {
-            // Update config
-            if (mixed) {
-                // History
-                var ignoreHistory = 0;
-
-                if (typeof(mixed) == 'function') {
-                    var callback = mixed;
-                } else {
-                    if (typeof(mixed.onenter) == 'function') {
-                        obj.pages[route].options.onenter = mixed.onenter;
-                    }
-                    if (typeof(mixed.onleave) == 'function') {
-                        obj.pages[route].options.onleave = mixed.onleave;
-                    }
-
-                    // Ignore history
-                    ignoreHistory = mixed.ignoreHistory ? 1 : 0; 
-                }
-            }
-
-            showPage(obj.pages[route], ignoreHistory, callback ? callback : null);
-        }
-    }
-
-    obj.pages = {};
-
-    // Get page
-    obj.get = function(route) {
-        if (obj.pages[route]) {
-            return obj.pages[route]; 
-        }
-    }
-
-    obj.getContainer = function() {
-        return container;
-    }
-
-    obj.destroy = function() {
-        // Current is null
-        current = null;
-        // Destroy containers
-        obj.pages = {};
-        // Reset container
-        if (container) {
-            container.innerHTML = '';
-        }
-    }
-
-    return obj;
-})();
-
-// Path
-jSuites.pages.path = 'pages';
-
-// Panel
-jSuites.panel = (function() {
-    // No initial panel declared
-    var panel = null;
-
-    var obj = function(route) {
-        if (! panel) {
-            obj.create(jSuites.pages.path + route + '.html');
-        }
-
-        // Show panel
-        panel.style.display = '';
-
-        // Add animation
-        if (panel.classList.contains('panel-left')) {
-            jSuites.slideLeft(panel, 1);
-        } else {
-            jSuites.slideRight(panel, 1);
-        }
-    }
-
-    obj.create = function(route) {
-        if (! panel) {
-            // Create element
-            panel = document.createElement('div');
-            panel.classList.add('panel');
-            panel.classList.add('panel-left');
-            panel.style.display = 'none';
-
-            // Bind to the app
-            if (jSuites.el) {
-                jSuites.el.appendChild(panel);
-            } else {
-                document.body.appendChild(panel);
-            }
-        }
-
-        // Remote content
-        if (route) {
-	        var url = jSuites.pages.path + route + '.html';
-
-            jSuites.ajax({
-                url: url,
-                method: 'GET',
-                success: function(result) {
-                    // Set content
-                    panel.innerHTML = result;
-                    // Get javascript
-                    var script = panel.getElementsByTagName('script');
-                    // Run possible inline scripts
-                    for (var i = 0; i < script.length; i++) {
-                        // Get type
-                        var type = script[i].getAttribute('type');
-                        if (! type || type == 'text/javascript') {
-                            eval(script[i].innerHTML);
-                        }
-                    }
-                }
-            });
-        }
-    }
-
-    obj.close = function() {
-        if (panel) {
-            // Animation
-            if (panel.classList.contains('panel-left')) {
-                jSuites.slideLeft(panel, 0, function() {
-                    panel.style.display = 'none';
-                });
-            } else {
-                jSuites.slideRight(panel, 0, function() {
-                    panel.style.display = 'none';
-                });
-            }
-        }
-    }
-
-    obj.get = function() {
-        return panel;
-    }
-
-    obj.destroy = function() {
-        panel.remove();
-        panel = null;
-    }
-
-    return obj;
-})();
-
-jSuites.toolbar = (function(el, options) {
-    var obj = {};
-    obj.options = options;
-
-    obj.selectItem = function(element) {
-        var elements = toolbarContent.children;
-        for (var i = 0; i < elements.length; i++) {
-            elements[i].classList.remove('selected');
-        }
-        element.classList.add('selected');
-    }
-
-    obj.hide = function() {
-        jSuites.slideBottom(toolbar, 0, function() {
-            toolbar.style.display = 'none';
-        });
-    }
-
-    obj.show = function() {
-        toolbar.style.display = '';
-        jSuites.slideBottom(toolbar, 1);
-    }
-
-    obj.get = function() {
-        return toolbar;
-    }
-
-    obj.setBadge = function(index, value) {
-        toolbarContent.children[index].children[1].firstChild.innerHTML = value;
-    }
-
-    obj.destroy = function() {
-        toolbar.remove();
-        toolbar = null;
-    }
-
-    var toolbar = document.createElement('div');
-    toolbar.classList.add('jtoolbar');
-    toolbar.onclick = function(e) {
-        var element = jSuites.getElement(e.target, 'jtoolbar-item');
-        if (element) {
-            obj.selectItem(element);
-        }
-    }
-
-    var toolbarContent = document.createElement('div');
-    toolbar.appendChild(toolbarContent);
-
-    for (var i = 0; i < options.items.length; i++) {
-        var toolbarItem = document.createElement('div');
-        toolbarItem.classList.add('jtoolbar-item');
-        if (options.items[i].route) {
-            toolbarItem.setAttribute('data-href', options.items[i].route);
-            jSuites.pages(options.items[i].route, {
-                closed: true,
-                onenter: function() {
-                    obj.selectItem(toolbarItem);
-                }
-            });
-        }
-
-        if (options.items[i].icon) {
-            var toolbarIcon = document.createElement('i');
-            toolbarIcon.classList.add('material-icons');
-            toolbarIcon.innerHTML = options.items[i].icon;
-            toolbarItem.appendChild(toolbarIcon);
-        }
-
-        var toolbarBadge = document.createElement('div');
-        toolbarBadge.classList.add('jbadge');
-        var toolbarBadgeContent = document.createElement('div');
-        toolbarBadgeContent.innerHTML = options.items[i].badge ? options.items[i].badge : '';
-        toolbarBadge.appendChild(toolbarBadgeContent);
-        toolbarItem.appendChild(toolbarBadge);
-
-        if (options.items[i].title) {
-            var toolbarTitle = document.createElement('span');
-            toolbarTitle.innerHTML = options.items[i].title;
-            toolbarItem.appendChild(toolbarTitle);
-        }
-
-        toolbarContent.appendChild(toolbarItem);
-    }
-
-    el.toolbar = obj;
-
-    el.appendChild(toolbar);
-
-    return obj;
-});
-
-jSuites.actionsheet = (function() {
-    var actionsheet = document.createElement('div');
-    actionsheet.className = 'jactionsheet';
-    actionsheet.style.display = 'none';
-
-    var actionContent = document.createElement('div');
-    actionContent.className = 'jactionsheet-content';
-    actionsheet.appendChild(actionContent);
-
-    var obj = function(options) {
-        if (options) {
-            obj.options = options;
-        }
-
-        // Reset container
-        actionContent.innerHTML = '';
-
-        // Create new elements
-        for (var i = 0; i < obj.options.length; i++) {
-            var actionGroup = document.createElement('div');
-            actionGroup.className = 'jactionsheet-group';
-
-            for (var j = 0; j < obj.options[i].length; j++) {
-                var v = obj.options[i][j];
-                var actionItem = document.createElement('div');
-                var actionInput = document.createElement('input');
-                actionInput.type = 'button';
-                actionInput.value = v.title;
-                if (v.className) {
-                    actionInput.className = v.className; 
-                }
-                if (v.onclick) {
-                    actionInput.onclick = v.onclick; 
-                }
-                if (v.action == 'cancel') {
-                    actionInput.style.color = 'red';
-                }
-                actionItem.appendChild(actionInput);
-                actionGroup.appendChild(actionItem);
-            }
-
-            actionContent.appendChild(actionGroup);
-        }
-
-        // Show
-        actionsheet.style.display = '';
-
-        // Append
-        jSuites.el.appendChild(actionsheet);
-
-        // Animation
-        jSuites.slideBottom(actionContent, true);
-    }
-
-    obj.close = function() {
-        if (actionsheet.style.display != 'none') {
-            // Remove any existing actionsheet
-            jSuites.slideBottom(actionContent, false, function() {
-                actionsheet.remove();
-                actionsheet.style.display = 'none';
-            });
-        }
-    }
-
-    var mouseUp = function(e) {
-        obj.close();
-    }
-
-    actionsheet.addEventListener('mouseup', mouseUp);
-
-    obj.options = {};
-
-    return obj;
-})();
 
 /**
  * (c) jSuites modal
@@ -39420,7 +42193,7 @@ jSuites.modal = (function(el, options) {
             obj.container.style.top = '';
             obj.container.style.left = '';
             obj.container.classList.add('jmodal_fullscreen');
-            jSuites.slideBottom(obj.container, 1);
+            jSuites.animation.slideBottom(obj.container, 1);
         } else {
             backdrop.style.display = 'block';
         }
@@ -39578,6 +42351,7 @@ jSuites.notification = (function(options) {
         icon: null,
         name: 'Notification',
         date: null,
+        error: null,
         title: null,
         message: null,
         timeout: 4000,
@@ -39596,6 +42370,10 @@ jSuites.notification = (function(options) {
 
     var notification = document.createElement('div');
     notification.className = 'jnotification';
+
+    if (obj.options.error) {
+        notification.classList.add('jnotification-error');
+    }
 
     var notificationContainer = document.createElement('div');
     notificationContainer.className = 'jnotification-container';
@@ -39652,20 +42430,30 @@ jSuites.notification = (function(options) {
     obj.show = function() {
         document.body.appendChild(notification);
         if (jSuites.getWindowWidth() > 800) { 
-            jSuites.fadeIn(notification);
+            jSuites.animation.fadeIn(notification);
         } else {
-            jSuites.slideTop(notification, 1);
+            jSuites.animation.slideTop(notification, 1);
         }
     }
 
     obj.hide = function() {
         if (jSuites.getWindowWidth() > 800) { 
-            jSuites.fadeOut(notification, function() {
-                notification.parentNode.removeChild(notification);
+            jSuites.animation.fadeOut(notification, function() {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                    if (notificationTimeout) {
+                        clearTimeout(notificationTimeout);
+                    }
+                }
             });
         } else {
-            jSuites.slideTop(notification, 0, function() {
-                notification.parentNode.removeChild(notification);
+            jSuites.animation.slideTop(notification, 0, function() {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                    if (notificationTimeout) {
+                        clearTimeout(notificationTimeout);
+                    }
+                }
             });
         }
     };
@@ -39673,7 +42461,7 @@ jSuites.notification = (function(options) {
     obj.show();
 
     if (obj.options.autoHide == true) {
-        setTimeout(function() {
+        var notificationTimeout = setTimeout(function() {
             obj.hide();
         }, obj.options.timeout);
     }
@@ -39685,6 +42473,254 @@ jSuites.notification = (function(options) {
             e.stopPropagation();
         });
     }
+
+    return obj;
+});
+
+jSuites.notification.isVisible = function() {
+    var j = document.querySelector('.jnotification');
+    return j && j.parentNode ? true : false;
+}
+
+jSuites.picker = (function(el, options) {
+    var obj = {};
+    obj.options = {};
+
+    // Default configuration
+    var defaults = {
+        value: null,
+        data: null,
+        render: null,
+        onchange: null,
+        width: null,
+        header: true,
+        right: false,
+        content: false,
+    };
+
+    // Loop through the initial configuration
+    for (var property in defaults) {
+        if (options && options.hasOwnProperty(property)) {
+            obj.options[property] = options[property];
+        } else {
+            obj.options[property] = defaults[property];
+        }
+    }
+
+    // Legacy purpose only
+    if (options.options) {
+        obj.options.data = options.options;
+    }
+
+    // Default value
+    if (obj.options.value === null) {
+        obj.options.value = Object.keys(obj.options.data)[0];
+    }
+
+    var dropdownHeader = null;
+    var dropdownContent = null;
+
+    // Class
+    el.classList.add('jpicker');
+    el.setAttribute('tabindex', '900');
+
+    /**
+     * Create floating picker
+     */
+    obj.init = function() {
+        // Dropdown Header
+        dropdownHeader = document.createElement('div');
+        dropdownHeader.classList.add('jpicker-header');
+
+        if (obj.options.header === false) {
+            dropdownHeader.style.display = 'none';
+        }
+
+        // Width
+        if (obj.options.width) {
+            dropdownHeader.style.width = parseInt(obj.options.width) + 'px';
+        }
+
+        // Start value
+        dropdownHeader.innerHTML = obj.options.value && obj.options.data[obj.options.value] ? obj.options.data[obj.options.value] : '<div><br/></div>';
+
+        // Dropdown content
+        dropdownContent = document.createElement('div');
+        dropdownContent.classList.add('jpicker-content');
+        el.appendChild(dropdownHeader);
+        el.appendChild(dropdownContent);
+
+        // Create items
+        var keys = Object.keys(obj.options.data);
+
+        // Go though all options
+        for (var i = 0; i < keys.length; i++) {
+            // Item
+            var dropdownItem = document.createElement('div');
+            dropdownItem.k = keys[i];
+            dropdownItem.v = obj.options.data[keys[i]];
+            // Label
+            dropdownItem.innerHTML = obj.getLabel(keys[i]);
+            // Onchange
+            dropdownItem.onclick = function() {
+                // Update label
+                obj.setValue(this.k);
+
+                // Call method
+                if (typeof(obj.options.onchange) == 'function') {
+                    obj.options.onchange(el, obj, this.v, this.k);
+                }
+            }
+
+            // Append
+            dropdownContent.appendChild(dropdownItem);
+        }
+
+        // Initial value
+        obj.setValue(obj.options.value);
+    }
+
+    obj.setValue = function(v) {
+        if (obj.options.content) {
+            var label = '<i class="material-icons">' + obj.options.content + '</i>';
+        } else {
+            var label = obj.getLabel(v);
+        }
+        dropdownHeader.innerHTML = label;
+    }
+
+    obj.getLabel = function(v) {
+        var label = obj.options.data[v];
+        if (typeof(obj.options.render) == 'function') {
+            label = obj.options.render(label);
+        }
+        return label;
+    }
+
+    obj.open = function() {
+        // Open picker
+        el.classList.add('jpicker-focus');
+        el.focus();
+
+        const rectHeader = dropdownHeader.getBoundingClientRect();
+        const rectContent = dropdownContent.getBoundingClientRect();
+
+        if (window.innerHeight < rectHeader.bottom + rectContent.height) {
+            dropdownContent.style.marginTop = -1 * (rectContent.height + 4) + 'px';
+        } else {
+            dropdownContent.style.marginTop = rectHeader.height + 2 + 'px';
+        }
+
+        if (obj.options.right === true) {
+            dropdownContent.style.marginLeft = -1 * rectContent.width + 24 + 'px';
+        }
+    }
+
+    el.onclick = function() {
+        if (! el.classList.contains('jpicker-focus')) {
+            obj.open();
+        } else {
+            el.classList.remove('jpicker-focus')
+        }
+    }
+
+    el.onblur = function() {
+        setTimeout(function() {
+            el.classList.remove('jpicker-focus');
+        }, 250);
+    }
+
+    obj.init();
+
+    el.picker = obj;
+
+    return obj;
+});
+
+
+jSuites.progressbar = (function(el, options) {
+    var obj = {};
+    obj.options = {};
+
+    // Default configuration
+    var defaults = {
+        value: 0,
+        onchange: null,
+        width: null,
+    };
+
+    // Loop through the initial configuration
+    for (var property in defaults) {
+        if (options && options.hasOwnProperty(property)) {
+            obj.options[property] = options[property];
+        } else {
+            obj.options[property] = defaults[property];
+        }
+    }
+
+    // Class
+    el.classList.add('jprogressbar');
+    el.setAttribute('tabindex', 1);
+    el.setAttribute('data-value', obj.options.value);
+
+    var bar = document.createElement('div');
+    bar.style.width = obj.options.value + '%';
+    bar.style.color = '#fff';
+    el.appendChild(bar);
+
+    if (obj.options.width) {
+        el.style.width = obj.options.width;
+    }
+
+    // Set value
+    obj.setValue = function(value) {
+        value = parseInt(value);
+        obj.options.value = value;
+        bar.style.width = value + '%';
+        el.setAttribute('data-value', value + '%');
+
+        if (value < 6) {
+            el.style.color = '#000';
+        } else {
+            el.style.color = '#fff';
+        }
+
+        if (typeof(obj.options.onchange) == 'function') {
+            obj.options.onchange(el, value);
+        }
+    }
+
+    obj.getValue = function() {
+        return obj.options.value;
+    }
+
+    var action = function(e) {
+        if (e.which) {
+            // Get target info
+            var rect = el.getBoundingClientRect();
+
+            if (e.changedTouches && e.changedTouches[0]) {
+                var x = e.changedTouches[0].clientX;
+                var y = e.changedTouches[0].clientY;
+            } else {
+                var x = e.clientX;
+                var y = e.clientY;
+            }
+
+            obj.setValue(Math.round((x - rect.left) / rect.width * 100));
+        }
+    }
+
+    // Events
+    if ('touchstart' in document.documentElement === true) {
+        el.addEventListener('touchstart', action);
+        el.addEventListener('touchend', action);
+    } else {
+        el.addEventListener('mousedown', action);
+        el.addEventListener("mousemove", action);
+    }
+
+    el.progressbar = obj;
 
     return obj;
 });
@@ -39953,7 +42989,7 @@ jSuites.slider = (function(el, options) {
     }
 
     obj.getData = function() {
-        return jSuites.getFiles(container);
+        return jSuites.files(container).get();
     }
 
     // Append data
@@ -40081,6 +43117,15 @@ jSuites.slider = (function(el, options) {
         e.stopPropagation();
     });
 
+    if (! jSuites.slider.hasEvents) {
+        document.addEventListener('keydown', function(e) {
+            if (e.which == 27) {
+                obj.close();
+            }
+        });
+
+        jSuites.slider.hasEvents = true;
+    }
 
     el.slider = obj;
 
@@ -40096,49 +43141,128 @@ jSuites.slider = (function(el, options) {
  */
 
 jSuites.sorting = (function(el, options) {
+    var obj = {};
+    obj.options = {};
+
+    var defaults = {
+        pointer: null,
+        direction: null,
+        ondragstart: null,
+        ondragend: null,
+        ondrop: null,
+    }
+
+    var dragElement = null;
+
+    // Loop through the initial configuration
+    for (var property in defaults) {
+        if (options && options.hasOwnProperty(property)) {
+            obj.options[property] = options[property];
+        } else {
+            obj.options[property] = defaults[property];
+        }
+    }
+
     el.classList.add('jsorting');
 
     el.addEventListener('dragstart', function(e) {
-        e.target.classList.add('dragging');
+        var position = Array.prototype.indexOf.call(e.target.parentNode.children, e.target);
+        dragElement = {
+            element: e.target,
+            o: position,
+            d: position
+        }
+        e.target.style.opacity = '0.25';
+
+        if (typeof(obj.options.ondragstart) == 'function') {
+            obj.options.ondragstart(el, e.target, e);
+        }
     });
 
     el.addEventListener('dragover', function(e) {
         e.preventDefault();
 
-        if (e.target.clientHeight / 2 > e.offsetY) {
-            e.path[0].style.borderTop = '1px dotted #ccc';
-            e.path[0].style.borderBottom = '';
-        } else {
-            e.path[0].style.borderTop = '';
-            e.path[0].style.borderBottom = '1px dotted #ccc';
+        if (getElement(e.target) && dragElement) {
+            if (e.target.getAttribute('draggable') == 'true' && dragElement.element != e.target) {
+                if (! obj.options.direction) {
+                    var condition = e.target.clientHeight / 2 > e.offsetY;
+                } else {
+                    var condition = e.target.clientWidth / 2 > e.offsetX;
+                }
+
+                if (condition) {
+                    e.target.parentNode.insertBefore(dragElement.element, e.target);
+                } else {
+                    e.target.parentNode.insertBefore(dragElement.element, e.target.nextSibling);
+                }
+
+                dragElement.d = Array.prototype.indexOf.call(e.target.parentNode.children, dragElement.element);
+            }
         }
     });
 
     el.addEventListener('dragleave', function(e) {
-        e.path[0].style.borderTop = '';
-        e.path[0].style.borderBottom = '';
+        e.preventDefault();
     });
 
     el.addEventListener('dragend', function(e) {
-        e.path[1].querySelector('.dragging').classList.remove('dragging');
+        e.preventDefault();
+
+        if (dragElement) {
+            if (typeof(obj.options.ondragend) == 'function') {
+                obj.options.ondragend(el, dragElement.element, e);
+            }
+
+            // Cancelled put element to the original position
+            if (dragElement.o < dragElement.d) {
+                e.target.parentNode.insertBefore(dragElement.element, e.target.parentNode.children[dragElement.o]);
+            } else {
+                e.target.parentNode.insertBefore(dragElement.element, e.target.parentNode.children[dragElement.o].nextSibling);
+            }
+
+            dragElement.element.style.opacity = '';
+            dragElement = null;
+        }
     });
 
     el.addEventListener('drop', function(e) {
-        var element = e.path[1].querySelector('.dragging');
+        e.preventDefault();
 
-        if (e.target.clientHeight / 2 > e.offsetY) {
-            e.path[1].insertBefore(element, e.path[0]);
-        } else {
-            e.path[1].insertBefore(element, e.path[0].nextSibling);
+        if (dragElement && (dragElement.o != dragElement.d)) {
+            if (typeof(obj.options.ondrop) == 'function') {
+                obj.options.ondrop(el, dragElement.o, dragElement.d, dragElement.element, e.target, e);
+            }
         }
 
-        e.path[0].style.borderTop = '';
-        e.path[0].style.borderBottom = '';
+        dragElement.element.style.opacity = '';
+        dragElement = null;
     });
 
+    var getElement = function(element) {
+        var sorting = false;
+
+        function path (element) {
+            if (element.className) {
+                if (element.classList.contains('jsorting')) {
+                    sorting = true;
+                }
+            }
+
+            if (! sorting) {
+                path(element.parentNode);
+            }
+        }
+
+        path(element);
+
+        return sorting;
+    }
+
     for (var i = 0; i < el.children.length; i++) {
-        el.children[i].setAttribute('draggable', 'true');
-    };
+        if (! el.children[i].hasAttribute('draggable')) {
+            el.children[i].setAttribute('draggable', 'true');
+        }
+    }
 
     return el;
 });
@@ -40150,15 +43274,18 @@ jSuites.tabs = (function(el, options) {
     // Default configuration
     var defaults = {
         data: null,
+        position: null,
         allowCreate: false,
+        allowChangePosition: false,
+        onclick: null,
         onload: null,
         onchange: null,
         oncreate: null,
+        ondelete: null,
+        onbeforecreate: null,
+        onchangeposition: null,
         animation: false,
-        create: null,
-        autoName: false,
-        prefixName: '',
-        hideHeaders: false,
+        hideHeaders: false
     };
 
     // Loop through the initial configuration
@@ -40180,8 +43307,8 @@ jSuites.tabs = (function(el, options) {
         el.appendChild(border);
 
         var setBorder = function(index) {
-            var rect = headers.children[index].getBoundingClientRect();
-            var rectContent = content.children[index].getBoundingClientRect();
+            var rect = obj.headers.children[index].getBoundingClientRect();
+            var rectContent = obj.content.children[index].getBoundingClientRect();
             border.style.width = rect.width + 'px';
             border.style.left = (rect.left - rectContent.left) + 'px';
             border.style.top = rect.height + 'px';
@@ -40190,23 +43317,35 @@ jSuites.tabs = (function(el, options) {
 
     // Set value
     obj.open = function(index) {
-        for (var i = 0; i < headers.children.length; i++) {
-            headers.children[i].classList.remove('jtabs-selected');
-            if (content.children[i]) {
-                content.children[i].classList.remove('jtabs-selected');
+        var previous = null;
+        for (var i = 0; i < obj.headers.children.length; i++) {
+            if (obj.headers.children[i].classList.contains('jtabs-selected')) {
+                // Current one
+                previous = i;
+                // Remote selected
+                obj.headers.children[i].classList.remove('jtabs-selected');
+                if (obj.content.children[i]) {
+                    obj.content.children[i].classList.remove('jtabs-selected');
+                }
             }
         }
 
-        headers.children[index].classList.add('jtabs-selected');
-        if (content.children[index]) {
-            content.children[index].classList.add('jtabs-selected');
+        obj.headers.children[index].classList.add('jtabs-selected');
+        if (obj.content.children[index]) {
+            obj.content.children[index].classList.add('jtabs-selected');
+        }
+
+        if (previous != index && typeof(obj.options.onchange) == 'function') {
+            if (obj.content.children[index]) {
+                obj.options.onchange(el, obj, index, obj.headers.children[index], obj.content.children[index]);
+            }
         }
 
         // Hide
-        if (obj.options.hideHeaders == true && (headers.children.length < 2 && obj.options.allowCreate == false)) {
-            headers.style.display = 'none';
+        if (obj.options.hideHeaders == true && (obj.headers.children.length < 2 && obj.options.allowCreate == false)) {
+            obj.headers.style.display = 'none';
         } else {
-            headers.style.display = '';
+            obj.headers.style.display = '';
             // Set border
             if (obj.options.animation == true) {
                 setTimeout(function() {
@@ -40217,52 +43356,146 @@ jSuites.tabs = (function(el, options) {
     }
 
     obj.selectIndex = function(a) {
-        var index = Array.prototype.indexOf.call(headers.children, a);
+        var index = Array.prototype.indexOf.call(obj.headers.children, a);
         if (index >= 0) {
             obj.open(index);
         }
+
+        return index;
     }
 
-    obj.create = function(title, div) {
-        if (typeof(obj.options.create) == 'function') {
-            obj.options.create();
-        } else {
-            obj.appendElement(title, div);
-
-            if (typeof(obj.options.oncreate) == 'function') {
-                obj.options.oncreate(el, div)
+    obj.create = function(title) {
+        if (typeof(obj.options.onbeforecreate) == 'function') {
+            var ret = obj.options.onbeforecreate();
+            if (ret === false) {
+                return false;
+            } else {
+                title = ret;
             }
+        }
+
+        var div = obj.appendElement(title);
+
+        if (typeof(obj.options.oncreate) == 'function') {
+            obj.options.oncreate(el, div)
+        }
+
+        return div;
+    }
+
+    obj.nextNumber = function() {
+        var num = 0;
+        for (var i = 0; i < obj.headers.children.length; i++) {
+            var tmp = obj.headers.children[i].innerText.match(/[0-9].*/);
+            if (tmp > num) {
+                num = parseInt(tmp);
+            }
+        }
+        if (! num) {
+            num = 1;
+        } else {
+            num++;
+        }
+
+        return num;
+    }
+
+    obj.deleteElement = function(index) {
+        if (! obj.headers.children[index]) {
+            return false;
+        } else {
+            obj.headers.removeChild(obj.headers.children[index]);
+            obj.content.removeChild(obj.content.children[index]);
+        }
+
+        obj.open(0);
+
+        if (typeof(obj.options.ondelete) == 'function') {
+            obj.options.ondelete(el, index)
         }
     }
 
-    obj.appendElement = function(title, div) {
+    obj.appendElement = function(title) {
         if (! title) {
-            if (obj.options.autoName == true) {
-                var title = obj.options.prefixName;
-                title += ' ' + (parseInt(content.children.length) + 1);
-            } else {
-                var title = prompt('Title?', '');
-            }
+            var title = prompt('Title?', '');
         }
 
         if (title) {
+            // Add content
+            var div = document.createElement('div');
+            obj.content.appendChild(div);
+
             // Add headers
             var header = document.createElement('div');
             header.innerHTML = title;
+            header.content = div;
             if (obj.options.allowCreate) {
-                headers.insertBefore(header, headers.lastChild);
+                obj.headers.insertBefore(header, obj.headers.lastChild);
             } else {
-                headers.appendChild(header);
+                obj.headers.appendChild(header);
             }
-
-            // Add content
-            if (! div) {
-                var div = document.createElement('div');
+            // Sortable
+            if (obj.options.allowChangePosition) {
+                header.setAttribute('draggable', 'true');
             }
-            content.appendChild(div);
-
             // Open new tab
             obj.selectIndex(header);
+
+            // Return element
+            return div;
+        }
+    }
+
+    obj.init = function() {
+        // New
+        if (obj.options.allowCreate == true) {
+            var add = document.createElement('i');
+            add.className = 'jtabs-add';
+            add.setAttribute('draggable', 'false');
+            obj.headers.appendChild(add);
+        }
+
+        // Events
+        obj.headers.addEventListener("click", function(e) {
+            if (e.target.tagName == 'DIV') {
+                var index = obj.selectIndex(e.target);
+            } else {
+                obj.create();
+            }
+
+            if (typeof(obj.options.onclick) == 'function') {
+                obj.options.onclick(el, obj, index, obj.headers.children[index], obj.content.children[index]);
+            }
+        });
+
+        obj.headers.addEventListener("contextmenu", function(e) {
+            if (e.target.tagName == 'DIV') {
+                obj.selectIndex(e.target);
+            }
+        });
+
+        if (obj.headers.children.length) {
+            obj.open(0);
+        }
+
+        if (obj.options.allowChangePosition == true) {
+            jSuites.sorting(obj.headers, {
+                direction: 1,
+                ondrop: function(a,b,c,d,e,f) {
+                    // Ondrop update position of content
+                    if (b > c) {
+                        obj.content.insertBefore(obj.content.children[b], obj.content.children[c]);
+                    } else {
+                        obj.content.insertBefore(obj.content.children[b], obj.content.children[c].nextSibling);
+                    }
+                    // Open destination tab
+                    obj.open(c);
+                    // Call event
+                    if (typeof(obj.options.onchangeposition) == 'function') {
+                        obj.options.onchangeposition(a,b,c,d,e,f);
+                    }
+                },
+            });
         }
     }
 
@@ -40270,18 +43503,18 @@ jSuites.tabs = (function(el, options) {
     if (obj.options.data) {
         // Make sure the component is blank
         el.innerHTML = '';
-        var headers = document.createElement('div');
-        var content = document.createElement('div');
-        headers.classList.add('jtabs-headers');
-        content.classList.add('jtabs-content');
-        el.appendChild(headers);
-        el.appendChild(content);
+        obj.headers = document.createElement('div');
+        obj.content = document.createElement('div');
+        obj.headers.classList.add('jtabs-headers');
+        obj.content.classList.add('jtabs-content');
+        el.appendChild(obj.headers);
+        el.appendChild(obj.content);
 
         for (var i = 0; i < obj.options.data.length; i++) {
             var headersItem = document.createElement('div');
-            headers.appendChild(headersItem);
+            obj.headers.appendChild(headersItem);
             var contentItem = document.createElement('div');
-            content.appendChild(contentItem);
+            obj.content.appendChild(contentItem);
 
             headersItem.innerHTML = obj.options.data[i].title;
             if (obj.options.data[i].content) {
@@ -40297,6 +43530,7 @@ jSuites.tabs = (function(el, options) {
                         if (typeof(obj.options.onload) == 'function') {
                             obj.options.onload(el);
 
+                            obj.init();
                             obj.open(0);
                         }
                     }
@@ -40305,38 +43539,20 @@ jSuites.tabs = (function(el, options) {
         }
     } else if (el.children[0] && el.children[1]) {
         // Create from existing elements
-        var headers = el.children[0];
-        var content = el.children[1];
-        headers.classList.add('jtabs-headers');
-        content.classList.add('jtabs-content');
+        obj.headers = el.children[0];
+        obj.content = el.children[1];
+        obj.headers.classList.add('jtabs-headers');
+        obj.content.classList.add('jtabs-content');
+        obj.init();
     } else {
         el.innerHTML = '';
-        var headers = document.createElement('div');
-        var content = document.createElement('div');
-        headers.classList.add('jtabs-headers');
-        content.classList.add('jtabs-content');
-        el.appendChild(headers);
-        el.appendChild(content);
-    }
-
-    // New
-    if (obj.options.allowCreate == true) {
-        var add = document.createElement('i');
-        add.className = 'jtabs-add';
-        headers.appendChild(add);
-    }
-
-    // Events
-    headers.addEventListener("click", function(e) {
-        if (e.target.tagName == 'DIV') {
-            obj.selectIndex(e.target);
-        } else {
-            obj.create();
-        }
-    });
-
-    if (headers.children.length) {
-        obj.open(0);
+        obj.headers = document.createElement('div');
+        obj.content = document.createElement('div');
+        obj.headers.classList.add('jtabs-headers');
+        obj.content.classList.add('jtabs-content');
+        el.appendChild(obj.headers);
+        el.appendChild(obj.content);
+        obj.init();
     }
 
     el.tabs = obj;
@@ -40455,6 +43671,14 @@ jSuites.tags = (function(el, options) {
         }
     }
 
+    obj.remove = function(node) {
+        // Remove node
+        node.parentNode.removeChild(node);
+        if (! el.children.length) {
+            obj.add('');
+        }
+    }
+
     /**
      * Get all tags in the element
      * @return {Array} data - All tags as an array
@@ -40462,13 +43686,16 @@ jSuites.tags = (function(el, options) {
     obj.getData = function() {
         var data = [];
         for (var i = 0; i < el.children.length; i++) {
-            var value = obj.getValue(i);
-            if (value) {
-                var id = el.children[i].getAttribute('data-id');
-                if (! id) {
-                    id = value;
-                }
-                data.push({ id: id, value: value });
+            // Get value
+            var text = el.children[i].innerText.replace("\n", "");
+            // Get id
+            var value = el.children[i].getAttribute('data-value');
+            if (! value) {
+                value = text;
+            }
+            // Item
+            if (text || value) {
+                data.push({ text: text, value: value });
             }
         }
         return data;
@@ -40484,7 +43711,10 @@ jSuites.tags = (function(el, options) {
 
         if (index != null) {
             // Get one individual value
-            value = el.children[index].innerText.replace("\n", "");
+            value = el.children[index].getAttribute('data-value');
+            if (! value) {
+                value = el.children[index].innerText.replace("\n", "");
+            }
         } else {
             // Get all
             var data = [];
@@ -40545,8 +43775,8 @@ jSuites.tags = (function(el, options) {
         // Append text to the caret
         node.innerText = item.children[1].innerText;
         // Set node id
-        if (item.children[1].getAttribute('data-id')) {
-            node.setAttribute('data-id', item.children[1].getAttribute('data-id'));
+        if (item.children[1].getAttribute('data-value')) {
+            node.setAttribute('data-value', item.children[1].getAttribute('data-value'));
         }
         // Close container
         if (searchContainer) {
@@ -40605,6 +43835,16 @@ jSuites.tags = (function(el, options) {
                         // Show items
                         var len = data.length < 11 ? data.length : 10;
                         for (var i = 0; i < len; i++) {
+                            // Legacy
+                            var text = data[i].text;
+                            if (! text && data[i].name) {
+                                text = data[i].name;
+                            }
+                            var value = data[i].value;
+                            if (! value && data[i].id) {
+                                value = data[i].id;
+                            }
+
                             var div = document.createElement('div');
                             if (i == 0) {
                                 div.classList.add('selected');
@@ -40618,8 +43858,8 @@ jSuites.tags = (function(el, options) {
                             div.appendChild(img);
 
                             var item = document.createElement('div');
-                            item.setAttribute('data-id', data[i].id);
-                            item.innerHTML = data[i].name;
+                            item.setAttribute('data-value', value);
+                            item.innerHTML = text;
                             div.onclick = function() {
                                 // Add item
                                 obj.selectIndex(this);
@@ -40668,7 +43908,7 @@ jSuites.tags = (function(el, options) {
                 // Validation in place
                 if (typeof(obj.options.validation) == 'function') {
                     if (obj.getValue(i)) {
-                        if (! obj.options.validation(el.children[i], el.children[i].innerText, el.children[i].getAttribute('data-id'))) {
+                        if (! obj.options.validation(el.children[i], el.children[i].innerText, el.children[i].getAttribute('data-value'))) {
                             el.children[i].classList.add('jtags_error');
                         } else {
                             el.children[i].classList.remove('jtags_error');
@@ -40751,10 +43991,10 @@ jSuites.tags = (function(el, options) {
         // Anchoroffset
         anchorOffset = window.getSelection().anchorOffset;
 
-        // Verify content
+        // If starts blank create the first element
         if (! el.children.length) {
             var div = document.createElement('div');
-            div.innerHTML = '<br>';
+            div.innerHTML = '<div><br/></div>';
             el.appendChild(div);
         }
         // Comma
@@ -40799,6 +44039,11 @@ jSuites.tags = (function(el, options) {
                 searchContainer.children[searchIndex].classList.add('selected');
                 e.preventDefault();
             }
+        } else if (e.which == 8) {
+            // Back space - do not let last item to be removed
+            if (el.children.length == 1 && window.getSelection().anchorOffset < 1) {
+                e.preventDefault();
+            }
         }
     }
 
@@ -40808,11 +44053,26 @@ jSuites.tags = (function(el, options) {
      */
     var tagsKeyUp = function(e) {
         if (e.which == 39) {
+            // Right arrow
             var n = window.getSelection().anchorOffset;
             if (n > 1 && n == anchorOffset) {
-                obj.add();
+                obj.add('', true);
             }
         } else if (e.which == 13 || e.which == 38 || e.which == 40) {
+            e.preventDefault();
+        } else if (e.which == 8) {
+            // Back space - add a new element just in case is blank
+            if (! el.innerHTML) {
+                obj.add('', true);
+            }
+            e.preventDefault();
+        } else if (e.which == 46) {
+            // Verify content and don't let blank element
+            if (! el.children.length) {
+                var div = document.createElement('div');
+                div.innerHTML = '<div><br/></div>';
+                el.appendChild(div);
+            }
             e.preventDefault();
         } else {
             if (searchTimer) {
@@ -40859,8 +44119,7 @@ jSuites.tags = (function(el, options) {
             if (e.target.classList.contains('jtags_label') || e.target.classList.contains('jtags_error')) {
                 const rect = e.target.getBoundingClientRect();
                 if (rect.width - (e.clientX - rect.left) < 16) {
-                    el.removeChild(e.target);
-                    el.focus();
+                    obj.remove(e.target);
                 }
             }
         }
@@ -40944,21 +44203,17 @@ jSuites.tags = (function(el, options) {
     return obj;
 });
 
-jSuites.tracker = (function(el, options) {
+jSuites.toolbar = (function(el, options) {
     var obj = {};
     obj.options = {};
 
     // Default configuration
     var defaults = {
-        url: null,
-        message: 'Are you sure? There are unsaved information in your form',
-        ignore: false,
-        currentHash: null,
-        submitButton:null,
-        onload: null,
-        onbeforesave: null,
-        onsave: null,
-    };
+        app: null,
+        badge: false,
+        title: false,
+        items: [],
+    }
 
     // Loop through our object
     for (var property in defaults) {
@@ -40969,248 +44224,160 @@ jSuites.tracker = (function(el, options) {
         }
     }
 
-    obj.setUrl = function(url) {
-        obj.options.url = url;
+    if (! el && options.app && options.app.el) {
+        el = document.createElement('div');
+        options.app.el.appendChild(el);
     }
 
-    obj.load = function() {
-        jSuites.ajax({
-            url: obj.options.url,
-            method: 'GET',
-            dataType: 'json',
-            success: function(data) {
-                var elements = el.querySelectorAll("input, select, textarea");
- 
-                for (var i = 0; i < elements.length; i++) {
-                    var name = elements[i].getAttribute('name');
-                    if (data[name]) {
-                        elements[i].value = data[name];
-                    }
-                }
-
-                if (typeof(obj.options.onload) == 'function') {
-                    obj.options.onload(el, data);
-                }
+    obj.selectItem = function(element) {
+        var elements = toolbarContent.children;
+        for (var i = 0; i < elements.length; i++) {
+            if (element != elements[i]) {
+                elements[i].classList.remove('jtoolbar-selected');
             }
+        }
+        element.classList.add('jtoolbar-selected');
+    }
+
+    obj.hide = function() {
+        jSuites.animation.slideBottom(el, 0, function() {
+            el.style.display = 'none';
         });
     }
 
-    obj.save = function() {
-        var test = obj.validate();
+    obj.show = function() {
+        el.style.display = '';
+        jSuites.animation.slideBottom(el, 1);
+    }
 
-        if (test) {
-            jSuites.alert(test);
-        } else {
-            var data = obj.getElements(true);
+    obj.get = function() {
+        return el;
+    }
 
-            if (typeof(obj.options.onbeforesave) == 'function') {
-                var data = obj.options.onbeforesave(el, data);
+    obj.setBadge = function(index, value) {
+        toolbarContent.children[index].children[1].firstChild.innerHTML = value;
+    }
 
-                if (data === false) {
-                    console.log('Onbeforesave returned false');
-                    return; 
-                }
+    obj.destroy = function() {
+        toolbar.remove();
+        el.innerHTML = '';
+    }
+
+    obj.create = function(items) {
+        // Reset anything in the toolbar
+        toolbarContent.innerHTML = '';
+        // Create elements in the toolbar
+        for (var i = 0; i < items.length; i++) {
+            var toolbarItem = document.createElement('div');
+            toolbarItem.classList.add('jtoolbar-item');
+
+            if (items[i].width) {
+                toolbarItem.style.width = parseInt(items[i].width) + 'px'; 
             }
 
-            jSuites.ajax({
-                url: obj.options.url,
-                method: 'POST',
-                dataType: 'json',
-                data: data,
-                success: function(result) {
-                    jSuites.alert(result.message);
+            if (items[i].k) {
+                toolbarItem.k = items[i].k;
+            }
 
-                    if (typeof(obj.options.onsave) == 'function') {
-                        var data = obj.options.onsave(el, result);
+            if (items[i].tooltip) {
+                toolbarItem.setAttribute('title', items[i].tooltip);
+            }
+
+            // Id
+            if (items[i].id) {
+                toolbarItem.setAttribute('id', items[i].id);
+            }
+
+            if (! items[i].type || items[i].type == 'i') {
+                // Material icons
+                var toolbarIcon = document.createElement('i');
+                toolbarIcon.classList.add('material-icons');
+                toolbarIcon.innerHTML = items[i].content ? items[i].content : '';
+                toolbarItem.appendChild(toolbarIcon);
+
+                // Badge options
+                if (obj.options.badge == true) {
+                    var toolbarBadge = document.createElement('div');
+                    toolbarBadge.classList.add('jbadge');
+                    var toolbarBadgeContent = document.createElement('div');
+                    toolbarBadgeContent.innerHTML = items[i].badge ? items[i].badge : '';
+                    toolbarBadge.appendChild(toolbarBadgeContent);
+                    toolbarItem.appendChild(toolbarBadge);
+                }
+
+                // Title
+                if (items[i].title) {
+                    if (obj.options.title == true) {
+                        var toolbarTitle = document.createElement('span');
+                        toolbarTitle.innerHTML = items[i].title;
+                        toolbarItem.appendChild(toolbarTitle);
+                    } else {
+                        toolbarItem.setAttribute('title', items[i].title);
+                    }
+                }
+
+                if (obj.options.app && items[i].route) {
+                    // Route
+                    toolbarItem.route = items[i].route;
+                    // Onclick for route
+                    toolbarItem.onclick = function() {
+                        options.app.pages(this.route);
                     }
 
-                    obj.reset();
+                    // Create pages
+                    obj.options.app.pages(items[i].route, {
+                        toolbarItem: toolbarItem,
+                        closed: true,
+                        onenter: function() {
+                            obj.selectItem(this.toolbarItem);
+                        }
+                    });
+                } else if (items[i].onclick) {
+                    toolbarItem.onclick = (function (a) {
+                        var b = a;
+                        return function () {
+                            items[b].onclick(el, obj, this);
+                        };
+                    })(i);
                 }
-            });
-        }
-    }
-
-    obj.validateElement = function(element) {
-        var emailChecker = function(data) {
-            var pattern = new RegExp(/^([\w-\.]+@([\w-]+\.)+[\w-]{2,4})?$/);
-            return pattern.test(data) ? true : false; 
-        }
-
-        var passwordChecker = function(data) {
-            return (data.length > 5) ? true : false;
-        }
-
-        var addError = function(element) {
-            // Add error in the element
-            element.classList.add('error');
-            // Submit button
-            if (obj.options.submitButton) {
-                obj.options.submitButton.setAttribute('disabled', true);
-            }
-            // Return error message
-            return element.getAttribute('data-error') || 'There is an error in the form';
-        }
-
-        var delError = function(element) {
-            var error = false;
-            // Remove class from this element
-            element.classList.remove('error');
-            // Get elements in the form
-            var elements = el.querySelectorAll("input, select, textarea");
-            // Run all elements 
-            for (var i = 0; i < elements.length; i++) {
-                if (elements[i].getAttribute('data-validation')) {
-                    if (elements[i].classList.contains('error')) {
-                        error = true;
-                    }
+            } else if (items[i].type == 'select' || items[i].type == 'dropdown') {
+                if (typeof(items[i].onchange) == 'function') {
+                    // Event for picker has different arguments
+                    items[i].onchange = (function(o) {
+                        return function(a,b,c,d) {
+                            o(el, obj, a, c, d);
+                        }
+                    })(items[i].onchange);
                 }
+                jSuites.picker(toolbarItem, items[i]);
+            } else if (items[i].type == 'divisor') {
+                toolbarItem.classList.add('jtoolbar-divisor');
             }
 
-            if (obj.options.submitButton) {
-                if (error) {
-                    obj.options.submitButton.setAttribute('disabled', true);
-                } else {
-                    obj.options.submitButton.removeAttribute('disabled');
-                }
-            }
+            toolbarContent.appendChild(toolbarItem);
         }
+    }
 
-        // Blank
-        var test = '';
-        if (! element.value) {
-            test = addError(element);
-        } else if (element.getAttribute('data-email') && ! emailChecker(element.value)) {
-            test = addError(element);
-        } else if (element.getAttribute('data-password') && ! emailChecker(element.value)) {
-            test = addError(element);
-        } else {
-            if (element.classList.contains('error')) {
-                delError(element);
-            }
+    el.classList.add('jtoolbar');
+
+    el.innerHTML = '';
+    el.onclick = function(e) {
+        var element = jSuites.findElement(e.target, 'jtoolbar-item');
+        if (element) {
+            obj.selectItem(element);
         }
-
-        return test;
     }
 
-    // Run form validation
-    obj.validate = function() {
-        var test = '';
-        // Get elements in the form
-        var elements = el.querySelectorAll("input, select, textarea");
-        // Run all elements 
-        for (var i = 0; i < elements.length; i++) {
-            if (elements[i].getAttribute('data-validation')) {
-                if (test) {
-                    test += "<br>\r\n";
-                }
-                test += obj.validateElement(elements[i]);
-            }
-        }
-        return test;
+    var toolbarContent = document.createElement('div');
+    el.appendChild(toolbarContent);
+
+    if (obj.options.app) {
+        el.classList.add('jtoolbar-mobile');
     }
 
-    // Check the form
-    obj.getError = function() {
-        // Validation
-        return obj.validation() ? true : false;
-    }
+    obj.create(obj.options.items);
 
-    // Return the form hash
-    obj.setHash = function() {
-        return obj.getHash(obj.getElements());
-    }
-
-    // Get the form hash
-    obj.getHash = function(str) {
-        var hash = 0, i, chr;
-
-        if (str.length === 0) {
-            return hash;
-        } else {
-            for (i = 0; i < str.length; i++) {
-              chr = str.charCodeAt(i);
-              hash = ((hash << 5) - hash) + chr;
-              hash |= 0;
-            }
-        }
-
-        return hash;
-    }
-
-    // Is there any change in the form since start tracking?
-    obj.isChanged = function() {
-        var hash = obj.setHash();
-        return (obj.options.currentHash != hash);
-    }
-
-    // Restart tracking
-    obj.resetTracker = function() {
-        obj.options.currentHash = obj.setHash();
-        obj.options.ignore = false;
-    }
-
-    obj.reset = function() {
-        obj.options.currentHash = obj.setHash();
-        obj.options.ignore = false;
-    }
-
-    // Ignore flag
-    obj.setIgnore = function(ignoreFlag) {
-        obj.options.ignore = ignoreFlag ? true : false;
-    }
-
-    // Get form elements
-    obj.getElements = function(asArray) {
-        var data = {};
-        var elements = el.querySelectorAll("input, select, textarea");
-
-        for (var i = 0; i < elements.length; i++) {
-            var element = elements[i];
-            var name = element.name;
-            var value = element.value;
-
-            if (name) {
-                data[name] = value;
-            }
-        }
-
-        return asArray == true ? data : JSON.stringify(data);
-    }
-
-    // Start tracking in one second
-    setTimeout(function() {
-        obj.options.currentHash = obj.setHash();
-    }, 1000);
-
-    // Alert
-    window.addEventListener("beforeunload", function (e) {
-        if (obj.isChanged() && obj.options.ignore == false) {
-            var confirmationMessage =  obj.options.message? obj.options.message : "\o/";
-
-            if (confirmationMessage) {
-                if (typeof e == 'undefined') {
-                    e = window.event;
-                }
-
-                if (e) {
-                    e.returnValue = confirmationMessage;
-                }
-
-                return confirmationMessage;
-            } else {
-                return void(0);
-            }
-        }
-    });
-
-    // Validations
-    el.addEventListener("keyup", function(e) {
-        if (e.target.getAttribute('data-validation')) {
-            obj.validateElement(e.target);
-        }
-    });
-
-    el.tracker = obj;
+    el.toolbar = obj;
 
     return obj;
 });
@@ -41244,7 +44411,7 @@ jSuites.tracker = (function(el, options) {
   var undefined;
 
   /** Used as the semantic version number. */
-  var VERSION = '4.17.15';
+  var VERSION = '4.17.20';
 
   /** Used as the size to enable large array optimizations. */
   var LARGE_ARRAY_SIZE = 200;
@@ -44951,8 +48118,21 @@ jSuites.tracker = (function(el, options) {
      * @returns {Array} Returns the new sorted array.
      */
     function baseOrderBy(collection, iteratees, orders) {
+      if (iteratees.length) {
+        iteratees = arrayMap(iteratees, function(iteratee) {
+          if (isArray(iteratee)) {
+            return function(value) {
+              return baseGet(value, iteratee.length === 1 ? iteratee[0] : iteratee);
+            }
+          }
+          return iteratee;
+        });
+      } else {
+        iteratees = [identity];
+      }
+
       var index = -1;
-      iteratees = arrayMap(iteratees.length ? iteratees : [identity], baseUnary(getIteratee()));
+      iteratees = arrayMap(iteratees, baseUnary(getIteratee()));
 
       var result = baseMap(collection, function(value, key, collection) {
         var criteria = arrayMap(iteratees, function(iteratee) {
@@ -45209,6 +48389,10 @@ jSuites.tracker = (function(el, options) {
         var key = toKey(path[index]),
             newValue = value;
 
+        if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+          return object;
+        }
+
         if (index != lastIndex) {
           var objValue = nested[key];
           newValue = customizer ? customizer(objValue, key, nested) : undefined;
@@ -45361,11 +48545,14 @@ jSuites.tracker = (function(el, options) {
      *  into `array`.
      */
     function baseSortedIndexBy(array, value, iteratee, retHighest) {
-      value = iteratee(value);
-
       var low = 0,
-          high = array == null ? 0 : array.length,
-          valIsNaN = value !== value,
+          high = array == null ? 0 : array.length;
+      if (high === 0) {
+        return 0;
+      }
+
+      value = iteratee(value);
+      var valIsNaN = value !== value,
           valIsNull = value === null,
           valIsSymbol = isSymbol(value),
           valIsUndefined = value === undefined;
@@ -46850,10 +50037,11 @@ jSuites.tracker = (function(el, options) {
       if (arrLength != othLength && !(isPartial && othLength > arrLength)) {
         return false;
       }
-      // Assume cyclic values are equal.
-      var stacked = stack.get(array);
-      if (stacked && stack.get(other)) {
-        return stacked == other;
+      // Check that cyclic values are equal.
+      var arrStacked = stack.get(array);
+      var othStacked = stack.get(other);
+      if (arrStacked && othStacked) {
+        return arrStacked == other && othStacked == array;
       }
       var index = -1,
           result = true,
@@ -47015,10 +50203,11 @@ jSuites.tracker = (function(el, options) {
           return false;
         }
       }
-      // Assume cyclic values are equal.
-      var stacked = stack.get(object);
-      if (stacked && stack.get(other)) {
-        return stacked == other;
+      // Check that cyclic values are equal.
+      var objStacked = stack.get(object);
+      var othStacked = stack.get(other);
+      if (objStacked && othStacked) {
+        return objStacked == other && othStacked == object;
       }
       var result = true;
       stack.set(object, other);
@@ -50399,6 +53588,10 @@ jSuites.tracker = (function(el, options) {
      * // The `_.property` iteratee shorthand.
      * _.filter(users, 'active');
      * // => objects for ['barney']
+     *
+     * // Combining several predicates using `_.overEvery` or `_.overSome`.
+     * _.filter(users, _.overSome([{ 'age': 36 }, ['age', 40]]));
+     * // => objects for ['fred', 'barney']
      */
     function filter(collection, predicate) {
       var func = isArray(collection) ? arrayFilter : baseFilter;
@@ -51148,15 +54341,15 @@ jSuites.tracker = (function(el, options) {
      * var users = [
      *   { 'user': 'fred',   'age': 48 },
      *   { 'user': 'barney', 'age': 36 },
-     *   { 'user': 'fred',   'age': 40 },
+     *   { 'user': 'fred',   'age': 30 },
      *   { 'user': 'barney', 'age': 34 }
      * ];
      *
      * _.sortBy(users, [function(o) { return o.user; }]);
-     * // => objects for [['barney', 36], ['barney', 34], ['fred', 48], ['fred', 40]]
+     * // => objects for [['barney', 36], ['barney', 34], ['fred', 48], ['fred', 30]]
      *
      * _.sortBy(users, ['user', 'age']);
-     * // => objects for [['barney', 34], ['barney', 36], ['fred', 40], ['fred', 48]]
+     * // => objects for [['barney', 34], ['barney', 36], ['fred', 30], ['fred', 48]]
      */
     var sortBy = baseRest(function(collection, iteratees) {
       if (collection == null) {
@@ -56031,11 +59224,11 @@ jSuites.tracker = (function(el, options) {
 
       // Use a sourceURL for easier debugging.
       // The sourceURL gets injected into the source that's eval-ed, so be careful
-      // with lookup (in case of e.g. prototype pollution), and strip newlines if any.
-      // A newline wouldn't be a valid sourceURL anyway, and it'd enable code injection.
+      // to normalize all kinds of whitespace, so e.g. newlines (and unicode versions of it) can't sneak in
+      // and escape the comment, thus injecting code that gets evaled.
       var sourceURL = '//# sourceURL=' +
         (hasOwnProperty.call(options, 'sourceURL')
-          ? (options.sourceURL + '').replace(/[\r\n]/g, ' ')
+          ? (options.sourceURL + '').replace(/\s/g, ' ')
           : ('lodash.templateSources[' + (++templateCounter) + ']')
         ) + '\n';
 
@@ -56068,8 +59261,6 @@ jSuites.tracker = (function(el, options) {
 
       // If `variable` is not specified wrap a with-statement around the generated
       // code to add the data object to the top of the scope chain.
-      // Like with sourceURL, we take care to not check the option's prototype,
-      // as this configuration is a code injection vector.
       var variable = hasOwnProperty.call(options, 'variable') && options.variable;
       if (!variable) {
         source = 'with (obj) {\n' + source + '\n}\n';
@@ -56776,6 +59967,9 @@ jSuites.tracker = (function(el, options) {
      * values against any array or object value, respectively. See `_.isEqual`
      * for a list of supported value comparisons.
      *
+     * **Note:** Multiple values can be checked by combining several matchers
+     * using `_.overSome`
+     *
      * @static
      * @memberOf _
      * @since 3.0.0
@@ -56791,6 +59985,10 @@ jSuites.tracker = (function(el, options) {
      *
      * _.filter(objects, _.matches({ 'a': 4, 'c': 6 }));
      * // => [{ 'a': 4, 'b': 5, 'c': 6 }]
+     *
+     * // Checking for several possible values
+     * _.filter(objects, _.overSome([_.matches({ 'a': 1 }), _.matches({ 'a': 4 })]));
+     * // => [{ 'a': 1, 'b': 2, 'c': 3 }, { 'a': 4, 'b': 5, 'c': 6 }]
      */
     function matches(source) {
       return baseMatches(baseClone(source, CLONE_DEEP_FLAG));
@@ -56804,6 +60002,9 @@ jSuites.tracker = (function(el, options) {
      * **Note:** Partial comparisons will match empty array and empty object
      * `srcValue` values against any array or object value, respectively. See
      * `_.isEqual` for a list of supported value comparisons.
+     *
+     * **Note:** Multiple values can be checked by combining several matchers
+     * using `_.overSome`
      *
      * @static
      * @memberOf _
@@ -56821,6 +60022,10 @@ jSuites.tracker = (function(el, options) {
      *
      * _.find(objects, _.matchesProperty('a', 4));
      * // => { 'a': 4, 'b': 5, 'c': 6 }
+     *
+     * // Checking for several possible values
+     * _.filter(objects, _.overSome([_.matchesProperty('a', 1), _.matchesProperty('a', 4)]));
+     * // => [{ 'a': 1, 'b': 2, 'c': 3 }, { 'a': 4, 'b': 5, 'c': 6 }]
      */
     function matchesProperty(path, srcValue) {
       return baseMatchesProperty(path, baseClone(srcValue, CLONE_DEEP_FLAG));
@@ -57044,6 +60249,10 @@ jSuites.tracker = (function(el, options) {
      * Creates a function that checks if **all** of the `predicates` return
      * truthy when invoked with the arguments it receives.
      *
+     * Following shorthands are possible for providing predicates.
+     * Pass an `Object` and it will be used as an parameter for `_.matches` to create the predicate.
+     * Pass an `Array` of parameters for `_.matchesProperty` and the predicate will be created using them.
+     *
      * @static
      * @memberOf _
      * @since 4.0.0
@@ -57070,6 +60279,10 @@ jSuites.tracker = (function(el, options) {
      * Creates a function that checks if **any** of the `predicates` return
      * truthy when invoked with the arguments it receives.
      *
+     * Following shorthands are possible for providing predicates.
+     * Pass an `Object` and it will be used as an parameter for `_.matches` to create the predicate.
+     * Pass an `Array` of parameters for `_.matchesProperty` and the predicate will be created using them.
+     *
      * @static
      * @memberOf _
      * @since 4.0.0
@@ -57089,6 +60302,9 @@ jSuites.tracker = (function(el, options) {
      *
      * func(NaN);
      * // => false
+     *
+     * var matchesFunc = _.overSome([{ 'a': 1 }, { 'a': 2 }])
+     * var matchesPropertyFunc = _.overSome([['a', 1], ['a', 2]])
      */
     var overSome = createOver(arraySome);
 
@@ -61362,36 +64578,6 @@ process.umask = function() { return 0; };
 
 /***/ }),
 
-/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/sass-loader/dist/cjs.js?!./node_modules/vue-loader/lib/index.js?!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss&":
-/*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/style-loader!./node_modules/css-loader!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--7-2!./node_modules/sass-loader/dist/cjs.js??ref--7-3!./node_modules/vue-loader/lib??vue-loader-options!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss& ***!
-  \******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-
-var content = __webpack_require__(/*! !../../css-loader!../../vue-loader/lib/loaders/stylePostLoader.js!../../postcss-loader/src??ref--7-2!../../sass-loader/dist/cjs.js??ref--7-3!../../vue-loader/lib??vue-loader-options!./vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss& */ "./node_modules/css-loader/index.js!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/sass-loader/dist/cjs.js?!./node_modules/vue-loader/lib/index.js?!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss&");
-
-if(typeof content === 'string') content = [[module.i, content, '']];
-
-var transform;
-var insertInto;
-
-
-
-var options = {"hmr":true}
-
-options.transform = transform
-options.insertInto = undefined;
-
-var update = __webpack_require__(/*! ../../style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
-
-if(content.locals) module.exports = content.locals;
-
-if(false) {}
-
-/***/ }),
-
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ExcelComponent.vue?vue&type=style&index=0&lang=css&":
 /*!************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ExcelComponent.vue?vue&type=style&index=0&lang=css& ***!
@@ -62006,198 +65192,6 @@ exports.clearImmediate = (typeof self !== "undefined" && self.clearImmediate) ||
 
 /***/ }),
 
-/***/ "./node_modules/v-click-outside/dist/v-click-outside.min.umd.js":
-/*!**********************************************************************!*\
-  !*** ./node_modules/v-click-outside/dist/v-click-outside.min.umd.js ***!
-  \**********************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-!function(e,n){ true?module.exports=n():undefined}(this,function(){var e="__v-click-outside",n="undefined"!=typeof window,t="undefined"!=typeof navigator,i=n&&("ontouchstart"in window||t&&navigator.msMaxTouchPoints>0)?["touchstart"]:["click"];function r(n,t){var r=function(e){var n="function"==typeof e;if(!n&&"object"!=typeof e)throw new Error("v-click-outside: Binding value must be a function or an object");return{handler:n?e:e.handler,middleware:e.middleware||function(e){return e},events:e.events||i,isActive:!(!1===e.isActive)}}(t.value),o=r.handler,d=r.middleware;r.isActive&&(n[e]=r.events.map(function(e){return{event:e,handler:function(e){return function(e){var n=e.el,t=e.event,i=e.handler,r=e.middleware;t.target!==n&&!n.contains(t.target)&&r(t,n)&&i(t,n)}({event:e,el:n,handler:o,middleware:d})}}}),n[e].forEach(function(e){var n=e.event,t=e.handler;return setTimeout(function(){return document.documentElement.addEventListener(n,t,!1)},0)}))}function o(n){(n[e]||[]).forEach(function(e){return document.documentElement.removeEventListener(e.event,e.handler,!1)}),delete n[e]}var d={bind:r,update:function(e,n){var t=n.value,i=n.oldValue;JSON.stringify(t)!==JSON.stringify(i)&&(o(e),r(e,{value:t}))},unbind:o};return{install:function(e){e.directive("click-outside",d)},directive:d}});
-//# sourceMappingURL=v-click-outside.min.min.umd.js.map
-
-
-/***/ }),
-
-/***/ "./node_modules/vue-loader/lib/index.js?!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=script&lang=js&":
-/*!*********************************************************************************************************************************************************!*\
-  !*** ./node_modules/vue-loader/lib??vue-loader-options!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=script&lang=js& ***!
-  \*********************************************************************************************************************************************************/
-/*! exports provided: default */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js");
-/* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(vue__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var v_click_outside__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! v-click-outside */ "./node_modules/v-click-outside/dist/v-click-outside.min.umd.js");
-/* harmony import */ var v_click_outside__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(v_click_outside__WEBPACK_IMPORTED_MODULE_1__);
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-
-
-
-vue__WEBPACK_IMPORTED_MODULE_0___default.a.use(v_click_outside__WEBPACK_IMPORTED_MODULE_1___default.a)
-
-/* harmony default export */ __webpack_exports__["default"] = ({
-  name: 'VueSimpleContextMenu',
-  props: {
-    elementId: {
-      type: String,
-      required: true
-    },
-    options: {
-      type: Array,
-      required: true
-    }
-  },
-  data () {
-    return {
-      item: null,
-      menuWidth: null,
-      menuHeight: null
-    }
-  },
-  methods: {
-    showMenu (event, item) {
-      this.item = item
-
-      var menu = document.getElementById(this.elementId)
-      if (!menu) {
-        return
-      }
-
-      if (!this.menuWidth || !this.menuHeight) {
-        menu.style.visibility = "hidden"
-        menu.style.display = "block"
-        this.menuWidth = menu.offsetWidth
-        this.menuHeight = menu.offsetHeight
-        menu.removeAttribute("style")
-      }
-
-      if ((this.menuWidth + event.pageX) >= window.innerWidth) {
-        menu.style.left = (event.pageX - this.menuWidth + 2) + "px"
-      } else {
-        menu.style.left = (event.pageX - 2) + "px"
-      }
-
-      if ((this.menuHeight + event.pageY) >= window.innerHeight) {
-        menu.style.top = (event.pageY - this.menuHeight + 2) + "px"
-      } else {
-        menu.style.top = (event.pageY - 2) + "px"
-      }
-
-      menu.classList.add('vue-simple-context-menu--active')
-    },
-    hideContextMenu () {
-      let element = document.getElementById(this.elementId)
-      if (element) {
-        element.classList.remove('vue-simple-context-menu--active');
-      }
-    },
-    onClickOutside () {
-      this.hideContextMenu()
-    },
-    optionClicked (option) {
-      this.hideContextMenu()
-      this.$emit('option-clicked', {
-        item: this.item,
-        option: option
-      })
-    },
-    onEscKeyRelease (event) {
-      if (event.keyCode === 27) {
-        this.hideContextMenu();
-      }
-    }
-  },
-  mounted () {
-    document.body.addEventListener('keyup', this.onEscKeyRelease);
-  },
-  beforeDestroy () {
-    document.removeEventListener('keyup', this.onEscKeyRelease);
-  }
-});
-
-
-/***/ }),
-
-/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=template&id=4d2f06f1&":
-/*!*******************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=template&id=4d2f06f1& ***!
-  \*******************************************************************************************************************************************************************************************************************************************/
-/*! exports provided: render, staticRenderFns */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
-var render = function() {
-  var _vm = this
-  var _h = _vm.$createElement
-  var _c = _vm._self._c || _h
-  return _c("div", [
-    _c(
-      "ul",
-      {
-        directives: [
-          {
-            name: "click-outside",
-            rawName: "v-click-outside",
-            value: _vm.onClickOutside,
-            expression: "onClickOutside"
-          }
-        ],
-        staticClass: "vue-simple-context-menu",
-        attrs: { id: _vm.elementId }
-      },
-      _vm._l(_vm.options, function(option, index) {
-        return _c(
-          "li",
-          {
-            key: index,
-            staticClass: "vue-simple-context-menu__item",
-            class: option.class,
-            on: {
-              click: function($event) {
-                return _vm.optionClicked(option)
-              }
-            }
-          },
-          [_vm._v("\n      " + _vm._s(option.name) + "\n    ")]
-        )
-      }),
-      0
-    )
-  ])
-}
-var staticRenderFns = []
-render._withStripped = true
-
-
-
-/***/ }),
-
 /***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ExampleComponent.vue?vue&type=template&id=299e239e&":
 /*!*******************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/ExampleComponent.vue?vue&type=template&id=299e239e& ***!
@@ -62261,34 +65255,17 @@ var render = function() {
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
   return _c("div", { staticClass: "sheet", attrs: { id: "holi" } }, [
-    _c("div", { attrs: { id: "spreadsheet" } }),
+    _c("div", { staticClass: "btn btn-primary", on: { click: _vm.getdata } }, [
+      _vm._v("Funciones")
+    ]),
     _vm._v(" "),
-    _c("input", {
-      attrs: { type: "button", value: "Add new row" },
-      on: {
-        click: function($event) {
-          return _vm.tabla.insertRow()
-        }
-      }
-    }),
+    _c(
+      "div",
+      { staticClass: "btn btn-primary", on: { click: _vm.getCabecera } },
+      [_vm._v("Cabecera")]
+    ),
     _vm._v(" "),
-    _c("input", {
-      attrs: { type: "button", value: "getdata" },
-      on: {
-        click: function($event) {
-          _vm.info = _vm.tabla.getStyle()
-        }
-      }
-    }),
-    _vm._v(" "),
-    _c("input", {
-      attrs: { type: "button", value: "setstyle" },
-      on: {
-        click: function($event) {
-          return _vm.tabla.setStyle("A1", "background-color", "green")
-        }
-      }
-    })
+    _c("div", { attrs: { id: "spreadsheet" } })
   ])
 }
 var staticRenderFns = []
@@ -62410,141 +65387,6 @@ function normalizeComponent (
 
 /***/ }),
 
-/***/ "./node_modules/vue-simple-context-menu/src/index.js":
-/*!***********************************************************!*\
-  !*** ./node_modules/vue-simple-context-menu/src/index.js ***!
-  \***********************************************************/
-/*! exports provided: install, default */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* WEBPACK VAR INJECTION */(function(global) {/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "install", function() { return install; });
-/* harmony import */ var _vue_simple_context_menu_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./vue-simple-context-menu.vue */ "./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue");
-// Import vue component
-
-
-// install function executed by Vue.use()
-function install (Vue) {
-  if (install.installed) return;
-  install.installed = true;
-  Vue.component('VueSimpleContextMenu', _vue_simple_context_menu_vue__WEBPACK_IMPORTED_MODULE_0__["default"]);
-}
-
-// Create module definition for Vue.use()
-const plugin = {
-  install,
-};
-
-// To auto-install when vue is found
-let GlobalVue = null;
-if (typeof window !== 'undefined') {
-  GlobalVue = window.Vue;
-} else if (typeof global !== 'undefined') {
-  GlobalVue = global.Vue;
-}
-if (GlobalVue) {
-  GlobalVue.use(plugin);
-}
-
-// To allow use as module (npm/webpack/etc.) export component
-/* harmony default export */ __webpack_exports__["default"] = (_vue_simple_context_menu_vue__WEBPACK_IMPORTED_MODULE_0__["default"]);
-
-// It's possible to expose named exports when writing components that can
-// also be used as directives, etc. - eg. import { RollupDemoDirective } from 'rollup-demo';
-// export const RollupDemoDirective = component;
-
-/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./../../webpack/buildin/global.js */ "./node_modules/webpack/buildin/global.js")))
-
-/***/ }),
-
-/***/ "./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue":
-/*!******************************************************************************!*\
-  !*** ./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue ***!
-  \******************************************************************************/
-/*! exports provided: default */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _vue_simple_context_menu_vue_vue_type_template_id_4d2f06f1___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./vue-simple-context-menu.vue?vue&type=template&id=4d2f06f1& */ "./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=template&id=4d2f06f1&");
-/* harmony import */ var _vue_simple_context_menu_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./vue-simple-context-menu.vue?vue&type=script&lang=js& */ "./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _vue_simple_context_menu_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss& */ "./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss&");
-/* harmony import */ var _vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
-
-
-
-
-
-
-/* normalize component */
-
-var component = Object(_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
-  _vue_simple_context_menu_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
-  _vue_simple_context_menu_vue_vue_type_template_id_4d2f06f1___WEBPACK_IMPORTED_MODULE_0__["render"],
-  _vue_simple_context_menu_vue_vue_type_template_id_4d2f06f1___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
-  false,
-  null,
-  null,
-  null
-  
-)
-
-/* hot reload */
-if (false) { var api; }
-component.options.__file = "node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue"
-/* harmony default export */ __webpack_exports__["default"] = (component.exports);
-
-/***/ }),
-
-/***/ "./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=script&lang=js&":
-/*!*******************************************************************************************************!*\
-  !*** ./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=script&lang=js& ***!
-  \*******************************************************************************************************/
-/*! exports provided: default */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _vue_loader_lib_index_js_vue_loader_options_vue_simple_context_menu_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../vue-loader/lib??vue-loader-options!./vue-simple-context-menu.vue?vue&type=script&lang=js& */ "./node_modules/vue-loader/lib/index.js?!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_vue_loader_lib_index_js_vue_loader_options_vue_simple_context_menu_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
-
-/***/ }),
-
-/***/ "./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss&":
-/*!****************************************************************************************************************!*\
-  !*** ./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss& ***!
-  \****************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _style_loader_index_js_css_loader_index_js_vue_loader_lib_loaders_stylePostLoader_js_postcss_loader_src_index_js_ref_7_2_sass_loader_dist_cjs_js_ref_7_3_vue_loader_lib_index_js_vue_loader_options_vue_simple_context_menu_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../style-loader!../../css-loader!../../vue-loader/lib/loaders/stylePostLoader.js!../../postcss-loader/src??ref--7-2!../../sass-loader/dist/cjs.js??ref--7-3!../../vue-loader/lib??vue-loader-options!./vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/sass-loader/dist/cjs.js?!./node_modules/vue-loader/lib/index.js?!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=style&index=0&lang=scss&");
-/* harmony import */ var _style_loader_index_js_css_loader_index_js_vue_loader_lib_loaders_stylePostLoader_js_postcss_loader_src_index_js_ref_7_2_sass_loader_dist_cjs_js_ref_7_3_vue_loader_lib_index_js_vue_loader_options_vue_simple_context_menu_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_style_loader_index_js_css_loader_index_js_vue_loader_lib_loaders_stylePostLoader_js_postcss_loader_src_index_js_ref_7_2_sass_loader_dist_cjs_js_ref_7_3_vue_loader_lib_index_js_vue_loader_options_vue_simple_context_menu_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0__);
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _style_loader_index_js_css_loader_index_js_vue_loader_lib_loaders_stylePostLoader_js_postcss_loader_src_index_js_ref_7_2_sass_loader_dist_cjs_js_ref_7_3_vue_loader_lib_index_js_vue_loader_options_vue_simple_context_menu_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0__) if(__WEBPACK_IMPORT_KEY__ !== 'default') (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _style_loader_index_js_css_loader_index_js_vue_loader_lib_loaders_stylePostLoader_js_postcss_loader_src_index_js_ref_7_2_sass_loader_dist_cjs_js_ref_7_3_vue_loader_lib_index_js_vue_loader_options_vue_simple_context_menu_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
- /* harmony default export */ __webpack_exports__["default"] = (_style_loader_index_js_css_loader_index_js_vue_loader_lib_loaders_stylePostLoader_js_postcss_loader_src_index_js_ref_7_2_sass_loader_dist_cjs_js_ref_7_3_vue_loader_lib_index_js_vue_loader_options_vue_simple_context_menu_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0___default.a); 
-
-/***/ }),
-
-/***/ "./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=template&id=4d2f06f1&":
-/*!*************************************************************************************************************!*\
-  !*** ./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=template&id=4d2f06f1& ***!
-  \*************************************************************************************************************/
-/*! exports provided: render, staticRenderFns */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _vue_loader_lib_loaders_templateLoader_js_vue_loader_options_vue_loader_lib_index_js_vue_loader_options_vue_simple_context_menu_vue_vue_type_template_id_4d2f06f1___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../vue-loader/lib??vue-loader-options!./vue-simple-context-menu.vue?vue&type=template&id=4d2f06f1& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./node_modules/vue-simple-context-menu/src/vue-simple-context-menu.vue?vue&type=template&id=4d2f06f1&");
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _vue_loader_lib_loaders_templateLoader_js_vue_loader_options_vue_loader_lib_index_js_vue_loader_options_vue_simple_context_menu_vue_vue_type_template_id_4d2f06f1___WEBPACK_IMPORTED_MODULE_0__["render"]; });
-
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _vue_loader_lib_loaders_templateLoader_js_vue_loader_options_vue_loader_lib_index_js_vue_loader_options_vue_simple_context_menu_vue_vue_type_template_id_4d2f06f1___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
-
-
-
-/***/ }),
-
 /***/ "./node_modules/vue/dist/vue.common.dev.js":
 /*!*************************************************!*\
   !*** ./node_modules/vue/dist/vue.common.dev.js ***!
@@ -62554,8 +65396,8 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 /* WEBPACK VAR INJECTION */(function(global, setImmediate) {/*!
- * Vue.js v2.6.11
- * (c) 2014-2019 Evan You
+ * Vue.js v2.6.12
+ * (c) 2014-2020 Evan You
  * Released under the MIT License.
  */
 
@@ -67994,7 +70836,7 @@ Object.defineProperty(Vue, 'FunctionalRenderContext', {
   value: FunctionalRenderContext
 });
 
-Vue.version = '2.6.11';
+Vue.version = '2.6.12';
 
 /*  */
 
@@ -70200,7 +73042,7 @@ function updateDOMProps (oldVnode, vnode) {
       // skip the update if old and new VDOM state is the same.
       // `value` is handled separately because the DOM value may be temporarily
       // out of sync with VDOM state due to focus, composition and modifiers.
-      // This  #4521 by skipping the unnecesarry `checked` update.
+      // This  #4521 by skipping the unnecessary `checked` update.
       cur !== oldProps[key]
     ) {
       // some property updates can throw
@@ -72445,7 +75287,7 @@ function parse (
       }
     },
     comment: function comment (text, start, end) {
-      // adding anyting as a sibling to the root node is forbidden
+      // adding anything as a sibling to the root node is forbidden
       // comments should still be allowed, but ignored
       if (currentParent) {
         var child = {
@@ -74535,20 +77377,21 @@ if (false) {} else {
 /*!********************************************!*\
   !*** ./node_modules/vuex/dist/vuex.esm.js ***!
   \********************************************/
-/*! exports provided: default, Store, install, mapState, mapMutations, mapGetters, mapActions, createNamespacedHelpers */
+/*! exports provided: default, Store, createLogger, createNamespacedHelpers, install, mapActions, mapGetters, mapMutations, mapState */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* WEBPACK VAR INJECTION */(function(global) {/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "Store", function() { return Store; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "install", function() { return install; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "mapState", function() { return mapState; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "mapMutations", function() { return mapMutations; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "mapGetters", function() { return mapGetters; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "mapActions", function() { return mapActions; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "createLogger", function() { return createLogger; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "createNamespacedHelpers", function() { return createNamespacedHelpers; });
-/**
- * vuex v3.3.0
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "install", function() { return install; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "mapActions", function() { return mapActions; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "mapGetters", function() { return mapGetters; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "mapMutations", function() { return mapMutations; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "mapState", function() { return mapState; });
+/*!
+ * vuex v3.5.1
  * (c) 2020 Evan You
  * @license MIT
  */
@@ -74623,6 +77466,47 @@ function devtoolPlugin (store) {
  * @param {Function} f
  * @return {*}
  */
+function find (list, f) {
+  return list.filter(f)[0]
+}
+
+/**
+ * Deep copy the given object considering circular structure.
+ * This function caches all nested objects and its copies.
+ * If it detects circular structure, use cached copy to avoid infinite loop.
+ *
+ * @param {*} obj
+ * @param {Array<Object>} cache
+ * @return {*}
+ */
+function deepCopy (obj, cache) {
+  if ( cache === void 0 ) cache = [];
+
+  // just return if obj is immutable value
+  if (obj === null || typeof obj !== 'object') {
+    return obj
+  }
+
+  // if obj is hit, it is in circular structure
+  var hit = find(cache, function (c) { return c.original === obj; });
+  if (hit) {
+    return hit.copy
+  }
+
+  var copy = Array.isArray(obj) ? [] : {};
+  // put the copy into cache at first
+  // because we want to refer it in recursive deepCopy
+  cache.push({
+    original: obj,
+    copy: copy
+  });
+
+  Object.keys(obj).forEach(function (key) {
+    copy[key] = deepCopy(obj[key], cache);
+  });
+
+  return copy
+}
 
 /**
  * forEach for object
@@ -74748,7 +77632,7 @@ ModuleCollection.prototype.register = function register (path, rawModule, runtim
     var this$1 = this;
     if ( runtime === void 0 ) runtime = true;
 
-  if (true) {
+  if ((true)) {
     assertRawModule(path, rawModule);
   }
 
@@ -74771,7 +77655,21 @@ ModuleCollection.prototype.register = function register (path, rawModule, runtim
 ModuleCollection.prototype.unregister = function unregister (path) {
   var parent = this.get(path.slice(0, -1));
   var key = path[path.length - 1];
-  if (!parent.getChild(key).runtime) { return }
+  var child = parent.getChild(key);
+
+  if (!child) {
+    if ((true)) {
+      console.warn(
+        "[vuex] trying to unregister module '" + key + "', which is " +
+        "not registered"
+      );
+    }
+    return
+  }
+
+  if (!child.runtime) {
+    return
+  }
 
   parent.removeChild(key);
 };
@@ -74784,7 +77682,7 @@ ModuleCollection.prototype.isRegistered = function isRegistered (path) {
 };
 
 function update (path, targetModule, newModule) {
-  if (true) {
+  if ((true)) {
     assertRawModule(path, newModule);
   }
 
@@ -74795,7 +77693,7 @@ function update (path, targetModule, newModule) {
   if (newModule.modules) {
     for (var key in newModule.modules) {
       if (!targetModule.getChild(key)) {
-        if (true) {
+        if ((true)) {
           console.warn(
             "[vuex] trying to add a new module '" + key + "' on hot reloading, " +
             'manual reload is needed'
@@ -74866,7 +77764,7 @@ var Store = function Store (options) {
     install(window.Vue);
   }
 
-  if (true) {
+  if ((true)) {
     assert(Vue, "must call Vue.use(Vuex) before creating a store instance.");
     assert(typeof Promise !== 'undefined', "vuex requires a Promise polyfill in this browser.");
     assert(this instanceof Store, "store must be called with the new operator.");
@@ -74929,7 +77827,7 @@ prototypeAccessors$1.state.get = function () {
 };
 
 prototypeAccessors$1.state.set = function (v) {
-  if (true) {
+  if ((true)) {
     assert(false, "use store.replaceState() to explicit replace store state.");
   }
 };
@@ -74946,7 +77844,7 @@ Store.prototype.commit = function commit (_type, _payload, _options) {
   var mutation = { type: type, payload: payload };
   var entry = this._mutations[type];
   if (!entry) {
-    if (true) {
+    if ((true)) {
       console.error(("[vuex] unknown mutation type: " + type));
     }
     return
@@ -74962,7 +77860,7 @@ Store.prototype.commit = function commit (_type, _payload, _options) {
     .forEach(function (sub) { return sub(mutation, this$1.state); });
 
   if (
-     true &&
+    ( true) &&
     options && options.silent
   ) {
     console.warn(
@@ -74983,7 +77881,7 @@ Store.prototype.dispatch = function dispatch (_type, _payload) {
   var action = { type: type, payload: payload };
   var entry = this._actions[type];
   if (!entry) {
-    if (true) {
+    if ((true)) {
       console.error(("[vuex] unknown action type: " + type));
     }
     return
@@ -74995,7 +77893,7 @@ Store.prototype.dispatch = function dispatch (_type, _payload) {
       .filter(function (sub) { return sub.before; })
       .forEach(function (sub) { return sub.before(action, this$1.state); });
   } catch (e) {
-    if (true) {
+    if ((true)) {
       console.warn("[vuex] error in before action subscribers: ");
       console.error(e);
     }
@@ -75005,18 +77903,32 @@ Store.prototype.dispatch = function dispatch (_type, _payload) {
     ? Promise.all(entry.map(function (handler) { return handler(payload); }))
     : entry[0](payload);
 
-  return result.then(function (res) {
-    try {
-      this$1._actionSubscribers
-        .filter(function (sub) { return sub.after; })
-        .forEach(function (sub) { return sub.after(action, this$1.state); });
-    } catch (e) {
-      if (true) {
-        console.warn("[vuex] error in after action subscribers: ");
-        console.error(e);
+  return new Promise(function (resolve, reject) {
+    result.then(function (res) {
+      try {
+        this$1._actionSubscribers
+          .filter(function (sub) { return sub.after; })
+          .forEach(function (sub) { return sub.after(action, this$1.state); });
+      } catch (e) {
+        if ((true)) {
+          console.warn("[vuex] error in after action subscribers: ");
+          console.error(e);
+        }
       }
-    }
-    return res
+      resolve(res);
+    }, function (error) {
+      try {
+        this$1._actionSubscribers
+          .filter(function (sub) { return sub.error; })
+          .forEach(function (sub) { return sub.error(action, this$1.state, error); });
+      } catch (e) {
+        if ((true)) {
+          console.warn("[vuex] error in error action subscribers: ");
+          console.error(e);
+        }
+      }
+      reject(error);
+    });
   })
 };
 
@@ -75032,7 +77944,7 @@ Store.prototype.subscribeAction = function subscribeAction (fn, options) {
 Store.prototype.watch = function watch (getter, cb, options) {
     var this$1 = this;
 
-  if (true) {
+  if ((true)) {
     assert(typeof getter === 'function', "store.watch only accepts a function.");
   }
   return this._watcherVM.$watch(function () { return getter(this$1.state, this$1.getters); }, cb, options)
@@ -75051,7 +77963,7 @@ Store.prototype.registerModule = function registerModule (path, rawModule, optio
 
   if (typeof path === 'string') { path = [path]; }
 
-  if (true) {
+  if ((true)) {
     assert(Array.isArray(path), "module path must be a string or an Array.");
     assert(path.length > 0, 'cannot register the root module by using registerModule.');
   }
@@ -75067,7 +77979,7 @@ Store.prototype.unregisterModule = function unregisterModule (path) {
 
   if (typeof path === 'string') { path = [path]; }
 
-  if (true) {
+  if ((true)) {
     assert(Array.isArray(path), "module path must be a string or an Array.");
   }
 
@@ -75082,7 +77994,7 @@ Store.prototype.unregisterModule = function unregisterModule (path) {
 Store.prototype.hasModule = function hasModule (path) {
   if (typeof path === 'string') { path = [path]; }
 
-  if (true) {
+  if ((true)) {
     assert(Array.isArray(path), "module path must be a string or an Array.");
   }
 
@@ -75185,7 +78097,7 @@ function installModule (store, rootState, path, module, hot) {
 
   // register in namespace map
   if (module.namespaced) {
-    if (store._modulesNamespaceMap[namespace] && "development" !== 'production') {
+    if (store._modulesNamespaceMap[namespace] && ("development" !== 'production')) {
       console.error(("[vuex] duplicate namespace " + namespace + " for the namespaced module " + (path.join('/'))));
     }
     store._modulesNamespaceMap[namespace] = module;
@@ -75196,7 +78108,7 @@ function installModule (store, rootState, path, module, hot) {
     var parentState = getNestedState(rootState, path.slice(0, -1));
     var moduleName = path[path.length - 1];
     store._withCommit(function () {
-      if (true) {
+      if ((true)) {
         if (moduleName in parentState) {
           console.warn(
             ("[vuex] state field \"" + moduleName + "\" was overridden by a module with the same name at \"" + (path.join('.')) + "\"")
@@ -75246,7 +78158,7 @@ function makeLocalContext (store, namespace, path) {
 
       if (!options || !options.root) {
         type = namespace + type;
-        if ( true && !store._actions[type]) {
+        if (( true) && !store._actions[type]) {
           console.error(("[vuex] unknown local action type: " + (args.type) + ", global type: " + type));
           return
         }
@@ -75263,7 +78175,7 @@ function makeLocalContext (store, namespace, path) {
 
       if (!options || !options.root) {
         type = namespace + type;
-        if ( true && !store._mutations[type]) {
+        if (( true) && !store._mutations[type]) {
           console.error(("[vuex] unknown local mutation type: " + (args.type) + ", global type: " + type));
           return
         }
@@ -75348,7 +78260,7 @@ function registerAction (store, type, handler, local) {
 
 function registerGetter (store, type, rawGetter, local) {
   if (store._wrappedGetters[type]) {
-    if (true) {
+    if ((true)) {
       console.error(("[vuex] duplicate getter key: " + type));
     }
     return
@@ -75365,7 +78277,7 @@ function registerGetter (store, type, rawGetter, local) {
 
 function enableStrictMode (store) {
   store._vm.$watch(function () { return this._data.$$state }, function () {
-    if (true) {
+    if ((true)) {
       assert(store._committing, "do not mutate vuex store state outside mutation handlers.");
     }
   }, { deep: true, sync: true });
@@ -75382,7 +78294,7 @@ function unifyObjectStyle (type, payload, options) {
     type = type.type;
   }
 
-  if (true) {
+  if ((true)) {
     assert(typeof type === 'string', ("expects string as the type, but found " + (typeof type) + "."));
   }
 
@@ -75391,7 +78303,7 @@ function unifyObjectStyle (type, payload, options) {
 
 function install (_Vue) {
   if (Vue && _Vue === Vue) {
-    if (true) {
+    if ((true)) {
       console.error(
         '[vuex] already installed. Vue.use(Vuex) should be called only once.'
       );
@@ -75410,7 +78322,7 @@ function install (_Vue) {
  */
 var mapState = normalizeNamespace(function (namespace, states) {
   var res = {};
-  if ( true && !isValidMap(states)) {
+  if (( true) && !isValidMap(states)) {
     console.error('[vuex] mapState: mapper parameter must be either an Array or an Object');
   }
   normalizeMap(states).forEach(function (ref) {
@@ -75446,7 +78358,7 @@ var mapState = normalizeNamespace(function (namespace, states) {
  */
 var mapMutations = normalizeNamespace(function (namespace, mutations) {
   var res = {};
-  if ( true && !isValidMap(mutations)) {
+  if (( true) && !isValidMap(mutations)) {
     console.error('[vuex] mapMutations: mapper parameter must be either an Array or an Object');
   }
   normalizeMap(mutations).forEach(function (ref) {
@@ -75482,7 +78394,7 @@ var mapMutations = normalizeNamespace(function (namespace, mutations) {
  */
 var mapGetters = normalizeNamespace(function (namespace, getters) {
   var res = {};
-  if ( true && !isValidMap(getters)) {
+  if (( true) && !isValidMap(getters)) {
     console.error('[vuex] mapGetters: mapper parameter must be either an Array or an Object');
   }
   normalizeMap(getters).forEach(function (ref) {
@@ -75495,7 +78407,7 @@ var mapGetters = normalizeNamespace(function (namespace, getters) {
       if (namespace && !getModuleByNamespace(this.$store, 'mapGetters', namespace)) {
         return
       }
-      if ( true && !(val in this.$store.getters)) {
+      if (( true) && !(val in this.$store.getters)) {
         console.error(("[vuex] unknown getter: " + val));
         return
       }
@@ -75515,7 +78427,7 @@ var mapGetters = normalizeNamespace(function (namespace, getters) {
  */
 var mapActions = normalizeNamespace(function (namespace, actions) {
   var res = {};
-  if ( true && !isValidMap(actions)) {
+  if (( true) && !isValidMap(actions)) {
     console.error('[vuex] mapActions: mapper parameter must be either an Array or an Object');
   }
   normalizeMap(actions).forEach(function (ref) {
@@ -75606,24 +78518,116 @@ function normalizeNamespace (fn) {
  */
 function getModuleByNamespace (store, helper, namespace) {
   var module = store._modulesNamespaceMap[namespace];
-  if ( true && !module) {
+  if (( true) && !module) {
     console.error(("[vuex] module namespace not found in " + helper + "(): " + namespace));
   }
   return module
 }
 
-var index_esm = {
+// Credits: borrowed code from fcomb/redux-logger
+
+function createLogger (ref) {
+  if ( ref === void 0 ) ref = {};
+  var collapsed = ref.collapsed; if ( collapsed === void 0 ) collapsed = true;
+  var filter = ref.filter; if ( filter === void 0 ) filter = function (mutation, stateBefore, stateAfter) { return true; };
+  var transformer = ref.transformer; if ( transformer === void 0 ) transformer = function (state) { return state; };
+  var mutationTransformer = ref.mutationTransformer; if ( mutationTransformer === void 0 ) mutationTransformer = function (mut) { return mut; };
+  var actionFilter = ref.actionFilter; if ( actionFilter === void 0 ) actionFilter = function (action, state) { return true; };
+  var actionTransformer = ref.actionTransformer; if ( actionTransformer === void 0 ) actionTransformer = function (act) { return act; };
+  var logMutations = ref.logMutations; if ( logMutations === void 0 ) logMutations = true;
+  var logActions = ref.logActions; if ( logActions === void 0 ) logActions = true;
+  var logger = ref.logger; if ( logger === void 0 ) logger = console;
+
+  return function (store) {
+    var prevState = deepCopy(store.state);
+
+    if (typeof logger === 'undefined') {
+      return
+    }
+
+    if (logMutations) {
+      store.subscribe(function (mutation, state) {
+        var nextState = deepCopy(state);
+
+        if (filter(mutation, prevState, nextState)) {
+          var formattedTime = getFormattedTime();
+          var formattedMutation = mutationTransformer(mutation);
+          var message = "mutation " + (mutation.type) + formattedTime;
+
+          startMessage(logger, message, collapsed);
+          logger.log('%c prev state', 'color: #9E9E9E; font-weight: bold', transformer(prevState));
+          logger.log('%c mutation', 'color: #03A9F4; font-weight: bold', formattedMutation);
+          logger.log('%c next state', 'color: #4CAF50; font-weight: bold', transformer(nextState));
+          endMessage(logger);
+        }
+
+        prevState = nextState;
+      });
+    }
+
+    if (logActions) {
+      store.subscribeAction(function (action, state) {
+        if (actionFilter(action, state)) {
+          var formattedTime = getFormattedTime();
+          var formattedAction = actionTransformer(action);
+          var message = "action " + (action.type) + formattedTime;
+
+          startMessage(logger, message, collapsed);
+          logger.log('%c action', 'color: #03A9F4; font-weight: bold', formattedAction);
+          endMessage(logger);
+        }
+      });
+    }
+  }
+}
+
+function startMessage (logger, message, collapsed) {
+  var startMessage = collapsed
+    ? logger.groupCollapsed
+    : logger.group;
+
+  // render
+  try {
+    startMessage.call(logger, message);
+  } catch (e) {
+    logger.log(message);
+  }
+}
+
+function endMessage (logger) {
+  try {
+    logger.groupEnd();
+  } catch (e) {
+    logger.log('—— log end ——');
+  }
+}
+
+function getFormattedTime () {
+  var time = new Date();
+  return (" @ " + (pad(time.getHours(), 2)) + ":" + (pad(time.getMinutes(), 2)) + ":" + (pad(time.getSeconds(), 2)) + "." + (pad(time.getMilliseconds(), 3)))
+}
+
+function repeat (str, times) {
+  return (new Array(times + 1)).join(str)
+}
+
+function pad (num, maxLength) {
+  return repeat('0', maxLength - num.toString().length) + num
+}
+
+var index = {
   Store: Store,
   install: install,
-  version: '3.3.0',
+  version: '3.5.1',
   mapState: mapState,
   mapMutations: mapMutations,
   mapGetters: mapGetters,
   mapActions: mapActions,
-  createNamespacedHelpers: createNamespacedHelpers
+  createNamespacedHelpers: createNamespacedHelpers,
+  createLogger: createLogger
 };
 
-/* harmony default export */ __webpack_exports__["default"] = (index_esm);
+/* harmony default export */ __webpack_exports__["default"] = (index);
 
 
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./../../webpack/buildin/global.js */ "./node_modules/webpack/buildin/global.js")))
@@ -75708,13 +78712,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm.js");
 /* harmony import */ var es6_promise_auto__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! es6-promise/auto */ "./node_modules/es6-promise/auto.js");
 /* harmony import */ var es6_promise_auto__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(es6_promise_auto__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var vue_simple_context_menu_src_index_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! vue-simple-context-menu/src/index.js */ "./node_modules/vue-simple-context-menu/src/index.js");
 /**
  * First we will load all of this project's JavaScript dependencies which
  * includes Vue and other libraries. It is a great starting point when
  * building robust, powerful web applications using Vue and Laravel.
  */
 __webpack_require__(/*! ./bootstrap */ "./resources/js/bootstrap.js");
+
+__webpack_require__(/*! bootstrap-select */ "./node_modules/bootstrap-select/dist/js/bootstrap-select.js");
 
 window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js");
 /**
@@ -75743,144 +78748,173 @@ vue__WEBPACK_IMPORTED_MODULE_0___default.a.component('excel', __webpack_require_
 
 var store = new vuex__WEBPACK_IMPORTED_MODULE_1__["default"].Store({
   state: {
-    myList: [{
-      name: "Numero de Muestra",
-      id: 0
-    }, {
-      name: "Año de Muestra",
-      id: 1
-    }, {
-      name: "ID Muestra",
-      id: 2
-    }]
+    reglas: [],
+    informaciones: [],
+    muestras: null,
+    vertical: false,
+    num_filas: 20,
+    num_columnas: 30,
+    opciones: []
   },
   mutations: {
-    updateList: function updateList(state) {
-      $store.state.myList = [];
+    setMuestras: function setMuestras(state, payload) {
+      state.muestras = payload.data;
+    },
+    setConfiguraciones: function setConfiguraciones(state, payload) {
+      state.informaciones = payload.data.informaciones;
+      state.reglas = payload.data.reglas;
+    },
+    setSeleccion: function setSeleccion(state, payload) {
+      state.fila_seleccionada = payload.fila;
+      state.fila_columna = payload.columna;
+    },
+    setOpciones: function setOpciones(state, payload) {
+      state.opciones = payload.data;
+    },
+    setUpdateOpciones: function setUpdateOpciones(state, payload) {
+      state.opciones[payload.fila][payload.columna] = payload.data;
     }
   }
-});
+}); //import VueSimpleContextMenu from 'vue-simple-context-menu/src/index.js'
+//Vue.component('vue-simple-context-menu', VueSimpleContextMenu)
 
-vue__WEBPACK_IMPORTED_MODULE_0___default.a.component('vue-simple-context-menu', vue_simple_context_menu_src_index_js__WEBPACK_IMPORTED_MODULE_3__["default"]);
 var app = new vue__WEBPACK_IMPORTED_MODULE_0___default.a({
   el: '#app',
   store: store,
   data: {
-    columnas: 50,
-    filas: 20,
+    url: 'http://localhost/generador_edd/public',
     tabla: [],
-    parametros: {
-      muestras: [{
-        id: 1,
-        parametro: 'Codigo Muestra'
-      }, {
-        id: 3,
-        parametro: 'Número de muestra'
-      }, {
-        id: 3,
-        parametro: 'Año de muestra'
-      }, {
-        id: 4,
-        parametro: 'Numero de Sub Muestra'
-      }, {
-        id: 5,
-        parametro: 'Numero de Sustituta'
-      }, {
-        id: 6,
-        parametro: 'Numero de Muestra'
-      }, {
-        id: 7,
-        parametro: 'Tipo de Muestra'
-      }, {
-        id: 8,
-        parametro: 'ID de Muestra'
-      }, {
-        id: 9,
-        parametro: 'Empresa Solictante'
-      }, {
-        id: 10,
-        parametro: 'Empresa Contratante'
-      }, {
-        id: 11,
-        parametro: 'Matriz'
-      }, {
-        id: 12,
-        parametro: 'Fecha Muestreo'
-      }, {
-        id: 13,
-        parametro: 'Fecha Prevista'
-      }, {
-        id: 15,
-        parametro: 'Fecha Publicación'
-      }],
-      grupos: [{
-        id: 14,
-        parametro: 'Numero de Grupo'
-      }, {
-        id: 15,
-        parametro: 'Año Grupo'
-      }],
-      procesos: [{
-        id: 4,
-        parametro: 'Anho de Muestra'
-      }, {
-        id: 5,
-        parametro: 'Anho de muestra'
-      }, {
-        id: 6,
-        parametro: 'Numero de Muestra'
-      }],
-      metodos: [{
-        id: 20,
-        parametro: 'ID Metodo'
-      }, {
-        id: 20,
-        parametro: 'Descripcion del Metodo'
-      }, {
-        id: 20,
-        parametro: 'Nombre Laboratorio'
-      }, {
-        id: 21,
-        parametro: 'Referencia metodo preparacion'
-      }, {
-        id: 22,
-        parametro: 'Referencia metodo analisis'
-      }, {
-        id: 23,
-        parametro: 'Referencia metodo'
-      }],
-      configuraciones: [{
-        id: 1,
-        nombre: 'Reemplazar'
-      }, {
-        id: 2,
-        nombre: 'Formato Fecha'
-      }]
-    }
+    opciones: [],
+    fila_seleccionada: null,
+    columna_seleccionada: null,
+    grupo: null,
+    grupo_load: false,
+    nombre_planilla: null
   },
-  created: function created() {
-    for (var c = 0; c < this.columnas; c++) {
-      var prearray = [];
+  created: function created() {},
+  mounted: function mounted() {
+    var vm = this;
+    $('#simpleModal').on('show.bs.modal', function (e) {
+      var fila = $('#fila_seleccionada').val();
+      var columna = $('#columna_seleccionada').val();
 
-      for (var f = 0; f < this.filas; f++) {
-        var valor_celda = new Object(); //valor_celda.valor = "f" +f+" c " + c
+      for (var i = 0; i <= 10; i++) {
+        if (i in store.state.opciones[fila][columna]) {
+          if ('i1' in store.state.opciones[fila][columna][i]) {
+            console.log('i1: ' + store.state.opciones[fila][columna][i]['i1']);
+            vm.$refs['i1_' + eval(i + 1)].value = store.state.opciones[fila][columna][i]['i1'];
+          }
 
-        valor_celda.valor = "";
-        prearray.push(valor_celda);
+          if ('c1' in store.state.opciones[fila][columna][i]) {
+            console.log('c1: ' + store.state.opciones[fila][columna][i]['c1']);
+            vm.$refs['c1_' + eval(i + 1)].value = store.state.opciones[fila][columna][i]['c1'];
+          }
+
+          if ('r1' in store.state.opciones[fila][columna][i]) {
+            console.log('r1: ' + store.state.opciones[fila][columna][i]['r1']);
+            vm.$refs['r1_' + eval(i + 1)].value = store.state.opciones[fila][columna][i]['r1'];
+          }
+
+          if ('i2' in store.state.opciones[fila][columna][i]) {
+            console.log('i2: ' + store.state.opciones[fila][columna][i]['i2']);
+            vm.$refs['i2_' + eval(i + 1)].value = store.state.opciones[fila][columna][i]['i2'];
+          }
+
+          if ('r2' in store.state.opciones[fila][columna][i]) {
+            console.log('r2: ' + store.state.opciones[fila][columna][i]['r2']);
+            vm.$refs['r2_' + eval(i + 1)].value = store.state.opciones[fila][columna][i]['r2'];
+          }
+
+          if ('c2' in store.state.opciones[fila][columna][i]) {
+            console.log('c2: ' + store.state.opciones[fila][columna][i]['c2']);
+            vm.$refs['c2_' + eval(i + 1)].value = store.state.opciones[fila][columna][i]['c2'];
+          }
+        } //this.$refs['r1_' + i].value = store.state.opciones[fila][columna]['r1']
+        //this.$refs['c1_' + i].value = store.state.opciones[fila][columna]['c1']
+        //this.$refs['i2_' + i].value = store.state.opciones[fila][columna]['i2']
+        //this.$refs['r2_' + i].value = store.state.opciones[fila][columna]['r2']
+        //this.$refs['c2_' + i].value = store.state.opciones[fila][columna]['c2']
+
       }
+    }); //creo la matriz para almacenar temporalmente las opciones y configuraciones
 
-      this.tabla.push(prearray);
+    var matriz = [];
+
+    for (var f = 0; f < store.state.num_filas; f++) {
+      matriz[f] = [];
+
+      for (var c = 0; c < store.state.num_columnas; c++) {
+        matriz[f][c] = new Object();
+      }
+    }
+
+    this.opciones = matriz;
+    store.commit('setOpciones', {
+      data: matriz
+    });
+    axios.post('api/GetDataConfiguracion', {
+      grupo: '119/2020'
+    }).then(function (response) {
+      store.commit('setConfiguraciones', {
+        data: response.data
+      });
+      vm.grupo_load = false;
+      vm.getGrupo();
+    })["catch"](function (error) {
+      vm.grupo_load = false;
+      console.log(error);
+    });
+  },
+  computed: {
+    informaciones: function informaciones() {
+      return this.$store.state.informaciones;
     }
   },
   methods: {
+    guardar: function guardar() {},
+    almacenar: function almacenar() {
+      var fila = this.$refs.fila_seleccionada.value;
+      var columna = this.$refs.columna_seleccionada.value;
+      var condicionales = [];
+
+      for (var i = 1; i <= 10; i++) {
+        var _fila = new Object();
+
+        var i1 = this.$refs['i1_' + i].value;
+        var r1 = this.$refs['r1_' + i].value;
+        var c1 = this.$refs['c1_' + i].value;
+        var i2 = this.$refs['i2_' + i].value;
+        var r2 = this.$refs['r2_' + i].value;
+        var c2 = this.$refs['c2_' + i].value;
+        _fila['i1'] = i1;
+        _fila['r1'] = r1;
+        _fila['c1'] = c1;
+        _fila['i2'] = i2;
+        _fila['r2'] = r2;
+        _fila['c2'] = c2;
+
+        if (!(i1 == "" && r1 == "" && c1 == "" && i2 == "" && r2 == "" && c2 == "")) {
+          condicionales.push(_fila);
+          console.log(condicionales);
+        }
+      }
+
+      store.commit('setUpdateOpciones', {
+        fila: fila,
+        columna: columna,
+        data: condicionales
+      });
+    },
     inicio_arrastre: function inicio_arrastre(columna, fila) {
       console.log("toco la columna :" + columna + " y la fila :" + fila + " valor :" + this.tabla[columna][fila].valor);
     },
     fin_drop: function fin_drop(event) {//console.log("Termino la columna :" + columna + " y la fila :" + fila + " valor :" + this.tabla[columna][fila].valor)
     },
     dragStart: function dragStart(event) {
-      event.dataTransfer.setData("parametro", event.target.dataset.nombre);
-      event.dataTransfer.setData("id", event.target.dataset.idParametro); //console.log(event)
+      event.dataTransfer.setData("nombre", event.target.dataset.nombre);
+      event.dataTransfer.setData("id", event.target.dataset.idParametro);
+      event.dataTransfer.setData("nombre_tabla", event.target.dataset.nombreTabla);
+      event.dataTransfer.setData("categoria", event.target.dataset.categoria); //console.log(event)
     },
     dragging: function dragging(event) {//            
     },
@@ -75900,17 +78934,23 @@ var app = new vue__WEBPACK_IMPORTED_MODULE_0___default.a({
       this.tabla[columna][fila].id = id;
       console.log(event); //event.target.innerHTML = "<p>"+data+"</p>";
     },
-    handleClick1: function handleClick1(event, item) {
-      this.$refs.vueSimpleContextMenu1.showMenu(event, item);
-    },
-    handleClick2: function handleClick2(event, item) {
-      this.$refs.vueSimpleContextMenu2.showMenu(event, item);
-    },
-    optionClicked1: function optionClicked1(event) {
-      window.alert(JSON.stringify(event));
-    },
-    optionClicked2: function optionClicked2(event) {
-      window.alert(JSON.stringify(event));
+    getGrupo: function getGrupo() {
+      var vm = this;
+      vm.grupo_load = true;
+      axios.post('api/GetDataBatch', {
+        grupo: '119/2020'
+      }).then(function (response) {
+        //vm.$store.state.muestras = response.data
+        store.commit('setMuestras', {
+          data: response.data
+        });
+        console.log(vm.$store.state.myList);
+        vm.grupo_load = false;
+        console.log(response);
+      })["catch"](function (error) {
+        vm.grupo_load = false;
+        console.log(error);
+      });
     }
   }
 });
@@ -76095,7 +79135,7 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ExcelComponent_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/style-loader!../../../node_modules/css-loader??ref--6-1!../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../node_modules/postcss-loader/src??ref--6-2!../../../node_modules/vue-loader/lib??vue-loader-options!./ExcelComponent.vue?vue&type=style&index=0&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/ExcelComponent.vue?vue&type=style&index=0&lang=css&");
 /* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ExcelComponent_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ExcelComponent_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ExcelComponent_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(__WEBPACK_IMPORT_KEY__ !== 'default') (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ExcelComponent_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ExcelComponent_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ExcelComponent_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
  /* harmony default export */ __webpack_exports__["default"] = (_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ExcelComponent_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default.a); 
 
 /***/ }),
