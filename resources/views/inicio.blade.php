@@ -3,7 +3,7 @@
 @section('content')
 <div class="container-fluid">
   <div class="row">
-    <div class="col-2">
+    <div class="col-2 d-none">
       <div class="row">
         <div class="col h-100" style="overflow-y: scroll;position: absolute">
           <ul>
@@ -13,14 +13,51 @@
         </div>
       </div>
     </div>
-    <div class="col-10">
-      <excel></excel>      
+    <div class="col-12">
+      <excel v-show="this.$store.state.mostrar_planilla"></excel>
+    </div>
+    <div class="col-12">
+      <equivalente v-show="this.$store.state.mostrar_equivalente"></equivalente>
+    </div>
+    <div class="col-12">
+      <mapeo v-show="this.$store.state.mostrar_mapeo"></mapeo>
     </div>
   </div>  
 </div>
+<!-- orientacion -->
+<div class="modal fade" id="orientacion" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Orientación de la Planilla</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-check">
+          <input class="form-check-input" v-model="ori" type="radio" name="exampleRadios" id="exampleRadios1" value="V" checked>
+          <label class="form-check-label" for="exampleRadios1">
+            Vertical
+          </label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" v-model="ori" type="radio" name="exampleRadios" id="exampleRadios2" value="H">
+          <label class="form-check-label" for="exampleRadios2">
+            Horizontal
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-success" @click="setOrientacion">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- Modal Config-->
 <div class="modal fade" id="simpleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl" role="document">
+  <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="exampleModalLabel">Condicionales</h5>
@@ -29,8 +66,8 @@
         </button>
       </div>
       <div class="modal-body">
-        <input type="text" name="columna" ref="columna_seleccionada" v-model="columna_seleccionada" id="columna_seleccionada">
-        <input type="text" name="fila" ref="fila_seleccionada" v-model="fila_seleccionada" id="fila_seleccionada">
+        <input type="text" class="d-none" name=" columna" ref="columna_seleccionada" v-model="columna_seleccionada" id="columna_seleccionada">
+        <input type="text" name="fila" class="d-none"ref="fila_seleccionada" v-model="fila_seleccionada" id="fila_seleccionada">
         <table>
           <thead>
             <tr class="text-center">
@@ -46,31 +83,30 @@
             <?php for($abc=1;$abc<=10;$abc++): ?>
             <tr class="<?php echo ($abc > 4) ? "d-none":""?>" id="fila<?= $abc ?>">
               <th>
-                <select class="selectpicker" data-live-search="true" title="Seleccionar" ref="i1_<?=$abc?>">
+                <select class="selectpicker" data-live-search="true" title="Seleccionar" ref="i1_<?=$abc?>" multiple data-max-options="1">
                   <option name="regla1" v-for="informacion in informaciones" :key="informacion.id" :value="informacion.id">@{{informacion.nombre}}</option>
                 </select>
               </th>
               <th>
-                <select class="selectpicker" id="regla1" title="Seleccionar" ref="r1_<?=$abc?>">
+                <select class="selectpicker" id="regla1" title="Seleccionar" ref="r1_<?=$abc?>" multiple data-max-options="1">
                   <option v-for="regla in this.$store.state.reglas" :key="regla.regla_id" :value="regla.regla_id">@{{regla.nombre_regla}}</option>
                 </select>
               </th>
               <th><input class="form-control" ref="c1_<?=$abc?>"></th>
               <th>
-                <select class="selectpicker" data-live-search="true" title="Seleccionar" ref="i2_<?=$abc?>">
+                <select class="selectpicker" data-live-search="true" title="Seleccionar" ref="i2_<?=$abc?>" multiple data-max-options="1">
                   <option name="regla2" v-for="informacion in this.$store.state.informaciones" :key="informacion.id" :value="informacion.id">@{{informacion.nombre}}</option>
                 </select>
               </th>
               <th>
-                <select class="selectpicker" id="regla2" ref="r2_<?=$abc?>" title="Seleccionar">
-                    <option value="1">POR</option>
+                <select class="selectpicker" id="regla2" ref="r2_<?=$abc?>" title="Seleccionar" multiple data-max-options="1">
+                    <option value="1">REEMPLAZAR POR</option>
                     <option value="2">AL INICIO</option>
                     <option value="3">AL FINAL</option>
-                    <option value="4">REEMPLAZAR POR</option>
-                    <option value="5">Posicion</option>
-                    <option value="6">Inicio</option>
-                    <option value="7">Final</option>
-                    <option value="8">Columna</option>
+                    <option value="4">Posicion</option>
+                    <option value="5">Inicio</option>
+                    <option value="6">Final</option>
+                    <option value="7">Columna</option>
                   </select>
               </th>
               <th><input class="form-control" ref="c2_<?=$abc?>"></th>
@@ -82,7 +118,47 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
-        <button type="button" class="btn btn-primary" @click="almacenar" id="btn-simple">Guardar</button>
+        <button type="button" class="btn btn-success" @click="almacenar" id="btn-simple">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- tipo equivalente config -->
+<div class="modal fade" id="equivalente" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Equivalente</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="exampleInputEmail1">Pais</label>
+          <select v-model="id_pais" class="selectpicker" data-live-search="true" multiple data-max-options="1" title="Seleccione País">
+            <option v-for="pais in paises" :key="pais.CDAMOSTRA" :value="pais.CDPAIS">@{{pais.NMPAIS}}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="exampleInputEmail1">Empresa</label>
+          <input @keyup.enter="getempresa" v-model="buscaempresa" id="empresasss" type="text" class="form-control mb-2" autocomplete="off" placeholder="Buscar Empresa">
+          <select v-model="id_empresa" class="form-control" data-live-search="true" multiple placeholder="Seleccionar Empresa">
+            <option v-for="empresa in empresas" :key="empresa.IDAUXEMPRESA" :value="empresa.IDAUXEMPRESA">@{{empresa.NMFANTASIA}}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="exampleInputEmail1">Información</label>
+          <select class="selectpicker" v-model="tipo_equivalente">
+            <option value="1">Variable de Salida</option>
+            <option value="2">Metodo</option>
+          </select>
+          <small class="form-text text-muted">Seleccione la información que desea generar su equivalencia</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-success" @click="get_equivalentes">Aceptar</button>
       </div>
     </div>
   </div>

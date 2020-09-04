@@ -1,0 +1,259 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Reportes;
+use App\ReportePlanillas;
+
+class SetDataReporteController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        if(count($request->id_reporte) > 0) {
+            //ingreso
+            $id_reporte = $request->id_reporte[0];
+            $formato = $request->formato;
+            $separacion = $request->separacion;
+
+            $nombre_reporte = $request->nombre_reporte;
+            $id_cliente = implode(',',$request->id_cliente);
+            $id_usuario_creo = $request->id_usuario_creo;
+            $id_usuario_modifico = $request->id_usuario_modifico;
+            $id_pais = $request->id_pais;
+
+            $reporte_update = Reportes::where('id',$id_reporte)->update(
+                [
+                    'nombre_reporte' => $nombre_reporte,
+                    'id_cliente' => $id_cliente,
+                    'id_usuario_creo' => $id_usuario_creo,
+                    'id_usuario_modifico' => $id_usuario_modifico,
+                    'id_pais' => $id_pais,
+                    'activo' => 'S'
+                ]
+            );
+
+            if(isset($request->planilla_xls_1)) {
+                $planilla_xls_1 = $request->planilla_xls_1;
+                $planilla_xls_2 = $request->planilla_xls_2;
+                $planilla_xls_3 = $request->planilla_xls_3;
+                $planilla_xls_4 = $request->planilla_xls_4;
+                $nombre_xls_1 = $request->nombre_xls_1;
+                $nombre_xls_2 = $request->nombre_xls_2;
+                $nombre_xls_3 = $request->nombre_xls_3;
+                $nombre_xls_4 = $request->nombre_xls_4;
+
+                for($i=1;$i<5;$i++) {
+                    if(isset(${'planilla_xls_'.$i})) {
+                        $id_planilla = ${'planilla_xls_'.$i};
+                        $nombre = ${'nombre_xls_'.$i};
+                        $reporte_planilla = ReportePlanillas::updateOrCreate(
+                            [
+                                'id_reporte' => $id_reporte,
+                                'formato' => '1',
+                                'orden' => $i
+                            ],
+                            [
+                                'id_planilla' => $id_planilla,
+                                'nombre' => $nombre,
+                            ]
+                        );
+                        //dd($reporte_planilla);
+                    }
+                }
+            }
+
+            if(isset($request->planilla_csv)) {
+                $id_planilla = $request->planilla_csv;
+                $separacion = $request->separacion_csv;
+
+                $reporte_planilla = ReportePlanillas::updateOrCreate(
+                    [
+                        'id_reporte' => $id_reporte,
+                        'formato' => '2',
+                        'orden' => 1
+                    ],
+                    [
+                        'id_planilla' => $id_planilla,
+                        'separacion' => $separacion
+                    ]
+                );
+            }
+            if (isset($request->planilla_txt)) {
+                $id_planilla = $request->planilla_txt;
+                $separacion = $request->separacion_txt;
+
+                $reporte_planilla = ReportePlanillas::updateOrCreate(
+                    [
+                        'id_reporte' => $id_reporte,
+                        'formato' => '3',
+                        'orden' => 1
+                    ],
+                    [
+                        'id_planilla' => $id_planilla,
+                        'separacion' => $separacion
+                    ]
+                );
+            }
+
+            if (isset($request->planilla_xml)) {
+                $id_planilla = $request->planilla_xml;
+
+                $reporte_planilla = ReportePlanillas::updateOrCreate(
+                    [
+                        'id_reporte' => $id_reporte,
+                        'formato' => '4',
+                        'orden' => 1
+                    ],
+                    [
+                        'id_planilla' => $id_planilla,
+                    ]
+                );
+            }
+        } else {
+            //inserto
+            $formato = $request->formato;
+            $separacion = $request->separacion;
+
+            $nombre_reporte = $request->nombre_reporte;
+            $id_cliente = implode(',',$request->id_cliente);
+            $id_usuario_creo = $request->id_usuario_creo;
+            $id_usuario_modifico = $request->id_usuario_modifico;
+            $id_pais = $request->id_pais;
+
+            $id_reporte = Reportes::insertGetId(
+                [
+                    'nombre_reporte' => $nombre_reporte,
+                    'id_cliente' => $id_cliente,
+                    'id_usuario_creo' => $id_usuario_creo,
+                    'id_usuario_modifico' => $id_usuario_modifico,
+                    'id_pais' => $id_pais,
+                    'activo' => 'S'
+                ]
+            );
+
+            if(isset($request->planilla_xls_1)) {
+                $planilla_xls_1 = $request->planilla_xls_1;
+                $planilla_xls_2 = $request->planilla_xls_2;
+                $planilla_xls_3 = $request->planilla_xls_3;
+                $planilla_xls_4 = $request->planilla_xls_4;
+                $nombre_xls_1 = $request->nombre_xls_1;
+                $nombre_xls_2 = $request->nombre_xls_2;
+                $nombre_xls_3 = $request->nombre_xls_3;
+                $nombre_xls_4 = $request->nombre_xls_4;
+
+                for($i=1;$i<5;$i++) {
+                    if(isset(${'planilla_xls_'.$i})) {
+                        $id_planilla = ${'planilla_xls_'.$i};
+                        $nombre = ${'nombre_xls_'.$i};
+                        $reporte_planilla = ReportePlanillas::insert(
+                            [
+                                'id_reporte' => $id_reporte,
+                                'id_planilla' => $id_planilla,
+                                'nombre' => $nombre,
+                                'formato' => '1',
+                                'orden' => $i
+                            ]
+                        );
+                    }
+                }
+            }
+
+            if(isset($request->planilla_csv)) {
+                $id_planilla = $request->planilla_csv;
+                $separacion = $request->separacion_csv;
+
+                $reporte_planilla = ReportePlanillas::insert(
+                    [
+                        'id_reporte' => $id_reporte,
+                        'id_planilla' => $id_planilla,
+                        'formato' => '2',
+                        'orden' => 1,
+                        'separacion' => $separacion
+                    ]
+                );
+            }
+            if (isset($request->planilla_txt)) {
+                $id_planilla = $request->planilla_txt;
+                $separacion = $request->separacion_txt;
+
+                $reporte_planilla = ReportePlanillas::insert(
+                    [
+                        'id_reporte' => $id_reporte,
+                        'id_planilla' => $id_planilla,
+                        'formato' => '3',
+                        'orden' => 1,
+                        'separacion' => $separacion
+                    ]
+                );
+            }
+
+            if (isset($request->planilla_xml)) {
+                $id_planilla = $request->planilla_xml;
+
+                $reporte_planilla = ReportePlanillas::insert(
+                    [
+                        'id_reporte' => $id_reporte,
+                        'id_planilla' => $id_planilla,
+                        'formato' => '4',
+                        'orden' => 1
+                    ]
+                );
+            }
+        }
+        
+
+        return $id_reporte;
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}

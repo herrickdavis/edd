@@ -159,7 +159,7 @@ class GetDataBatchController extends Controller
                 INNER JOIN ITENSPROCESSO ITP ON ITP.CDPROCESSO = P.CDPROCESSO AND ITP.CDITEM = AIP.CDITEM
             WHERE
                 --I25.CDINFO = 25 AND
-                A.CDCLASSEAMOSTRA in (1,7) AND A.FLATIVO = \'S\' 
+                A.CDCLASSEAMOSTRA in (1,7) AND A.FLATIVO = \'S\'
                 AND UDSA.CDUDAMOSTRA02 = 0 AND G.NRCONTROLE1 = ? AND G.NRCONTROLE2 = ?',[$numero_grupo,$anho_grupo]);
 
       foreach($data as $valor) {

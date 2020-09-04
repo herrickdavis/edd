@@ -5,6 +5,8 @@
  */
 
 require('./bootstrap');
+//fontawesome
+require('./all.js');
 require('bootstrap-select');
 
 window.Vue = require('vue');
@@ -24,7 +26,10 @@ Vue.use(Vuex)
 // const files = require.context('./', true, /\.vue$/i)
 // files.keys().map(key => Vue.component(key.split('/').pop().split('.')[0], files(key).default))
 
-Vue.component('example-component', require('./components/ExampleComponent.vue').default);
+Vue.component('crear-reporte', require('./components/CrearReporteComponent.vue').default);
+Vue.component('generar-reporte', require('./components/GenerarReporteComponent.vue').default);
+Vue.component('equivalente', require('./components/EquivalenteComponent.vue').default);
+Vue.component('mapeo', require('./components/MapeoComponent.vue').default);
 //Vue.component('sortable-parametros', require('./components/SortableParametrosComponent.vue').default);
 //Vue.component('sortable-posicion', require('./components/SortablePosicionComponent.vue').default);
 Vue.component('excel', require('./components/ExcelComponent.vue').default);
@@ -41,10 +46,21 @@ const store = new Vuex.Store({
         reglas : [],
         informaciones: [],
         muestras : null,
-        vertical: false,
+        vertical: true,
         num_filas: 20,
         num_columnas: 30,
-        opciones : []
+        opciones : [],
+        tabla: null,
+        tabla_equivalente: null,
+        pagina_planilla: false,
+        pagina_reporte: false,
+        pagina_generar: false,
+        mostrar_equivalente: false,
+        mostrar_mapeo: false,
+        mostrar_planilla: true,
+        planillas: null,
+        reportes: null
+
     },
     mutations: {
         setMuestras (state, payload) {
@@ -63,6 +79,21 @@ const store = new Vuex.Store({
         },
         setUpdateOpciones (state, payload) {
             state.opciones[payload.fila][payload.columna] = payload.data
+        },
+        setTabla (state, payload) {
+            state.tabla = payload.data
+        },
+        setTablaEquivalente (state, payload) {
+            state.tabla_equivalente = payload.data
+        },
+        setOrientacion (state, payload) {
+            state.vertical = payload.data
+        },
+        setPlanillas (state, payload) {
+            state.planillas = payload.data
+        },
+        setReportes (state, payload) {
+            state.reportes = payload.data
         }
       },  
   })
@@ -74,6 +105,8 @@ const app = new Vue({
     store : store, 
     data : {        
         url : 'http://localhost/generador_edd/public',
+        cargando_planilla: false,
+        cargando_reporte: false,
         tabla : [            
         ],
         opciones : [],
@@ -81,49 +114,63 @@ const app = new Vue({
         columna_seleccionada: null,
         grupo : null,
         grupo_load : false,
-        nombre_planilla: null
+        nombre_planilla: null,
+        ori: 'V',
+        id_planilla: [],
+        id_reporte: [],
+        paises: [],
+        empresas: [],
+        id_pais: [],
+        buscaempresa : null,
+        id_empresa: [],
+        tipo_equivalente: "1"
     },
     created: function() {        
         
     },
     mounted() {
         let vm = this
+        $('#simpleModal').on('hidden.bs.modal', function (e) {
+            console.log("se cerro")
+            for(var i=0; i<10; i++) {
+                vm.$refs['i1_' + eval(i+1)].value = ""
+                vm.$refs['c1_' + eval(i+1)].value = ""
+                vm.$refs['r1_' + eval(i+1)].value = ""
+                vm.$refs['i2_' + eval(i+1)].value = ""
+                vm.$refs['r2_' + eval(i+1)].value = ""
+                vm.$refs['c2_' + eval(i+1)].value = ""
+            }
+        })
         $('#simpleModal').on('show.bs.modal', function (e) {
             let fila = $('#fila_seleccionada').val()
             let columna = $('#columna_seleccionada').val()
-            for(var i=0; i<=10; i++) {
+            for(var i=0; i<10; i++) {
                 if(i in store.state.opciones[fila][columna]) {
-                    if ('i1' in store.state.opciones[fila][columna][i]) {
-                        console.log('i1: ' + store.state.opciones[fila][columna][i]['i1'])
-                        vm.$refs['i1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['i1']
+                    if ('info01' in store.state.opciones[fila][columna][i]) {
+                        console.log('i1: ' + store.state.opciones[fila][columna][i]['info01'])
+                        vm.$refs['i1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['info01']
                     }
-                    if ('c1' in store.state.opciones[fila][columna][i]) {
-                        console.log('c1: ' +store.state.opciones[fila][columna][i]['c1'])
-                        vm.$refs['c1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['c1']
+                    if ('campo1' in store.state.opciones[fila][columna][i]) {
+                        console.log('c1: ' +store.state.opciones[fila][columna][i]['campo1'])
+                        vm.$refs['c1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['campo1']
                     }
-                    if ('r1' in store.state.opciones[fila][columna][i]) {
-                        console.log('r1: ' +store.state.opciones[fila][columna][i]['r1'])
-                        vm.$refs['r1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['r1']
+                    if ('regla1' in store.state.opciones[fila][columna][i]) {
+                        console.log('r1: ' +store.state.opciones[fila][columna][i]['regla1'])
+                        vm.$refs['r1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['regla1']
                     }
-                    if ('i2' in store.state.opciones[fila][columna][i]) {
-                        console.log('i2: ' +store.state.opciones[fila][columna][i]['i2'])
-                        vm.$refs['i2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['i2']
+                    if ('info02' in store.state.opciones[fila][columna][i]) {
+                        console.log('i2: ' +store.state.opciones[fila][columna][i]['info02'])
+                        vm.$refs['i2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['info02']
                     }
-                    if ('r2' in store.state.opciones[fila][columna][i]) {
-                        console.log('r2: ' +store.state.opciones[fila][columna][i]['r2'])
-                        vm.$refs['r2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['r2']
+                    if ('regla2' in store.state.opciones[fila][columna][i]) {
+                        console.log('r2: ' +store.state.opciones[fila][columna][i]['regla2'])
+                        vm.$refs['r2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['regla2']
                     }
-                    if ('c2' in store.state.opciones[fila][columna][i]) {
-                        console.log('c2: ' +store.state.opciones[fila][columna][i]['c2'])
-                        vm.$refs['c2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['c2']
+                    if ('campo2' in store.state.opciones[fila][columna][i]) {
+                        console.log('c2: ' +store.state.opciones[fila][columna][i]['campo2'])
+                        vm.$refs['c2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['campo2']
                     }
                 }
-                
-                //this.$refs['r1_' + i].value = store.state.opciones[fila][columna]['r1']
-                //this.$refs['c1_' + i].value = store.state.opciones[fila][columna]['c1']
-                //this.$refs['i2_' + i].value = store.state.opciones[fila][columna]['i2']
-                //this.$refs['r2_' + i].value = store.state.opciones[fila][columna]['r2']
-                //this.$refs['c2_' + i].value = store.state.opciones[fila][columna]['c2']
             }
         })
         //creo la matriz para almacenar temporalmente las opciones y configuraciones
@@ -141,22 +188,100 @@ const app = new Vue({
         })
         .then(function (response) {
             store.commit('setConfiguraciones',{ data : response.data  });
-            vm.grupo_load = false
+            //vm.grupo_load = false
             vm.getGrupo()
         })
         .catch(function (error) {
             vm.grupo_load = false
             console.log(error);
         });
+
+        axios.post('api/GetDataPlanilla', {
+        })
+        .then(function (response) {
+            store.commit('setPlanillas',{ data : response.data  });
+            vm.$nextTick(() => {
+                $('.selectpicker').selectpicker('refresh')
+            })
+        })
+        .catch(function (error) {
+            console.log(error);
+        });
+
+        axios.post('api/GetDataReporte', {
+        })
+        .then(function (response) {
+            store.commit('setReportes',{ data : response.data  });
+            vm.$nextTick(() => {
+                $('.selectpicker').selectpicker('refresh')
+            })
+        })
+        .catch(function (error) {
+            console.log(error);
+        });
+
+        axios.post('api/GetDataPais', {
+        })
+        .then(function (response) {
+            vm.paises = response.data
+            vm.$nextTick(() => {
+                $('.selectpicker').selectpicker('refresh')
+            })
+        })
+        .catch(function (error) {
+            console.log(error);
+        });
     },
     computed: {
         informaciones() {
             return this.$store.state.informaciones
+        },
+        planillas() {
+            return this.$store.state.planillas
+        },
+        reportes() {
+            return this.$store.state.reportes
         }
     },
     methods : {
+        guardarReporte() {
+            this.$refs.crearReporte.guardar(this.id_reporte);
+        },
         guardar() {
+            let data_tabla = store.state.tabla.getJson()
+            let data_equivalencia = store.state.tabla_equivalente.getJson()
+            let opciones = store.state.opciones
+            let merge = store.state.tabla.getMerge()
+            let style = store.state.tabla.getStyle()
+            let comentarios = store.state.tabla.getComments()
+            let orientacion = ''
+            if(store.state.vertical == true) {
+                orientacion = 'V'
+            } else {
+                orientacion = 'H'
+            }
             
+            axios.post('api/SetDataPlanilla', {
+                id_planilla: this.id_planilla,
+                nombre_planilla: this.nombre_planilla,
+                id_usuario: 1,
+                id_usuario_modifico: 1,
+                activo: 'S',
+                data: data_tabla,
+                data_equivalente : data_equivalencia,
+                opciones: opciones,
+                merge: merge,
+                style: style,
+                orientacion: orientacion,
+                comentarios: comentarios
+            })
+            .then(function (response) {
+                console.log(response)
+                $("#guardar").modal('hide')
+            })
+            .catch(function (error) {
+                console.log(error);
+            });
         },
         almacenar () {
             let fila = this.$refs.fila_seleccionada.value
@@ -170,18 +295,132 @@ const app = new Vue({
                 let i2 = this.$refs['i2_' + i].value
                 let r2 = this.$refs['r2_' + i].value
                 let c2 = this.$refs['c2_' + i].value
-                fila['i1'] = i1
-                fila['r1'] = r1
-                fila['c1'] = c1
-                fila['i2'] = i2
-                fila['r2'] = r2
-                fila['c2'] = c2
+                fila['info01'] = i1
+                fila['regla1'] = r1
+                fila['campo1'] = c1
+                fila['info02'] = i2
+                fila['regla2'] = r2
+                fila['campo2'] = c2
                 if(!(i1 == "" && r1 == "" && c1 == "" && i2 == "" && r2 == "" && c2 == "")) {
                     condicionales.push(fila) 
                     console.log(condicionales)
                 }
             }
             store.commit('setUpdateOpciones',{fila:fila,columna:columna, data:condicionales})
+            let celda = this.getCelda(columna,fila)
+            if(0 in condicionales) {
+                if(eval(condicionales[0]['info01']-1) in store.state.informaciones) {
+                    store.state.tabla.setComments(celda,store.state.informaciones[condicionales[0]['info01']-1].nombre)
+                } else {
+                    store.state.tabla.setComments(celda,'Constante')
+                }
+            } else {
+                store.state.tabla.setComments(celda,null)
+            }
+            $("#simpleModal").modal('hide')
+
+        },
+        editar_planilla() {
+            let vm = this
+            let id_planilla = this.id_planilla
+            this.cargando_planilla = true
+            axios.post('api/GetDataPlanilla', {
+                id_planilla: id_planilla,
+            })
+            .then(function (response) {
+                vm.cargando_planilla = false
+                var obj = JSON.parse(response.data[0].opciones);
+                console.log(obj)
+                //coloco la informacion
+                store.state.tabla.setData(obj.data)
+                //coloco los comentarios
+                for(let i in obj.comentarios) {
+                    store.state.tabla.setComments(i,obj.comentarios[i])
+                }
+                //coloco los estilos
+                store.state.tabla.setStyle(obj.style)
+                for (let i in obj.condicionales) {
+                    for (let a in obj.condicionales[i]) {
+                        let columna = obj.condicionales[i][a].columna
+                        let fila = obj.condicionales[i][a].fila
+                        //console.log(obj.condicionales[i][a].columna)
+                        store.commit('setUpdateOpciones',{fila:fila,columna: columna,data: obj.condicionales[i]})
+                    }
+                }
+                $("#buscarPlantilla").modal('hide')
+                vm.$nextTick(() => {
+                    $('.selectpicker').selectpicker('refresh')
+                })
+            })
+            .catch(function (error) {
+                vm.cargando_planilla = false
+                console.log(error);
+            });
+        },
+        editar_reporte() {
+            this.cargando_reporte = true
+            this.$refs.crearReporte.editarReporte(this.id_reporte);
+        },
+        ver_plantilla() {
+            store.state.mostrar_equivalente = false
+            store.state.mostrar_mapeo = false
+            store.state.mostrar_planilla = true
+        },
+        reporteCargado() {
+            this.cargando_reporte = false
+            $("#buscarReporte").modal('hide')
+        },
+        equivalente() {
+            store.state.mostrar_equivalente = true
+            store.state.mostrar_mapeo = false
+            store.state.mostrar_planilla = false
+            if(this.id_empresa.length == 0) {
+                $("#equivalente").modal("show")
+            }
+        },
+        mapeo_analitos() {
+            store.state.mostrar_equivalente = false
+            store.state.mostrar_mapeo = true
+            store.state.mostrar_planilla = false
+        },
+        getempresa() {
+            let vm = this
+            if(vm.buscaempresa.length > 3) {
+                axios.post('api/GetDataEmpresa', {
+                    id_pais: vm.id_pais,
+                    empresa: vm.buscaempresa
+                })
+                .then(function (response) {
+                    console.log(response)
+                    vm.empresas = response.data
+                })
+                .catch(function (error) {
+                    console.log(error);
+                });
+            }
+        },
+        get_equivalentes() {
+            let vm = this            
+            axios.post('api/GetDataEquivalente', {
+                id_empresa: vm.id_empresa
+            })
+            .then(function (response) {
+                console.log(response.data)
+                store.state.tabla_equivalente.setData(response.data)
+                $("#equivalente").modal("hide")
+            })
+            .catch(function (error) {
+                console.log(error);
+            });
+        },
+        setOrientacion() {
+            if(this.ori == "V") {
+                store.commit('setOrientacion',{data: true})
+                $("#orientacion").modal('hide')
+            } else {
+                store.commit('setOrientacion',{data: false})
+                $("#orientacion").modal('hide')
+            }
         },
         inicio_arrastre : function (columna, fila) {
             console.log("toco la columna :" + columna + " y la fila :" + fila + " valor :" + this.tabla[columna][fila].valor)
@@ -203,8 +442,7 @@ const app = new Vue({
             //console.log(event)           
             event.preventDefault();
         },
-        drop:function(event) {  
-            console.log("holi")          
+        drop:function(event) {
             event.preventDefault();
             //console.log(event)            
             var parametro = event.dataTransfer.getData("parametro");
@@ -233,6 +471,77 @@ const app = new Vue({
                 vm.grupo_load = false
                 console.log(error);
             });
-        }
+        },
+        getCelda(x,y) {
+            var celda
+            x = parseInt(x)
+            y = parseInt(y) + 1
+            switch (x) {
+              case 0:
+                celda = 'A' + y
+                break;
+              case 1:
+                celda = 'B' + y
+                break;
+              case 2:
+              celda = 'C' + y
+              break;
+              case 3:
+                celda = 'D' + y
+                break;
+              case 4:
+                celda = 'E' + y
+                break;
+              case 5:
+                celda = 'F' + y
+                break;
+              case 6:
+                celda = 'G' + y
+                break;
+              case 7:
+                celda = 'H' + y
+                break;
+              case 8:
+                celda = 'I' + y
+                break;
+              case 9:
+                celda = 'J' + y
+                break;
+              case 10:
+                celda = 'K' + y
+                break;
+              case 11:
+                celda = 'L' + y
+                break;
+              case 12:
+                celda = 'M' + y
+                break;
+              case 13:
+                celda = 'N' + y
+                break;
+              case 14:
+                celda = 'O' + y
+                break;
+              case 15:
+                celda = 'P' + y
+                break;
+              case 16:
+                celda = 'Q' + y
+                break;
+              case 17:
+                celda = 'R' + y
+                break;
+              case 18:
+                celda = 'S' + y
+                break;
+              case 19:
+                celda = 'T' + y
+                break;
+              case 20:
+                celda = 'U' + y
+                break;
+            }  
+            return celda
+          }
     }
 });

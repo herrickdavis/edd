@@ -16,12 +16,8 @@ class CreatePlanillaEstructura extends Migration
         Schema::connection('sqlsrv_edd')->create('planilla_estructuras', function (Blueprint $table) {
             $table->id();
             $table->foreignId('id_planilla');
-            $table->foreignId('id_usuario_modifico');
-            $table->smallInteger('fila');
-            $table->smallInteger('columna');
             $table->json('opciones');
-            $table->timestamps();
-            $table->index(['id_planilla','id_usuario_modifico']);
+            $table->index(['id_planilla']);
         });
     }
 

@@ -1,4 +1,4 @@
-@import url(https://fonts.googleapis.com/css?family=Nunito);@charset "UTF-8";
+@charset "UTF-8";
 
 /*!
  * Bootstrap v4.5.2 (https://getbootstrap.com/)
@@ -11400,6 +11400,10 @@ select.selectpicker {
   float: none;
 }
 
+.bootstrap-select {
+  width: 100% !important;
+}
+
 .tag {
   font-size: 0.6rem;
 }
@@ -11440,9 +11444,6 @@ select.selectpicker {
 }
 
 .sheet {
-  overflow-x: scroll;
-  overflow-y: scroll;
-  height: 550px;
   width: 100%;
 }
 

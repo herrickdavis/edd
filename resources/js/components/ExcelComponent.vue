@@ -1,8 +1,7 @@
 <template>  
   <div id="holi" class="sheet">
-      <div class="btn btn-primary" @click="getdata">Funciones</div>
-      <div class="btn btn-primary" @click="getCabecera">Cabecera</div>
-      <div id="spreadsheet"></div>               
+      <!--<div class="btn btn-primary" @click="getdata">Funciones</div>
+      <div class="btn btn-primary" @click="getCabecera">Cabecera</div>-->
   </div>      
 </template>
 <script>
@@ -16,6 +15,9 @@ export default {
     return {
       info : null,
       options : {
+          tableOverflow: true,
+          tableWidth: "100%",
+          tableHeight: "450px",
           data : [            
           ],
           text : {
@@ -34,17 +36,7 @@ export default {
           },
           rowResize : true,
           minDimensions:[this.$store.state.num_columnas,this.$store.state.num_filas],
-          toolbar:[                        
-            {
-                type: 'select',
-                k: 'font-family',
-                v: ['Arial','Verdana']
-            },
-            {
-                type: 'select',
-                k: 'font-size',
-                v: ['9px','10px','11px','12px','13px','14px','15px','16px','17px','18px','19px','20px']
-            },
+          toolbar:[
             {
                 type: 'i',
                 content: 'format_align_left',
@@ -62,12 +54,6 @@ export default {
                 content: 'format_align_right', 
                 k: 'text-align',
                 v: 'right'
-            },
-            {
-                type: 'i',
-                content: 'format_bold',
-                k: 'font-weight',
-                v: 'bold'
             },
             {
                 type: 'color',
@@ -289,7 +275,8 @@ export default {
       }
     },
     getdata: function() {
-      console.log()
+      console.log(this.tabla.getMerge())
+      console.log(this.tabla.getStyle())
       //$('.selectpicker').selectpicker('refresh');
     },
     getCabecera: function() {
@@ -311,8 +298,14 @@ export default {
   mounted: function() {
       //this.$store.state.propiedades = new Array(minDimensions[0])
       //console.log(this.$store.state.propiedades)
+      //aviso que estoy en diseño
+      //abor si es vertical o horizontal
+      $("#orientacion").modal('show')
+      
+      this.$store.state.pagina_planilla = true
       var vm = this
       this.tabla = jexcel(this.$el, this.options);
+      this.$store.commit('setTabla', {data: this.tabla})
       Object.assign(this, this.tabla);
       window.addEventListener('drop', function(event) {
         vm.drop(event)

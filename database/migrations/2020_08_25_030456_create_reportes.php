@@ -15,14 +15,12 @@ class CreateReportes extends Migration
     {
         Schema::connection('sqlsrv_edd')->create('reportes', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre_reporte',100)->unique();
-            $table->foreignId('id_cliente',100);
+            $table->string('nombre_reporte', 100)->unique();
+            $table->string('id_cliente', 40);
             $table->foreignId('id_usuario_creo');
             $table->foreignId('id_usuario_modifico');
             $table->foreignId('id_pais');
-            $table->string('formato',1);
-            $table->enum('horientacion', ['V', 'H']);
-            $table->string('separacion',)->nullable();
+            $table->enum('activo', ['S', 'N']);
             $table->timestamps();
             $table->index(['id_cliente','id_usuario_creo','id_usuario_modifico']);
         });

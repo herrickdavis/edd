@@ -17,10 +17,11 @@ class CreateReportePlanillas extends Migration
             $table->id();
             $table->foreignId('id_reporte');
             $table->foreignId('id_planilla');
-            $table->foreignId('id_usuario_modifico');
+            $table->foreignId('formato');
+            $table->smallInteger('orden');
+            $table->foreignId('separacion')->nullable();
             $table->string('nombre',100)->nullable();
-            $table->timestamps();
-            $table->index(['id_reporte','id_planilla','id_usuario_modifico']);
+            $table->index(['id_reporte','id_planilla']);
         });
     }
 
