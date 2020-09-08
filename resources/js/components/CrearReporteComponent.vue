@@ -244,22 +244,22 @@
       },
       editarReporte(id_reporte) {
         let vm = this
-        //let id_reporte = id_reporte
+        console.log(id_reporte)
         axios.post('api/GetDataReporte', {
           id_reporte: id_reporte
         })
         .then(function (response) {
           console.log(response)
+          vm.idPais = response.data[0].id_pais
+          //llamo descargar las empresa
+          vm.getEmpresas()
           let data_reporte = response.data
           for(let i in data_reporte) {
             let formato = data_reporte[i].formato
             let id_planilla  = data_reporte[i].id_planilla
             let separacion  = data_reporte[i].separacion
             let nombre  = data_reporte[i].nombre
-
-            vm.idPais = data_reporte[i].id_pais
-            //llamo descargar las empresa
-            vm.getEmpresas()
+            
             let empresa_string = data_reporte[i].id_cliente
             vm.idEmpresa = empresa_string.split(",")
             vm.nombre_reporte = data_reporte[i].nombre_reporte

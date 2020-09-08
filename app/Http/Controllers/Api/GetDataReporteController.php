@@ -30,7 +30,8 @@ class GetDataReporteController extends Controller
             $reportes = Reportes::select([
                 'Reportes.id','Reportes.nombre_reporte','Reportes.id_cliente','Reportes.id_pais','rp.id_planilla','rp.formato','rp.separacion','rp.nombre'
             ])
-                        ->leftJoin('reporte_planillas as rp','rp.id_reporte','=','Reportes.id')->get();
+                        ->leftJoin('reporte_planillas as rp','rp.id_reporte','=','Reportes.id')
+                        ->where('Reportes.id',$request->id_reporte)->get();
         } else {
             $reportes = Reportes::select(['id','nombre_reporte'])->get();
         }

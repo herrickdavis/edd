@@ -2143,12 +2143,15 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     editarReporte: function editarReporte(id_reporte) {
-      var vm = this; //let id_reporte = id_reporte
-
+      var vm = this;
+      console.log(id_reporte);
       axios.post('api/GetDataReporte', {
         id_reporte: id_reporte
       }).then(function (response) {
         console.log(response);
+        vm.idPais = response.data[0].id_pais; //llamo descargar las empresa
+
+        vm.getEmpresas();
         var data_reporte = response.data;
 
         for (var i in data_reporte) {
@@ -2156,9 +2159,6 @@ __webpack_require__.r(__webpack_exports__);
           var id_planilla = data_reporte[i].id_planilla;
           var separacion = data_reporte[i].separacion;
           var nombre = data_reporte[i].nombre;
-          vm.idPais = data_reporte[i].id_pais; //llamo descargar las empresa
-
-          vm.getEmpresas();
           var empresa_string = data_reporte[i].id_cliente;
           vm.idEmpresa = empresa_string.split(",");
           vm.nombre_reporte = data_reporte[i].nombre_reporte;
@@ -82088,6 +82088,7 @@ var app = new vue__WEBPACK_IMPORTED_MODULE_0___default.a({
         data: condicionales
       });
       var celda = this.getCelda(columna, fila);
+      console.log(celda);
 
       if (0 in condicionales) {
         if (eval(condicionales[0]['info01'] - 1) in store.state.informaciones) {
@@ -82112,24 +82113,39 @@ var app = new vue__WEBPACK_IMPORTED_MODULE_0___default.a({
         var obj = JSON.parse(response.data[0].opciones);
         console.log(obj); //coloco la informacion
 
-        store.state.tabla.setData(obj.data); //coloco los comentarios
+        store.state.tabla.setData(obj.data);
+        var equi = JSON.parse(response.data[0].equivalentes);
+        var equivalentes = [];
 
-        for (var i in obj.comentarios) {
-          store.state.tabla.setComments(i, obj.comentarios[i]);
+        if ("equivalentes" in response.data[0]) {
+          console.log(JSON.parse(response.data[0].equivalentes));
+
+          for (var i in equi) {
+            console.log(i);
+            console.log(equi[i]);
+            equivalentes.push(equi[i]);
+          }
+
+          store.state.tabla_equivalente.setData(equivalentes);
+        } //coloco los comentarios
+
+
+        for (var _i in obj.comentarios) {
+          store.state.tabla.setComments(_i, obj.comentarios[_i]);
         } //coloco los estilos
 
 
         store.state.tabla.setStyle(obj.style);
 
-        for (var _i in obj.condicionales) {
-          for (var a in obj.condicionales[_i]) {
-            var columna = obj.condicionales[_i][a].columna;
-            var fila = obj.condicionales[_i][a].fila; //console.log(obj.condicionales[i][a].columna)
+        for (var _i2 in obj.condicionales) {
+          for (var a in obj.condicionales[_i2]) {
+            var columna = obj.condicionales[_i2][a].columna;
+            var fila = obj.condicionales[_i2][a].fila; //console.log(obj.condicionales[i][a].columna)
 
             store.commit('setUpdateOpciones', {
               fila: fila,
               columna: columna,
-              data: obj.condicionales[_i]
+              data: obj.condicionales[_i2]
             });
           }
         }
@@ -82344,6 +82360,42 @@ var app = new vue__WEBPACK_IMPORTED_MODULE_0___default.a({
 
         case 20:
           celda = 'U' + y;
+          break;
+
+        case 21:
+          celda = 'V' + y;
+          break;
+
+        case 22:
+          celda = 'W' + y;
+          break;
+
+        case 23:
+          celda = 'X' + y;
+          break;
+
+        case 24:
+          celda = 'Y' + y;
+          break;
+
+        case 25:
+          celda = 'Z' + y;
+          break;
+
+        case 26:
+          celda = 'AA' + y;
+          break;
+
+        case 27:
+          celda = 'AB' + y;
+          break;
+
+        case 28:
+          celda = 'AC' + y;
+          break;
+
+        case 28:
+          celda = 'AD' + y;
           break;
       }
 

@@ -308,6 +308,7 @@ const app = new Vue({
             }
             store.commit('setUpdateOpciones',{fila:fila,columna:columna, data:condicionales})
             let celda = this.getCelda(columna,fila)
+            console.log(celda)
             if(0 in condicionales) {
                 if(eval(condicionales[0]['info01']-1) in store.state.informaciones) {
                     store.state.tabla.setComments(celda,store.state.informaciones[condicionales[0]['info01']-1].nombre)
@@ -333,6 +334,17 @@ const app = new Vue({
                 console.log(obj)
                 //coloco la informacion
                 store.state.tabla.setData(obj.data)
+                var equi = JSON.parse(response.data[0].equivalentes)
+                let equivalentes = []
+                if ("equivalentes" in response.data[0]){
+                    console.log(JSON.parse(response.data[0].equivalentes))
+                    for (let i in equi) {
+                        console.log(i)
+                        console.log(equi[i])
+                        equivalentes.push(equi[i])
+                    }
+                    store.state.tabla_equivalente.setData(equivalentes)
+                }
                 //coloco los comentarios
                 for(let i in obj.comentarios) {
                     store.state.tabla.setComments(i,obj.comentarios[i])
@@ -484,8 +496,8 @@ const app = new Vue({
                 celda = 'B' + y
                 break;
               case 2:
-              celda = 'C' + y
-              break;
+                celda = 'C' + y
+                break;
               case 3:
                 celda = 'D' + y
                 break;
@@ -539,6 +551,33 @@ const app = new Vue({
                 break;
               case 20:
                 celda = 'U' + y
+                break;
+              case 21:
+                celda = 'V' + y
+                break;
+              case 22:
+                celda = 'W' + y
+                break;
+              case 23:
+                celda = 'X' + y
+                break;
+              case 24:
+                celda = 'Y' + y
+                break;
+              case 25:
+                celda = 'Z' + y
+                break;
+              case 26:
+                celda = 'AA' + y
+                break;
+              case 27:
+                celda = 'AB' + y
+                break;
+              case 28:
+                celda = 'AC' + y
+                break;
+              case 28:
+                celda = 'AD' + y
                 break;
             }  
             return celda
