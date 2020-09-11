@@ -3321,6 +3321,13 @@ __webpack_require__.r(__webpack_exports__);
     });
   },
   methods: {
+    limpio_filtro: function limpio_filtro() {
+      this.fecha_desde = null;
+      this.fecha_hasta = null;
+      this.num_grupo = null;
+      this.num_proceso = null;
+      this.num_muestra = null;
+    },
     enviar: function enviar() {
       var vm = this;
       this.cargando = true;
@@ -67901,19 +67908,22 @@ var render = function() {
                     ],
                     staticClass: "form-control selectpicker",
                     on: {
-                      change: function($event) {
-                        var $$selectedVal = Array.prototype.filter
-                          .call($event.target.options, function(o) {
-                            return o.selected
-                          })
-                          .map(function(o) {
-                            var val = "_value" in o ? o._value : o.value
-                            return val
-                          })
-                        _vm.tipo_filtro = $event.target.multiple
-                          ? $$selectedVal
-                          : $$selectedVal[0]
-                      }
+                      change: [
+                        function($event) {
+                          var $$selectedVal = Array.prototype.filter
+                            .call($event.target.options, function(o) {
+                              return o.selected
+                            })
+                            .map(function(o) {
+                              var val = "_value" in o ? o._value : o.value
+                              return val
+                            })
+                          _vm.tipo_filtro = $event.target.multiple
+                            ? $$selectedVal
+                            : $$selectedVal[0]
+                        },
+                        _vm.limpio_filtro
+                      ]
                     }
                   },
                   [
@@ -68162,7 +68172,7 @@ var render = function() {
                               staticClass: "form-text text-muted",
                               attrs: { id: "emailHelp" }
                             },
-                            [_vm._v("Desde")]
+                            [_vm._v("Desde (Ej. 2020-01-01)")]
                           )
                         ]),
                         _vm._v(" "),
@@ -68199,7 +68209,7 @@ var render = function() {
                               staticClass: "form-text text-muted",
                               attrs: { id: "emailHelp" }
                             },
-                            [_vm._v("Hasta")]
+                            [_vm._v("Hasta (Ej. 2020-02-29)")]
                           )
                         ])
                       ]

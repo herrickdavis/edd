@@ -31,7 +31,7 @@
                 </div>
                 <div class="row" style="padding-left:15px">
                   <div class="col-4">
-                    <select class="form-control selectpicker" v-model="tipo_filtro">
+                    <select class="form-control selectpicker" @change="limpio_filtro" v-model="tipo_filtro">
                         <option value="1">Num. Proceso</option>
                         <option value="2">Num. Grupo</option>
                         <option value="3">Num. Muestra</option>
@@ -81,11 +81,11 @@
                       <div class="input-daterange row" id="datepicker">
                           <div class="col-6">
                               <input class="form-control" type="text" id="fecha_desde" v-model="fecha_desde" name="start">
-                              <small id="emailHelp" class="form-text text-muted">Desde</small>
+                              <small id="emailHelp" class="form-text text-muted">Desde (Ej. 2020-01-01)</small>
                           </div>
                           <div class="col-6">
                               <input class="form-control" type="text" id="fecha_hasta" v-model="fecha_hasta" name="end">
-                              <small id="emailHelp" class="form-text text-muted">Hasta</small>
+                              <small id="emailHelp" class="form-text text-muted">Hasta (Ej. 2020-02-29)</small>
                           </div>
                       </div>                                
                   </div>                            
@@ -199,6 +199,13 @@
       });
     },
     methods: {
+      limpio_filtro(){
+        this.fecha_desde = null
+        this.fecha_hasta = null
+        this.num_grupo = null
+        this.num_proceso = null
+        this.num_muestra = null
+      },
       enviar() {
         let vm = this
         this.cargando = true
