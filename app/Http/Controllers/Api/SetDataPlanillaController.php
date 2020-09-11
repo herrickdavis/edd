@@ -119,7 +119,7 @@ class SetDataPlanillaController extends Controller
         } else {
             $planilla_equivalente = PlanillaEquivalentes::insert(
                 [
-                    'id_planilla' => $id_planilla[0],
+                    'id_planilla' => $id_planilla,
                     'equivalentes' => json_encode($equivalente)
                 ]
             );

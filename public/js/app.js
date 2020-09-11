@@ -3238,6 +3238,38 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: 'reporte',
   data: function data() {
@@ -3252,7 +3284,9 @@ __webpack_require__.r(__webpack_exports__);
       nomre_archivo_txt: null,
       nombre_archivo_xml: null,
       reportes: null,
+      matrices: null,
       id_reporte: null,
+      id_filtro_matriz: [],
       num_grupo: null,
       num_proceso: null,
       num_muestra: null,
@@ -3260,7 +3294,8 @@ __webpack_require__.r(__webpack_exports__);
       tipo_fecha: 1,
       fecha_desde: null,
       fecha_hasta: null,
-      cargando: false
+      cargando: false,
+      descargando: false
     };
   },
   mounted: function mounted() {
@@ -3269,6 +3304,15 @@ __webpack_require__.r(__webpack_exports__);
     axios.post('api/GetDataReporte', {}).then(function (response) {
       console.log(response.data);
       vm.reportes = response.data;
+      vm.$nextTick(function () {
+        $('.selectpicker').selectpicker('refresh');
+      });
+    })["catch"](function (error) {
+      console.error(error);
+    });
+    axios.post('api/GetDataMatriz', {}).then(function (response) {
+      console.log(response.data);
+      vm.matrices = response.data;
       vm.$nextTick(function () {
         $('.selectpicker').selectpicker('refresh');
       });
@@ -3288,7 +3332,8 @@ __webpack_require__.r(__webpack_exports__);
         num_anho: this.num_anho,
         tipo_fecha: this.tipo_fecha,
         fecha_desde: this.fecha_desde,
-        fecha_hasta: this.fecha_hasta
+        fecha_hasta: this.fecha_hasta,
+        id_filtro_matriz: this.id_filtro_matriz
       }).then(function (response) {
         vm.cargando = false;
         var archivos = response.data.split(";");
@@ -3320,6 +3365,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     descargar: function descargar(tipo_archivo) {
       var vm = this;
+      vm.descargando = true;
       var nombre_archivo = "";
 
       if (tipo_archivo == "xlsx") {
@@ -3340,6 +3386,7 @@ __webpack_require__.r(__webpack_exports__);
           nombre_archivo: nombre_archivo
         }
       }).then(function (response) {
+        vm.descargando = false;
         console.log(response);
         var blob = new Blob([response.data], {
           type: response.data.type
@@ -3351,6 +3398,7 @@ __webpack_require__.r(__webpack_exports__);
         link.download = nombre_archivo;
         link.click();
       })["catch"](function (error) {
+        vm.descargando = false;
         console.error(error);
       });
     }
@@ -67781,6 +67829,60 @@ var render = function() {
           _vm._v(" "),
           _vm._m(1),
           _vm._v(" "),
+          _c("div", { staticClass: "form-group row" }, [
+            _c("div", { staticClass: "col-8" }, [
+              _c("div", { staticClass: "col-sm-12" }, [
+                _c(
+                  "select",
+                  {
+                    directives: [
+                      {
+                        name: "model",
+                        rawName: "v-model",
+                        value: _vm.id_filtro_matriz,
+                        expression: "id_filtro_matriz"
+                      }
+                    ],
+                    staticClass: "selectpicker",
+                    attrs: {
+                      "data-live-search": "true",
+                      title: "Matriz",
+                      multiple: "",
+                      "data-size": "6",
+                      "data-actions-box": "true"
+                    },
+                    on: {
+                      change: function($event) {
+                        var $$selectedVal = Array.prototype.filter
+                          .call($event.target.options, function(o) {
+                            return o.selected
+                          })
+                          .map(function(o) {
+                            var val = "_value" in o ? o._value : o.value
+                            return val
+                          })
+                        _vm.id_filtro_matriz = $event.target.multiple
+                          ? $$selectedVal
+                          : $$selectedVal[0]
+                      }
+                    }
+                  },
+                  _vm._l(_vm.matrices, function(matriz) {
+                    return _c(
+                      "option",
+                      {
+                        key: matriz.CDMATRIZ,
+                        domProps: { value: matriz.CDMATRIZ }
+                      },
+                      [_vm._v(_vm._s(matriz.NMMATRIZ))]
+                    )
+                  }),
+                  0
+                )
+              ])
+            ])
+          ]),
+          _vm._v(" "),
           _c(
             "div",
             { staticClass: "row", staticStyle: { "padding-left": "15px" } },
@@ -68165,7 +68267,23 @@ var render = function() {
                 }
               }
             },
-            [_c("i", { staticClass: "fas fa-download fa-fw" }), _vm._v(" XLSX")]
+            [
+              _vm.descargando
+                ? _c(
+                    "div",
+                    {
+                      staticClass: "spinner-border spinner-border-sm",
+                      attrs: { role: "status" }
+                    },
+                    [
+                      _c("span", { staticClass: "sr-only" }, [
+                        _vm._v("Loading...")
+                      ])
+                    ]
+                  )
+                : _c("i", { staticClass: "fas fa-download fa-fw" }),
+              _vm._v("\n                XLSX\n              ")
+            ]
           ),
           _vm._v(" "),
           _c(
@@ -68179,7 +68297,23 @@ var render = function() {
                 }
               }
             },
-            [_c("i", { staticClass: "fas fa-download fa-fw" }), _vm._v(" CSV")]
+            [
+              _vm.descargando
+                ? _c(
+                    "div",
+                    {
+                      staticClass: "spinner-border spinner-border-sm",
+                      attrs: { role: "status" }
+                    },
+                    [
+                      _c("span", { staticClass: "sr-only" }, [
+                        _vm._v("Loading...")
+                      ])
+                    ]
+                  )
+                : _c("i", { staticClass: "fas fa-download fa-fw" }),
+              _vm._v(" \n                CSV\n              ")
+            ]
           ),
           _vm._v(" "),
           _c(
@@ -68193,7 +68327,23 @@ var render = function() {
                 }
               }
             },
-            [_c("i", { staticClass: "fas fa-download fa-fw" }), _vm._v(" TXT")]
+            [
+              _vm.descargando
+                ? _c(
+                    "div",
+                    {
+                      staticClass: "spinner-border spinner-border-sm",
+                      attrs: { role: "status" }
+                    },
+                    [
+                      _c("span", { staticClass: "sr-only" }, [
+                        _vm._v("Loading...")
+                      ])
+                    ]
+                  )
+                : _c("i", { staticClass: "fas fa-download fa-fw" }),
+              _vm._v(" \n                TXT\n              ")
+            ]
           ),
           _vm._v(" "),
           _c(
@@ -68207,7 +68357,23 @@ var render = function() {
                 }
               }
             },
-            [_c("i", { staticClass: "fas fa-download fa-fw" }), _vm._v(" XML")]
+            [
+              _vm.descargando
+                ? _c(
+                    "div",
+                    {
+                      staticClass: "spinner-border spinner-border-sm",
+                      attrs: { role: "status" }
+                    },
+                    [
+                      _c("span", { staticClass: "sr-only" }, [
+                        _vm._v("Loading...")
+                      ])
+                    ]
+                  )
+                : _c("i", { staticClass: "fas fa-download fa-fw" }),
+              _vm._v(" \n                XML")
+            ]
           )
         ])
       ])
@@ -68229,7 +68395,7 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("div", { staticClass: "row" }, [
       _c("div", { staticClass: "col-12" }, [
-        _c("div", { staticClass: "col-12" }, [_c("b", [_vm._v("Filtro:")])])
+        _c("div", { staticClass: "col-12" }, [_c("b", [_vm._v("Filtros:")])])
       ])
     ])
   },

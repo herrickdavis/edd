@@ -12,13 +12,22 @@
                           </select>
                         </div>
                     </div>                           
-                </div>                        
+                </div>
                 <div class="row">
                     <div class="col-12">
                         <div class="col-12">
-                            <b>Filtro:</b>
+                            <b>Filtros:</b>
                         </div>                                
                     </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-8">
+                        <div class="col-sm-12">
+                          <select class="selectpicker" v-model="id_filtro_matriz" data-live-search="true" title="Matriz" multiple data-size="6" data-actions-box="true">
+                            <option v-for="matriz in matrices" :key="matriz.CDMATRIZ" :value="matriz.CDMATRIZ">{{matriz.NMMATRIZ}}</option>
+                          </select>
+                        </div>
+                    </div>                           
                 </div>
                 <div class="row" style="padding-left:15px">
                   <div class="col-4">
@@ -98,10 +107,33 @@
         <div class="card box-primary">              
             <div class="card-body">
                 <p><b>Descargar</b></p>
-                <button class="btn btn-success" @click="descargar('xlsx')" v-bind:disabled="!xls"><i class="fas fa-download fa-fw"></i> XLSX</button>
-                <button class="btn btn-success" @click="descargar('csv')" v-bind:disabled="!csv"><i class="fas fa-download fa-fw"></i> CSV</button>
-                <button class="btn btn-success" @click="descargar('txt')" v-bind:disabled="!txt"><i class="fas fa-download fa-fw"></i> TXT</button>
-                <button class="btn btn-success" @click="descargar('xml')" v-bind:disabled="!xml"><i class="fas fa-download fa-fw"></i> XML</button>
+                <button class="btn btn-success" @click="descargar('xlsx')" v-bind:disabled="!xls">
+                  <div v-if="descargando" class="spinner-border spinner-border-sm" role="status">
+                    <span class="sr-only">Loading...</span>
+                  </div>
+                  <i v-else class="fas fa-download fa-fw"></i>
+                  XLSX
+                </button>
+                <button class="btn btn-success" @click="descargar('csv')" v-bind:disabled="!csv">
+                  <div v-if="descargando" class="spinner-border spinner-border-sm" role="status">
+                    <span class="sr-only">Loading...</span>
+                  </div>
+                  <i v-else class="fas fa-download fa-fw"></i> 
+                  CSV
+                </button>
+                <button class="btn btn-success" @click="descargar('txt')" v-bind:disabled="!txt">
+                  <div v-if="descargando" class="spinner-border spinner-border-sm" role="status">
+                    <span class="sr-only">Loading...</span>
+                  </div>
+                  <i v-else class="fas fa-download fa-fw"></i> 
+                  TXT
+                </button>
+                <button class="btn btn-success" @click="descargar('xml')" v-bind:disabled="!xml">
+                  <div v-if="descargando" class="spinner-border spinner-border-sm" role="status">
+                    <span class="sr-only">Loading...</span>
+                  </div>
+                  <i v-else class="fas fa-download fa-fw"></i> 
+                  XML</button>
             </div>                  
         </div>
     </div>            
@@ -123,7 +155,9 @@
         nomre_archivo_txt: null,
         nombre_archivo_xml: null,
         reportes: null,
+        matrices: null,
         id_reporte: null,
+        id_filtro_matriz: [],
         num_grupo: null,
         num_proceso: null,
         num_muestra: null,
@@ -132,6 +166,7 @@
         fecha_desde: null,
         fecha_hasta: null,
         cargando: false,
+        descargando: false
       }
     },
     mounted() {
@@ -142,6 +177,19 @@
       .then(function (response) {
         console.log(response.data)
         vm.reportes = response.data
+        vm.$nextTick(() => {
+          $('.selectpicker').selectpicker('refresh')
+        })
+      })
+      .catch(function (error) {
+        console.error(error)
+      });
+
+      axios.post('api/GetDataMatriz', {
+      })
+      .then(function (response) {
+        console.log(response.data)
+        vm.matrices = response.data
         vm.$nextTick(() => {
           $('.selectpicker').selectpicker('refresh')
         })
@@ -167,6 +215,7 @@
           tipo_fecha: this.tipo_fecha,
           fecha_desde: this.fecha_desde,
           fecha_hasta: this.fecha_hasta,
+          id_filtro_matriz : this.id_filtro_matriz
         })
         .then(function (response) {
           vm.cargando = false
@@ -198,6 +247,7 @@
       },
       descargar(tipo_archivo) {
         let vm = this
+        vm.descargando = true
         let nombre_archivo = ""
         if(tipo_archivo == "xlsx") {
           nombre_archivo = vm.nombre_archivo_xlsx
@@ -217,6 +267,7 @@
           }
         })
         .then(function (response) {
+          vm.descargando = false
           console.log(response)
           let blob = new Blob([response.data], { type: response.data.type })
           let link = document.createElement('a')
@@ -227,6 +278,7 @@
           link.click()
         })
         .catch(function (error) {
+          vm.descargando = false
           console.error(error)
         });
       }

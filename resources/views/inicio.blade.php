@@ -100,13 +100,14 @@
               </th>
               <th>
                 <select class="selectpicker" id="regla2" ref="r2_<?=$abc?>" title="Seleccionar" multiple data-max-options="1">
-                    <option value="1">REEMPLAZAR POR</option>
-                    <option value="2">AL INICIO</option>
-                    <option value="3">AL FINAL</option>
+                    <option value="1">Reemplazar por</option>
+                    <option value="2">Al inicio</option>
+                    <option value="3">Al final</option>
                     <option value="4">Posicion</option>
                     <option value="5">Inicio</option>
                     <option value="6">Final</option>
                     <option value="7">Columna</option>
+                    <option value="8">Multiplicar por</option>
                   </select>
               </th>
               <th><input class="form-control" ref="c2_<?=$abc?>"></th>
