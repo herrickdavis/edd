@@ -325,8 +325,8 @@ function getCelda(x,y) {
       celda = 'B' + y
       break;
     case 2:
-    celda = 'C' + y
-    break;
+      celda = 'C' + y
+      break;
     case 3:
       celda = 'D' + y
       break;
@@ -380,6 +380,96 @@ function getCelda(x,y) {
       break;
     case 20:
       celda = 'U' + y
+      break;
+    case 21:
+      celda = 'V' + y
+      break;
+    case 22:
+      celda = 'W' + y
+      break;
+    case 23:
+      celda = 'X' + y
+      break;
+    case 24:
+      celda = 'Y' + y
+      break;
+    case 25:
+      celda = 'Z' + y
+      break;
+    case 26:
+      celda = 'AA' + y
+      break;
+    case 27:
+      celda = 'AB' + y
+      break;
+    case 28:
+      celda = 'AC' + y
+      break;
+    case 29:
+      celda = 'AD' + y
+      break;
+    case 30:
+      celda = 'AE' + y
+      break;
+    case 31:
+      celda = 'AF' + y
+      break;
+    case 32:
+      celda = 'AG' + y
+      break;
+    case 33:
+      celda = 'AH' + y
+      break;
+    case 34:
+      celda = 'AI' + y
+      break;
+    case 35:
+      celda = 'AJ' + y
+      break;
+    case 36:
+      celda = 'AK' + y
+      break;
+    case 37:
+      celda = 'AL' + y
+      break;
+    case 38:
+      celda = 'AM' + y
+      break;
+    case 39:
+      celda = 'AN' + y
+      break;
+    case 40:
+      celda = 'AO' + y
+      break;
+    case 41:
+      celda = 'AP' + y
+      break;
+    case 42:
+      celda = 'AQ' + y
+      break;
+    case 43:
+      celda = 'AR' + y
+      break;
+    case 44:
+      celda = 'AS' + y
+      break;
+    case 45:
+      celda = 'AT' + y
+      break;
+    case 46:
+      celda = 'AU' + y
+      break;
+    case 47:
+      celda = 'AV' + y
+      break;
+    case 48:
+      celda = 'AW' + y
+      break;
+    case 49:
+      celda = 'AX' + y
+      break;
+    case 50:
+      celda = 'AY' + y
       break;
   }  
   return celda

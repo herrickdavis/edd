@@ -3097,6 +3097,126 @@ function getCelda(x, y) {
     case 20:
       celda = 'U' + y;
       break;
+
+    case 21:
+      celda = 'V' + y;
+      break;
+
+    case 22:
+      celda = 'W' + y;
+      break;
+
+    case 23:
+      celda = 'X' + y;
+      break;
+
+    case 24:
+      celda = 'Y' + y;
+      break;
+
+    case 25:
+      celda = 'Z' + y;
+      break;
+
+    case 26:
+      celda = 'AA' + y;
+      break;
+
+    case 27:
+      celda = 'AB' + y;
+      break;
+
+    case 28:
+      celda = 'AC' + y;
+      break;
+
+    case 29:
+      celda = 'AD' + y;
+      break;
+
+    case 30:
+      celda = 'AE' + y;
+      break;
+
+    case 31:
+      celda = 'AF' + y;
+      break;
+
+    case 32:
+      celda = 'AG' + y;
+      break;
+
+    case 33:
+      celda = 'AH' + y;
+      break;
+
+    case 34:
+      celda = 'AI' + y;
+      break;
+
+    case 35:
+      celda = 'AJ' + y;
+      break;
+
+    case 36:
+      celda = 'AK' + y;
+      break;
+
+    case 37:
+      celda = 'AL' + y;
+      break;
+
+    case 38:
+      celda = 'AM' + y;
+      break;
+
+    case 39:
+      celda = 'AN' + y;
+      break;
+
+    case 40:
+      celda = 'AO' + y;
+      break;
+
+    case 41:
+      celda = 'AP' + y;
+      break;
+
+    case 42:
+      celda = 'AQ' + y;
+      break;
+
+    case 43:
+      celda = 'AR' + y;
+      break;
+
+    case 44:
+      celda = 'AS' + y;
+      break;
+
+    case 45:
+      celda = 'AT' + y;
+      break;
+
+    case 46:
+      celda = 'AU' + y;
+      break;
+
+    case 47:
+      celda = 'AV' + y;
+      break;
+
+    case 48:
+      celda = 'AW' + y;
+      break;
+
+    case 49:
+      celda = 'AX' + y;
+      break;
+
+    case 50:
+      celda = 'AY' + y;
+      break;
   }
 
   return celda;
@@ -11586,7 +11706,7 @@ exports = module.exports = __webpack_require__(/*! ../../../node_modules/css-loa
 
 
 // module
-exports.push([module.i, "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\r\n/* fallback */\n@font-face {\r\n  font-family: 'Material Icons';\r\n  font-style: normal;\r\n  font-weight: 400;\r\n  src: url(https://fonts.gstatic.com/s/materialicons/v50/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format('woff2');\n}\n.material-icons {\r\n  font-family: 'Material Icons';\r\n  font-weight: normal;\r\n  font-style: normal;\r\n  font-size: 24px;\r\n  line-height: 1;\r\n  letter-spacing: normal;\r\n  text-transform: none;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  word-wrap: normal;\r\n  direction: ltr;\r\n  -webkit-font-feature-settings: 'liga';\r\n  -webkit-font-smoothing: antialiased;\n}\n.jexcel_toolbar {\r\n  width : inherit !important;\n}\r\n", ""]);
+exports.push([module.i, "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\r\n/* fallback */\n@font-face {\r\n  font-family: 'Material Icons';\r\n  font-style: normal;\r\n  font-weight: 400;\r\n  src: url(https://fonts.gstatic.com/s/materialicons/v50/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format('woff2');\n}\n.material-icons {\r\n  font-family: 'Material Icons';\r\n  font-weight: normal;\r\n  font-style: normal;\r\n  font-size: 24px;\r\n  line-height: 1;\r\n  letter-spacing: normal;\r\n  text-transform: none;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  word-wrap: normal;\r\n  direction: ltr;\r\n  -webkit-font-feature-settings: 'liga';\r\n  -webkit-font-smoothing: antialiased;\n}\n.jexcel_toolbar {\r\n  width : inherit !important;\n}\r\n", ""]);
 
 // exports
 
@@ -81998,7 +82118,7 @@ var store = new vuex__WEBPACK_IMPORTED_MODULE_1__["default"].Store({
     muestras: null,
     vertical: true,
     num_filas: 20,
-    num_columnas: 30,
+    num_columnas: 40,
     opciones: [],
     tabla: null,
     tabla_equivalente: null,
@@ -82570,8 +82690,92 @@ var app = new vue__WEBPACK_IMPORTED_MODULE_0___default.a({
           celda = 'AC' + y;
           break;
 
-        case 28:
+        case 29:
           celda = 'AD' + y;
+          break;
+
+        case 30:
+          celda = 'AE' + y;
+          break;
+
+        case 31:
+          celda = 'AF' + y;
+          break;
+
+        case 32:
+          celda = 'AG' + y;
+          break;
+
+        case 33:
+          celda = 'AH' + y;
+          break;
+
+        case 34:
+          celda = 'AI' + y;
+          break;
+
+        case 35:
+          celda = 'AJ' + y;
+          break;
+
+        case 36:
+          celda = 'AK' + y;
+          break;
+
+        case 37:
+          celda = 'AL' + y;
+          break;
+
+        case 38:
+          celda = 'AM' + y;
+          break;
+
+        case 39:
+          celda = 'AN' + y;
+          break;
+
+        case 40:
+          celda = 'AO' + y;
+          break;
+
+        case 41:
+          celda = 'AP' + y;
+          break;
+
+        case 42:
+          celda = 'AQ' + y;
+          break;
+
+        case 43:
+          celda = 'AR' + y;
+          break;
+
+        case 44:
+          celda = 'AS' + y;
+          break;
+
+        case 45:
+          celda = 'AT' + y;
+          break;
+
+        case 46:
+          celda = 'AU' + y;
+          break;
+
+        case 47:
+          celda = 'AV' + y;
+          break;
+
+        case 48:
+          celda = 'AW' + y;
+          break;
+
+        case 49:
+          celda = 'AX' + y;
+          break;
+
+        case 50:
+          celda = 'AY' + y;
           break;
       }
 

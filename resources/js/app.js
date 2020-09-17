@@ -48,7 +48,7 @@ const store = new Vuex.Store({
         muestras : null,
         vertical: true,
         num_filas: 20,
-        num_columnas: 30,
+        num_columnas: 40,
         opciones : [],
         tabla: null,
         tabla_equivalente: null,
@@ -576,8 +576,71 @@ const app = new Vue({
               case 28:
                 celda = 'AC' + y
                 break;
-              case 28:
+              case 29:
                 celda = 'AD' + y
+                break;
+              case 30:
+                celda = 'AE' + y
+                break;
+              case 31:
+                celda = 'AF' + y
+                break;
+              case 32:
+                celda = 'AG' + y
+                break;
+              case 33:
+                celda = 'AH' + y
+                break;
+              case 34:
+                celda = 'AI' + y
+                break;
+              case 35:
+                celda = 'AJ' + y
+                break;
+              case 36:
+                celda = 'AK' + y
+                break;
+              case 37:
+                celda = 'AL' + y
+                break;
+              case 38:
+                celda = 'AM' + y
+                break;
+              case 39:
+                celda = 'AN' + y
+                break;
+              case 40:
+                celda = 'AO' + y
+                break;
+              case 41:
+                celda = 'AP' + y
+                break;
+              case 42:
+                celda = 'AQ' + y
+                break;
+              case 43:
+                celda = 'AR' + y
+                break;
+              case 44:
+                celda = 'AS' + y
+                break;
+              case 45:
+                celda = 'AT' + y
+                break;
+              case 46:
+                celda = 'AU' + y
+                break;
+              case 47:
+                celda = 'AV' + y
+                break;
+              case 48:
+                celda = 'AW' + y
+                break;
+              case 49:
+                celda = 'AX' + y
+                break;
+              case 50:
+                celda = 'AY' + y
                 break;
             }  
             return celda
