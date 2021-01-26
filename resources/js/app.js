@@ -123,7 +123,8 @@ const app = new Vue({
         id_pais: [],
         buscaempresa : null,
         id_empresa: [],
-        tipo_equivalente: "1"
+        tipo_equivalente: "1",
+        condicional_fila : 5
     },
     created: function() {        
         
@@ -282,6 +283,11 @@ const app = new Vue({
             .catch(function (error) {
                 console.log(error);
             });
+        },
+        masfilas () {
+              this.$refs['fila'+this.condicional_fila].classList.value = ''
+              console.log(this.$refs)
+              this.condicional_fila = this.condicional_fila + 1
         },
         almacenar () {
             let fila = this.$refs.fila_seleccionada.value

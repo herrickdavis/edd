@@ -82190,7 +82190,8 @@ var app = new vue__WEBPACK_IMPORTED_MODULE_0___default.a({
     id_pais: [],
     buscaempresa: null,
     id_empresa: [],
-    tipo_equivalente: "1"
+    tipo_equivalente: "1",
+    condicional_fila: 5
   },
   created: function created() {},
   mounted: function mounted() {
@@ -82350,6 +82351,11 @@ var app = new vue__WEBPACK_IMPORTED_MODULE_0___default.a({
       })["catch"](function (error) {
         console.log(error);
       });
+    },
+    masfilas: function masfilas() {
+      this.$refs['fila' + this.condicional_fila].classList.value = '';
+      console.log(this.$refs);
+      this.condicional_fila = this.condicional_fila + 1;
     },
     almacenar: function almacenar() {
       var fila = this.$refs.fila_seleccionada.value;

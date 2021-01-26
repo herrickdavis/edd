@@ -80,8 +80,8 @@
             </tr>
           </thead>
           <tbody id="filas-simple">
-            <?php for($abc=1;$abc<=10;$abc++): ?>
-            <tr class="<?php echo ($abc > 4) ? "d-none":""?>" id="fila<?= $abc ?>">
+            <?php for ($abc=1;$abc<=50;$abc++): ?>
+            <tr class="<?php echo ($abc > 4) ? "d-none":""?>" id="fila<?= $abc ?>" ref="fila<?= $abc ?>">
               <th>
                 <select class="selectpicker" data-live-search="true" title="Seleccionar" ref="i1_<?=$abc?>" multiple data-max-options="1">
                   <option name="regla1" v-for="informacion in informaciones" :key="informacion.id" :value="informacion.id">@{{informacion.nombre}}</option>
@@ -115,7 +115,7 @@
             <?php endfor; ?>            
           </tbody>
         </table>
-        <div class="text-center my-3 h4" id="addSimple"><i class="fas fa-plus-circle"></i></div>
+        <div class="text-center my-3 h4" id="addSimple" @click="masfilas"><i class="fas fa-plus-circle"></i></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
