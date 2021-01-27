@@ -145,7 +145,7 @@ const app = new Vue({
         $('#simpleModal').on('show.bs.modal', function (e) {
             let fila = $('#fila_seleccionada').val()
             let columna = $('#columna_seleccionada').val()
-            for(var i=0; i<10; i++) {
+            for(var i=0; i<=50; i++) {
                 if(i in store.state.opciones[fila][columna]) {
                     if ('info01' in store.state.opciones[fila][columna][i]) {
                         console.log('i1: ' + store.state.opciones[fila][columna][i]['info01'])
