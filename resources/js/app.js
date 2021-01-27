@@ -293,7 +293,7 @@ const app = new Vue({
             let fila = this.$refs.fila_seleccionada.value
             let columna = this.$refs.columna_seleccionada.value
             let condicionales = []
-            for(var i=1; i<=10; i++) {
+            for(var i=1; i<=50; i++) {
                 let fila = new Object
                 let i1 = this.$refs['i1_' + i].value
                 let r1 = this.$refs['r1_' + i].value
