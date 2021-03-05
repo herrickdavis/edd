@@ -27,30 +27,32 @@ class SetDataReporteController extends Controller
      */
     public function store(Request $request)
     {
-        if(count($request->id_reporte) > 0) {
+        if (count($request->id_reporte) > 0) {
             //ingreso
             $id_reporte = $request->id_reporte[0];
             $formato = $request->formato;
             $separacion = $request->separacion;
 
             $nombre_reporte = $request->nombre_reporte;
-            $id_cliente = implode(',',$request->id_cliente);
+            $id_cliente = implode(',', $request->id_cliente);
             $id_usuario_creo = $request->id_usuario_creo;
             $id_usuario_modifico = $request->id_usuario_modifico;
             $id_pais = $request->id_pais;
-
-            $reporte_update = Reportes::where('id',$id_reporte)->update(
+            $configuracion['id_tipo_servicios'] = $request->idTipoServicios;
+            
+            $reporte_update = Reportes::where('id', $id_reporte)->update(
                 [
                     'nombre_reporte' => $nombre_reporte,
                     'id_cliente' => $id_cliente,
                     'id_usuario_creo' => $id_usuario_creo,
                     'id_usuario_modifico' => $id_usuario_modifico,
                     'id_pais' => $id_pais,
+                    'configuracion' => json_encode($configuracion),
                     'activo' => 'S'
                 ]
             );
 
-            if(isset($request->planilla_xls_1)) {
+            if (isset($request->planilla_xls_1)) {
                 $planilla_xls_1 = $request->planilla_xls_1;
                 $planilla_xls_2 = $request->planilla_xls_2;
                 $planilla_xls_3 = $request->planilla_xls_3;
@@ -60,8 +62,8 @@ class SetDataReporteController extends Controller
                 $nombre_xls_3 = $request->nombre_xls_3;
                 $nombre_xls_4 = $request->nombre_xls_4;
 
-                for($i=1;$i<5;$i++) {
-                    if(isset(${'planilla_xls_'.$i})) {
+                for ($i=1;$i<5;$i++) {
+                    if (isset(${'planilla_xls_'.$i})) {
                         $id_planilla = ${'planilla_xls_'.$i};
                         $nombre = ${'nombre_xls_'.$i};
                         $reporte_planilla = ReportePlanillas::updateOrCreate(
@@ -80,7 +82,7 @@ class SetDataReporteController extends Controller
                 }
             }
 
-            if(isset($request->planilla_csv)) {
+            if (isset($request->planilla_csv)) {
                 $id_planilla = $request->planilla_csv;
                 $separacion = $request->separacion_csv;
 
@@ -133,7 +135,7 @@ class SetDataReporteController extends Controller
             $separacion = $request->separacion;
 
             $nombre_reporte = $request->nombre_reporte;
-            $id_cliente = implode(',',$request->id_cliente);
+            $id_cliente = implode(',', $request->id_cliente);
             $id_usuario_creo = $request->id_usuario_creo;
             $id_usuario_modifico = $request->id_usuario_modifico;
             $id_pais = $request->id_pais;
@@ -149,7 +151,7 @@ class SetDataReporteController extends Controller
                 ]
             );
 
-            if(isset($request->planilla_xls_1)) {
+            if (isset($request->planilla_xls_1)) {
                 $planilla_xls_1 = $request->planilla_xls_1;
                 $planilla_xls_2 = $request->planilla_xls_2;
                 $planilla_xls_3 = $request->planilla_xls_3;
@@ -159,8 +161,8 @@ class SetDataReporteController extends Controller
                 $nombre_xls_3 = $request->nombre_xls_3;
                 $nombre_xls_4 = $request->nombre_xls_4;
 
-                for($i=1;$i<5;$i++) {
-                    if(isset(${'planilla_xls_'.$i})) {
+                for ($i=1;$i<5;$i++) {
+                    if (isset(${'planilla_xls_'.$i})) {
                         $id_planilla = ${'planilla_xls_'.$i};
                         $nombre = ${'nombre_xls_'.$i};
                         $reporte_planilla = ReportePlanillas::insert(
@@ -176,7 +178,7 @@ class SetDataReporteController extends Controller
                 }
             }
 
-            if(isset($request->planilla_csv)) {
+            if (isset($request->planilla_csv)) {
                 $id_planilla = $request->planilla_csv;
                 $separacion = $request->separacion_csv;
 

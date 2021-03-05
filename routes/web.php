@@ -30,6 +30,7 @@ Route::apiResource('api/GetDataBatch', 'Api\GetDataBatchController');
 Route::apiResource('api/GetDataConfiguracion', 'Api\GetDataConfiguracionController');
 Route::apiResource('api/SetDataPlanilla', 'Api\SetDataPlanillaController');
 Route::apiResource('api/GetDataPais', 'Api\GetDataPaisController');
+Route::apiResource('api/GetTipoServicio', 'Api\GetTipoServicioController');
 Route::apiResource('api/GetDataMatriz', 'Api\GetDataMatrizController');
 Route::apiResource('api/GetDataEmpresa', 'Api\GetDataEmpresaController');
 Route::apiResource('api/GetDataPlanilla', 'Api\GetDataPlanillaController');

@@ -2060,6 +2060,12 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: 'reporte',
   data: function data() {
@@ -2069,6 +2075,8 @@ __webpack_require__.r(__webpack_exports__);
       empresas: null,
       planillas: null,
       idEmpresa: [],
+      tipoServicios: null,
+      idTipoServicios: [0],
       nombre_reporte: null,
       id_usuario_creo: 1,
       id_usuario_modifico: 1,
@@ -2099,6 +2107,15 @@ __webpack_require__.r(__webpack_exports__);
     })["catch"](function (error) {
       console.error(error);
     });
+    axios.post('api/GetTipoServicio', {}).then(function (response) {
+      console.log(response.data);
+      vm.tipoServicios = response.data;
+      vm.$nextTick(function () {
+        $('.selectpicker').selectpicker('refresh');
+      });
+    })["catch"](function (error) {
+      console.error(error);
+    });
     axios.post('api/GetDataPlanilla', {}).then(function (response) {
       console.log(response.data);
       vm.planillas = response.data;
@@ -2119,6 +2136,7 @@ __webpack_require__.r(__webpack_exports__);
         id_usuario_creo: vm.id_usuario_creo,
         id_usuario_modifico: vm.id_usuario_modifico,
         id_pais: vm.idPais,
+        idTipoServicios: vm.idTipoServicios,
         planilla_xls_1: vm.planilla_xls_1,
         planilla_xls_2: vm.planilla_xls_2,
         planilla_xls_3: vm.planilla_xls_3,
@@ -2159,9 +2177,11 @@ __webpack_require__.r(__webpack_exports__);
           var id_planilla = data_reporte[i].id_planilla;
           var separacion = data_reporte[i].separacion;
           var nombre = data_reporte[i].nombre;
+          var idTipoServicios = JSON.parse(data_reporte[i].configuracion);
           var empresa_string = data_reporte[i].id_cliente;
           vm.idEmpresa = empresa_string.split(",");
           vm.nombre_reporte = data_reporte[i].nombre_reporte;
+          vm.idTipoServicios = idTipoServicios.id_tipo_servicios;
           console.log(data_reporte[i].nombre_reporte);
 
           if (formato == "1") {
@@ -67041,7 +67061,56 @@ var render = function() {
           _c("div", { staticClass: "card-body" }, [
             _vm._m(0),
             _vm._v(" "),
+            _c(
+              "select",
+              {
+                directives: [
+                  {
+                    name: "model",
+                    rawName: "v-model",
+                    value: _vm.idTipoServicios,
+                    expression: "idTipoServicios"
+                  }
+                ],
+                staticClass: "selectpicker",
+                attrs: {
+                  title: "Tipo Servicio",
+                  "data-live-search": "true",
+                  multiple: "",
+                  "data-actions-box": "true"
+                },
+                on: {
+                  change: function($event) {
+                    var $$selectedVal = Array.prototype.filter
+                      .call($event.target.options, function(o) {
+                        return o.selected
+                      })
+                      .map(function(o) {
+                        var val = "_value" in o ? o._value : o.value
+                        return val
+                      })
+                    _vm.idTipoServicios = $event.target.multiple
+                      ? $$selectedVal
+                      : $$selectedVal[0]
+                  }
+                }
+              },
+              _vm._l(_vm.tipoServicios, function(servicio) {
+                return _c(
+                  "option",
+                  {
+                    key: servicio.CDUDAMOSTRA02,
+                    domProps: { value: servicio.CDUDAMOSTRA02 }
+                  },
+                  [_vm._v(_vm._s(servicio.NMUDAMOSTRA02))]
+                )
+              }),
+              0
+            ),
+            _vm._v(" "),
             _vm._m(1),
+            _vm._v(" "),
+            _vm._m(2),
             _vm._v(" "),
             _c(
               "div",
@@ -67059,9 +67128,9 @@ var render = function() {
                   },
                   [
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(2),
-                      _vm._v(" "),
                       _vm._m(3),
+                      _vm._v(" "),
+                      _vm._m(4),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-6" }, [
                         _c(
@@ -67368,7 +67437,7 @@ var render = function() {
                   },
                   [
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(4),
+                      _vm._m(5),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-sm-8" }, [
                         _c(
@@ -67419,7 +67488,7 @@ var render = function() {
                     ]),
                     _vm._v(" "),
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(5),
+                      _vm._m(6),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-sm-8" }, [
                         _c(
@@ -67477,7 +67546,7 @@ var render = function() {
                   },
                   [
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(6),
+                      _vm._m(7),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-sm-8" }, [
                         _c(
@@ -67528,7 +67597,7 @@ var render = function() {
                     ]),
                     _vm._v(" "),
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(7),
+                      _vm._m(8),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-sm-8" }, [
                         _c(
@@ -67594,7 +67663,7 @@ var render = function() {
                   },
                   [
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(8),
+                      _vm._m(9),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-sm-8" }, [
                         _c(
@@ -67659,6 +67728,16 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("div", { staticClass: "form-group" }, [
+      _c("label", { attrs: { for: "exampleInputEmail1" } }, [
+        _vm._v("Tipos de Servicio de Muestra:")
+      ])
+    ])
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "form-group mt-3" }, [
       _c("label", { attrs: { for: "exampleInputEmail1" } }, [
         _vm._v("Formato:")
       ])
@@ -82212,7 +82291,7 @@ var app = new vue__WEBPACK_IMPORTED_MODULE_0___default.a({
       var fila = $('#fila_seleccionada').val();
       var columna = $('#columna_seleccionada').val();
 
-      for (var i = 0; i < 10; i++) {
+      for (var i = 0; i <= 50; i++) {
         if (i in store.state.opciones[fila][columna]) {
           if ('info01' in store.state.opciones[fila][columna][i]) {
             console.log('i1: ' + store.state.opciones[fila][columna][i]['info01']);
@@ -82362,7 +82441,7 @@ var app = new vue__WEBPACK_IMPORTED_MODULE_0___default.a({
       var columna = this.$refs.columna_seleccionada.value;
       var condicionales = [];
 
-      for (var i = 1; i <= 10; i++) {
+      for (var i = 1; i <= 50; i++) {
         var _fila = new Object();
 
         var i1 = this.$refs['i1_' + i].value;

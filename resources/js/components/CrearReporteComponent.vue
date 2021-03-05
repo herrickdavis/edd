@@ -27,6 +27,12 @@
         <div class="card">
           <div class="card-body">
             <div class="form-group">
+              <label for="exampleInputEmail1">Tipos de Servicio de Muestra:</label>
+            </div>
+            <select v-model="idTipoServicios" class="selectpicker" title="Tipo Servicio" data-live-search="true" multiple data-actions-box="true">
+              <option v-for="servicio in tipoServicios" :key="servicio.CDUDAMOSTRA02" :value="servicio.CDUDAMOSTRA02">{{servicio.NMUDAMOSTRA02}}</option>
+            </select>
+            <div class="form-group mt-3">
               <label for="exampleInputEmail1">Formato:</label>
             </div>
             <ul class="nav nav-tabs" id="myTab" role="tablist" style="margin-bottom:10px">
@@ -160,6 +166,8 @@
         empresas: null,
         planillas: null,
         idEmpresa: [],
+        tipoServicios: null,
+        idTipoServicios: [0],
         nombre_reporte: null,
         id_usuario_creo: 1,
         id_usuario_modifico: 1,
@@ -194,6 +202,19 @@
         console.error(error)
       });
 
+      axios.post('api/GetTipoServicio', {
+      })
+      .then(function (response) {
+        console.log(response.data)
+        vm.tipoServicios = response.data
+        vm.$nextTick(() => {
+          $('.selectpicker').selectpicker('refresh')
+        })
+      })
+      .catch(function (error) {
+        console.error(error)
+      });
+
       axios.post('api/GetDataPlanilla', {
       })
       .then(function (response) {
@@ -206,6 +227,8 @@
       .catch(function (error) {
         console.error(error)
       });
+
+      
     },
     methods: {
       guardar(id_reporte) {
@@ -217,6 +240,7 @@
           id_usuario_creo : vm.id_usuario_creo,
           id_usuario_modifico : vm.id_usuario_modifico,
           id_pais: vm.idPais,
+          idTipoServicios: vm.idTipoServicios,
           planilla_xls_1 : vm.planilla_xls_1,
           planilla_xls_2 : vm.planilla_xls_2,
           planilla_xls_3 : vm.planilla_xls_3,
@@ -259,10 +283,11 @@
             let id_planilla  = data_reporte[i].id_planilla
             let separacion  = data_reporte[i].separacion
             let nombre  = data_reporte[i].nombre
-            
+            let idTipoServicios = JSON.parse(data_reporte[i].configuracion)
             let empresa_string = data_reporte[i].id_cliente
             vm.idEmpresa = empresa_string.split(",")
             vm.nombre_reporte = data_reporte[i].nombre_reporte
+            vm.idTipoServicios = idTipoServicios.id_tipo_servicios
             console.log(data_reporte[i].nombre_reporte)
             if(formato == "1") {
               let a = parseInt(i) + 1
