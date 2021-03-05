@@ -2177,11 +2177,24 @@ __webpack_require__.r(__webpack_exports__);
           var id_planilla = data_reporte[i].id_planilla;
           var separacion = data_reporte[i].separacion;
           var nombre = data_reporte[i].nombre;
-          var idTipoServicios = JSON.parse(data_reporte[i].configuracion);
+          var idTipoServicios = null;
+
+          if (data_reporte[i].configuracion != null) {
+            idTipoServicios = JSON.parse(data_reporte[i].configuracion);
+          } else {
+            idTipoServicios = null;
+          }
+
           var empresa_string = data_reporte[i].id_cliente;
           vm.idEmpresa = empresa_string.split(",");
           vm.nombre_reporte = data_reporte[i].nombre_reporte;
-          vm.idTipoServicios = idTipoServicios.id_tipo_servicios;
+
+          if (idTipoServicios == null) {
+            vm.idTipoServicios = [0];
+          } else {
+            vm.idTipoServicios = idTipoServicios.id_tipo_servicios;
+          }
+
           console.log(data_reporte[i].nombre_reporte);
 
           if (formato == "1") {

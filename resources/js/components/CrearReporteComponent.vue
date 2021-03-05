@@ -283,11 +283,22 @@
             let id_planilla  = data_reporte[i].id_planilla
             let separacion  = data_reporte[i].separacion
             let nombre  = data_reporte[i].nombre
-            let idTipoServicios = JSON.parse(data_reporte[i].configuracion)
+            let idTipoServicios = null
+            if (data_reporte[i].configuracion != null) {
+              idTipoServicios = JSON.parse(data_reporte[i].configuracion)
+            } else {
+              idTipoServicios = null
+            }
+            
             let empresa_string = data_reporte[i].id_cliente
             vm.idEmpresa = empresa_string.split(",")
             vm.nombre_reporte = data_reporte[i].nombre_reporte
-            vm.idTipoServicios = idTipoServicios.id_tipo_servicios
+            if (idTipoServicios == null) {
+              vm.idTipoServicios = [0]
+            } else {
+              vm.idTipoServicios = idTipoServicios.id_tipo_servicios
+            }
+            
             console.log(data_reporte[i].nombre_reporte)
             if(formato == "1") {
               let a = parseInt(i) + 1
