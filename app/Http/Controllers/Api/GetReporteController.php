@@ -39,19 +39,19 @@ class GetReporteController extends Controller
         $ubicacion_python = "C:\Python38\python.exe";
         
 
-        if($id_reporte == "9") {
+        if ($id_reporte == "2") {
             $ubicacion_script = env('RUTA_SCRIPT_VALORIZACION', 'C:\Users\jhony.diaz\Documents\servicio\edd2\GenerarValorizacion.py');
-            if(count($id_filtro_matriz) > 0) {
-                $filtro_extra = "AND MX.CDMATRIZ IN (".implode(",",$id_filtro_matriz).")";
+            if (count($id_filtro_matriz) > 0) {
+                $filtro_extra = "AND MX.CDMATRIZ IN (".implode(",", $id_filtro_matriz).")";
             } else {
                 $filtro_extra = "";
             }
             $comando = $ubicacion_python." ".$ubicacion_script.' "'.$numero_grupo.'" "'.$numero_proceso.'" "'.$numero_muestra.'" "'.$anho.'" "'.$tipo_fecha.'" "'.$fecha_desde.'" "'.$fecha_hasta.'" "'.$id_reporte.'" "'.$filtro_extra.'"';
             //return $comando;
             $nombre_archivo = exec($comando);
-        } else if (count($id_filtro_matriz) > 0) {
+        } elseif (count($id_filtro_matriz) > 0) {
             $ubicacion_script = env('RUTA_SCRIPT_VALORIZACION', 'C:\Users\jhony.diaz\Documents\servicio\edd2\GenerarValorizacion.py');
-            $filtro_extra = "AND MX.CDMATRIZ IN (".implode(",",$id_filtro_matriz).") AND A.DTPUBLICACAO IS NOT NULL";
+            $filtro_extra = "AND MX.CDMATRIZ IN (".implode(",", $id_filtro_matriz).") AND A.DTPUBLICACAO IS NOT NULL";
             $comando = $ubicacion_python." ".$ubicacion_script.' "'.$numero_grupo.'" "'.$numero_proceso.'" "'.$numero_muestra.'" "'.$anho.'" "'.$tipo_fecha.'" "'.$fecha_desde.'" "'.$fecha_hasta.'" "'.$id_reporte.'" "'.$filtro_extra.'"';
             //return $comando;
             $nombre_archivo = exec($comando);
