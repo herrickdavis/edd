@@ -52,7 +52,7 @@ class SetDataReporteController extends Controller
                 ]
             );
 
-            if (isset($request->planilla_xls_1)) {
+            if (count($request->planilla_xls_1) > 0) {
                 $planilla_xls_1 = $request->planilla_xls_1;
                 $planilla_xls_2 = $request->planilla_xls_2;
                 $planilla_xls_3 = $request->planilla_xls_3;
@@ -61,28 +61,35 @@ class SetDataReporteController extends Controller
                 $nombre_xls_2 = $request->nombre_xls_2;
                 $nombre_xls_3 = $request->nombre_xls_3;
                 $nombre_xls_4 = $request->nombre_xls_4;
-
+                
                 for ($i=1;$i<5;$i++) {
                     if (isset(${'planilla_xls_'.$i})) {
                         $id_planilla = ${'planilla_xls_'.$i};
                         $nombre = ${'nombre_xls_'.$i};
-                        $reporte_planilla = ReportePlanillas::updateOrCreate(
-                            [
-                                'id_reporte' => $id_reporte,
-                                'formato' => '1',
-                                'orden' => $i
-                            ],
-                            [
-                                'id_planilla' => $id_planilla,
-                                'nombre' => $nombre,
-                            ]
-                        );
-                        //dd($reporte_planilla);
+                        if (count($id_planilla) > 0) {
+                            $reporte_planilla = ReportePlanillas::updateOrCreate(
+                                [
+                                    'id_reporte' => $id_reporte,
+                                    'formato' => 1,
+                                    'orden' => $i
+                                ],
+                                [
+                                    'id_planilla' => $id_planilla[0],
+                                    'nombre' => $nombre,
+                                    'activo' => 'S'
+                                ]
+                            );
+                        } else {
+                            $reporte_planilla = ReportePlanillas::where('id_reporte', $id_reporte)
+                                                        ->where('formato', 1)
+                                                        ->where('orden', $i)
+                                                        ->update(['activo' => 'N']);
+                        }
                     }
                 }
             }
 
-            if (isset($request->planilla_csv)) {
+            if (count($request->planilla_csv) > 0) {
                 $id_planilla = $request->planilla_csv;
                 $separacion = $request->separacion_csv;
 
@@ -93,12 +100,18 @@ class SetDataReporteController extends Controller
                         'orden' => 1
                     ],
                     [
-                        'id_planilla' => $id_planilla,
-                        'separacion' => $separacion
+                        'id_planilla' => $id_planilla[0],
+                        'separacion' => $separacion,
+                        'activo' => 'S'
                     ]
                 );
+            } else {
+                $reporte_planilla = ReportePlanillas::where('id_reporte', $id_reporte)
+                                                        ->where('formato', 2)
+                                                        ->where('orden', 1)
+                                                        ->update(['activo' => 'N']);
             }
-            if (isset($request->planilla_txt)) {
+            if (count($request->planilla_txt) > 0) {
                 $id_planilla = $request->planilla_txt;
                 $separacion = $request->separacion_txt;
 
@@ -109,13 +122,18 @@ class SetDataReporteController extends Controller
                         'orden' => 1
                     ],
                     [
-                        'id_planilla' => $id_planilla,
+                        'id_planilla' => $id_planilla[0],
                         'separacion' => $separacion
                     ]
                 );
+            } else {
+                $reporte_planilla = ReportePlanillas::where('id_reporte', $id_reporte)
+                                                        ->where('formato', 3)
+                                                        ->where('orden', 1)
+                                                        ->update(['activo' => 'N']);
             }
 
-            if (isset($request->planilla_xml)) {
+            if (count($request->planilla_xml) > 0) {
                 $id_planilla = $request->planilla_xml;
 
                 $reporte_planilla = ReportePlanillas::updateOrCreate(
@@ -125,9 +143,14 @@ class SetDataReporteController extends Controller
                         'orden' => 1
                     ],
                     [
-                        'id_planilla' => $id_planilla,
+                        'id_planilla' => $id_planilla[0],
                     ]
                 );
+            } else {
+                $reporte_planilla = ReportePlanillas::where('id_reporte', $id_reporte)
+                                                        ->where('formato', 4)
+                                                        ->where('orden', 1)
+                                                        ->update(['activo' => 'N']);
             }
         } else {
             //inserto

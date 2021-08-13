@@ -2080,19 +2080,19 @@ __webpack_require__.r(__webpack_exports__);
       nombre_reporte: null,
       id_usuario_creo: 1,
       id_usuario_modifico: 1,
-      planilla_xls_1: null,
-      planilla_xls_2: null,
-      planilla_xls_3: null,
-      planilla_xls_4: null,
+      planilla_xls_1: [],
+      planilla_xls_2: [],
+      planilla_xls_3: [],
+      planilla_xls_4: [],
       nombre_xls_1: null,
       nombre_xls_2: null,
       nombre_xls_3: null,
       nombre_xls_4: null,
-      planilla_csv: null,
-      separacion_csv: null,
-      planilla_txt: null,
-      separacion_txt: null,
-      planilla_xml: null
+      planilla_csv: [],
+      separacion_csv: 1,
+      planilla_txt: [],
+      separacion_txt: 1,
+      planilla_xml: []
     };
   },
   mounted: function mounted() {
@@ -2162,6 +2162,17 @@ __webpack_require__.r(__webpack_exports__);
     },
     editarReporte: function editarReporte(id_reporte) {
       var vm = this;
+      vm.planilla_xls_1 = [];
+      vm.planilla_xls_2 = [];
+      vm.planilla_xls_3 = [];
+      vm.planilla_xls_4 = [];
+      vm.nombre_xls_1 = null;
+      vm.nombre_xls_2 = null;
+      vm.nombre_xls_3 = null;
+      vm.nombre_xls_4 = null;
+      vm.planilla_csv = [];
+      vm.planilla_txt = [];
+      vm.planilla_xml = [];
       console.log(id_reporte);
       axios.post('api/GetDataReporte', {
         id_reporte: id_reporte
@@ -2198,13 +2209,21 @@ __webpack_require__.r(__webpack_exports__);
           console.log(data_reporte[i].nombre_reporte);
 
           if (formato == "1") {
-            var a = parseInt(i) + 1; //console.log(id_planilla)
-            //console.log(nombre)
-            //vm.planilla_xls_1 = id_planilla
-
-            vm['planilla_xls_' + eval(parseInt(i) + 1)] = "" + id_planilla;
-            vm['nombre_xls_' + eval(parseInt(i) + 1)] = nombre;
-          } else if (formato == "2") {} else if (formato == "3") {} else if (formato == "4") {}
+            var a = parseInt(i) + 1;
+            vm['planilla_xls_' + eval(data_reporte[i].orden)][0] = "" + id_planilla;
+            vm['nombre_xls_' + eval(data_reporte[i].orden)] = nombre;
+          } else if (formato == "2") {
+            //csv
+            vm.planilla_csv[0] = "" + id_planilla;
+            vm.separacion_csv = separacion;
+          } else if (formato == "3") {
+            //txt
+            vm.planilla_txt[0] = "" + id_planilla;
+            vm.separacion_txt = separacion;
+          } else if (formato == "4") {
+            //xml
+            vm.planilla_xml[0] = "" + id_planilla;
+          }
         } //emito el evento que se finalizo de cargar
 
 
@@ -67159,6 +67178,8 @@ var render = function() {
                             ],
                             staticClass: "selectpicker",
                             attrs: {
+                              multiple: "",
+                              "data-max-options": "1",
                               "data-live-search": "true",
                               title: "Seleccionar Planilla"
                             },
@@ -67232,6 +67253,8 @@ var render = function() {
                             ],
                             staticClass: "selectpicker",
                             attrs: {
+                              multiple: "",
+                              "data-max-options": "1",
                               "data-live-search": "true",
                               title: "Seleccionar Planilla"
                             },
@@ -67305,6 +67328,8 @@ var render = function() {
                             ],
                             staticClass: "selectpicker",
                             attrs: {
+                              multiple: "",
+                              "data-max-options": "1",
                               "data-live-search": "true",
                               title: "Seleccionar Planilla"
                             },
@@ -67378,6 +67403,8 @@ var render = function() {
                             ],
                             staticClass: "selectpicker",
                             attrs: {
+                              multiple: "",
+                              "data-max-options": "1",
                               "data-live-search": "true",
                               title: "Seleccionar Planilla"
                             },
@@ -67466,6 +67493,8 @@ var render = function() {
                             ],
                             staticClass: "selectpicker",
                             attrs: {
+                              multiple: "",
+                              "data-max-options": "1",
                               "data-live-search": "true",
                               title: "Seleccionar Planilla"
                             },
@@ -67575,6 +67604,8 @@ var render = function() {
                             ],
                             staticClass: "selectpicker",
                             attrs: {
+                              multiple: "",
+                              "data-max-options": "1",
                               "data-live-search": "true",
                               title: "Seleccionar Planilla"
                             },
@@ -67692,6 +67723,8 @@ var render = function() {
                             ],
                             staticClass: "selectpicker",
                             attrs: {
+                              multiple: "",
+                              "data-max-options": "1",
                               "data-live-search": "true",
                               title: "Seleccionar Planilla"
                             },

@@ -59,7 +59,7 @@
                     <p class="text-center"><b>Nombre de Hoja</b></p>
                   </div>
                   <div class="col-6">                              
-                    <select class="selectpicker" v-model="planilla_xls_1" data-live-search="true" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" v-model="planilla_xls_1" data-live-search="true" title="Seleccionar Planilla">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>                  
@@ -69,7 +69,7 @@
                 </div>
                 <div class="form-group row">
                   <div class="col-6">                              
-                    <select class="selectpicker" data-live-search="true" v-model="planilla_xls_2" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_2" title="Seleccionar Planilla">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>                  
@@ -79,7 +79,7 @@
                 </div>
                 <div class="form-group row">
                   <div class="col-6">                              
-                    <select class="selectpicker" data-live-search="true" v-model="planilla_xls_3" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_3" title="Seleccionar Planilla">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>                  
@@ -89,7 +89,7 @@
                 </div>
                 <div class="form-group row">
                   <div class="col-6">                              
-                    <select class="selectpicker" data-live-search="true" v-model="planilla_xls_4" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_4" title="Seleccionar Planilla">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>                  
@@ -102,7 +102,7 @@
                 <div class="form-group row">                                                                                    
                   <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>Planilla: </b></label>
                   <div class="col-sm-8">
-                    <select class="selectpicker" data-live-search="true" v-model="planilla_csv" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_csv" title="Seleccionar Planilla">
                         <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>
@@ -121,7 +121,7 @@
                 <div class="form-group row">                                                                                    
                   <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>Planilla: </b></label>
                   <div class="col-sm-8">
-                    <select class="selectpicker" data-live-search="true" v-model="planilla_txt" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_txt" title="Seleccionar Planilla">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>
@@ -142,7 +142,7 @@
                 <div class="form-group row">                                                                                    
                   <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>Planilla: </b></label>
                   <div class="col-sm-8">
-                    <select class="selectpicker" data-live-search="true" v-model="planilla_xml" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xml" title="Seleccionar Planilla">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>
@@ -171,19 +171,19 @@
         nombre_reporte: null,
         id_usuario_creo: 1,
         id_usuario_modifico: 1,
-        planilla_xls_1 : null,
-        planilla_xls_2 : null,
-        planilla_xls_3 : null,
-        planilla_xls_4 : null,
+        planilla_xls_1 : [],
+        planilla_xls_2 : [],
+        planilla_xls_3 : [],
+        planilla_xls_4 : [],
         nombre_xls_1: null,
         nombre_xls_2: null,
         nombre_xls_3: null,
         nombre_xls_4: null,
-        planilla_csv: null,
-        separacion_csv: null,
-        planilla_txt: null,
-        separacion_txt: null,
-        planilla_xml: null
+        planilla_csv: [],
+        separacion_csv: 1,
+        planilla_txt: [],
+        separacion_txt: 1,
+        planilla_xml: []
       }
     },
     mounted() {
@@ -268,6 +268,17 @@
       },
       editarReporte(id_reporte) {
         let vm = this
+        vm.planilla_xls_1 = []
+        vm.planilla_xls_2 = []
+        vm.planilla_xls_3 = []
+        vm.planilla_xls_4 = []
+        vm.nombre_xls_1 = null
+        vm.nombre_xls_2 = null
+        vm.nombre_xls_3 = null
+        vm.nombre_xls_4 = null
+        vm.planilla_csv = []
+        vm.planilla_txt = []
+        vm.planilla_xml = []
         console.log(id_reporte)
         axios.post('api/GetDataReporte', {
           id_reporte: id_reporte
@@ -302,17 +313,16 @@
             console.log(data_reporte[i].nombre_reporte)
             if(formato == "1") {
               let a = parseInt(i) + 1
-              //console.log(id_planilla)
-              //console.log(nombre)
-              //vm.planilla_xls_1 = id_planilla
-              vm['planilla_xls_' + eval(parseInt(i) + 1)] = ""+ id_planilla
-              vm['nombre_xls_' + eval(parseInt(i) + 1)] = nombre
-            } else if (formato == "2") {
-
-            } else if (formato == "3") {
-
-            } else if (formato == "4") {
-
+              vm['planilla_xls_' + eval(data_reporte[i].orden)][0] = ""+ id_planilla
+              vm['nombre_xls_' + eval(data_reporte[i].orden)] = nombre
+            } else if (formato == "2") {//csv
+              vm.planilla_csv[0] = ""+ id_planilla
+              vm.separacion_csv = separacion
+            } else if (formato == "3") {//txt
+              vm.planilla_txt[0] = ""+ id_planilla
+              vm.separacion_txt = separacion
+            } else if (formato == "4") {//xml
+              vm.planilla_xml[0] = "" + id_planilla
             }
           }
           //emito el evento que se finalizo de cargar
