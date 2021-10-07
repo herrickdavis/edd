@@ -32,7 +32,7 @@ class GetDataReporteController extends Controller
             ])
                         ->leftJoin('reporte_planillas as rp', 'rp.id_reporte', '=', 'Reportes.id')
                         ->where('Reportes.id', $request->id_reporte)
-                        ->where('rp.activo', 'S')->get();
+                        ->get();
         } else {
             $reportes = Reportes::select(['id','nombre_reporte'])->get();
         }
