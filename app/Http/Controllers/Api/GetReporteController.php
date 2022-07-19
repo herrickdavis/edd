@@ -50,7 +50,7 @@ class GetReporteController extends Controller
             //return $comando;
             $nombre_archivo = exec($comando);
         } elseif (count($id_filtro_matriz) > 0) {
-            $ubicacion_script = env('RUTA_SCRIPT_VALORIZACION', 'C:\Users\jhony.diaz\Documents\servicio\edd2\GenerarValorizacion.py');
+            $ubicacion_script = env('RUTA_SCRIPT', 'C:\Users\jhony.diaz\Documents\servicio\edd2\GenerarValorizacion.py');
             $filtro_extra = "AND MX.CDMATRIZ IN (".implode(",", $id_filtro_matriz).") AND A.DTPUBLICACAO IS NOT NULL";
             $comando = $ubicacion_python." ".$ubicacion_script.' "'.$numero_grupo.'" "'.$numero_proceso.'" "'.$numero_muestra.'" "'.$anho.'" "'.$tipo_fecha.'" "'.$fecha_desde.'" "'.$fecha_hasta.'" "'.$id_reporte.'" "'.$filtro_extra.'"';
             //return $comando;
