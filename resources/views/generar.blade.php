@@ -4,7 +4,7 @@
 <div class="container">
   <div class="row">
     <div class="col-12">      
-      <generar-reporte></generar-reporte>
+      <generar-reporte :trans="{{json_encode((trans('messages')))}}"></generar-reporte>
     </div>
   </div>  
 </div>

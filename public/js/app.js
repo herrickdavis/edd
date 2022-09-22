@@ -2066,15 +2066,29 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: 'reporte',
+  props: ['trans'],
   data: function data() {
     return {
       paises: null,
       idPais: null,
       empresas: null,
       planillas: null,
+      empresa_seleccionadas: [],
       idEmpresa: [],
+      nombre_empresa: [],
+      searchEmpresa: null,
       tipoServicios: null,
       idTipoServicios: [0],
       nombre_reporte: null,
@@ -2127,6 +2141,38 @@ __webpack_require__.r(__webpack_exports__);
     });
   },
   methods: {
+    seleccionar: function seleccionar(empresa) {
+      this.empresa_seleccionadas.push(empresa);
+      this.idEmpresa.push(empresa.IDAUXEMPRESA);
+      /*if (this.idEmpresa.includes(empresa.IDAUXEMPRESA)) {
+       } else {
+        this.idEmpresa.push(empresa.IDAUXEMPRESA)
+        this.nombre_empresa.push(empresa.NMFANTASIA)
+        this.empresa_seleccionadas.push(empresa)
+      } */
+    },
+    quitar: function quitar(empresa, nombre) {
+      var _this = this;
+
+      //console.log(this.nombre_empresa)
+      //console.log(i)        
+      //this.nombre_empresa = this.nombre_empresa.splice(i,1)
+      //this.idEmpresa = this.idEmpresa.splice(i,1)
+      //var myArray = [{id:1, name:'Morty'},{id:2, name:'Rick'},{id:3, name:'Anna'}];
+      this.$nextTick(function () {
+        _this.empresa_seleccionadas = _this.empresa_seleccionadas.filter(function (item) {
+          return item.NMFANTASIA !== nombre;
+        });
+        _this.idEmpresa = _this.idEmpresa.filter(function (item) {
+          return item !== empresa.IDAUXEMPRESA;
+        });
+        _this.nombre_empresa = _this.nombre_empresa.filter(function (item) {
+          return item !== nombre;
+        });
+        console.log(_this.idEmpresa);
+        console.log(_this.nombre_empresa);
+      });
+    },
     guardar: function guardar(id_reporte) {
       var vm = this;
       axios.post('api/SetDataReporte', {
@@ -2151,7 +2197,7 @@ __webpack_require__.r(__webpack_exports__);
         separacion_txt: vm.separacion_txt,
         planilla_xml: vm.planilla_xml
       }).then(function (response) {
-        vm.empresas = response.data;
+        vm.empresas = [];
         vm.$nextTick(function () {
           $('.selectpicker').selectpicker('refresh');
           $("#seguardoReporte").modal("show");
@@ -2173,6 +2219,8 @@ __webpack_require__.r(__webpack_exports__);
       vm.planilla_csv = [];
       vm.planilla_txt = [];
       vm.planilla_xml = [];
+      vm.empresa_seleccionadas = [];
+      vm.idEmpresa = [];
       console.log(id_reporte);
       axios.post('api/GetDataReporte', {
         id_reporte: id_reporte
@@ -2196,8 +2244,18 @@ __webpack_require__.r(__webpack_exports__);
             idTipoServicios = null;
           }
 
-          var empresa_string = data_reporte[i].id_cliente;
-          vm.idEmpresa = empresa_string.split(",");
+          var empresa_string = data_reporte[i].id_cliente; //vm.idEmpresa = empresa_string.split(",")
+
+          for (var abc in data_reporte[i].id_cliente) {
+            if (i == 0) {
+              vm.empresa_seleccionadas.push({
+                "IDAUXEMPRESA": data_reporte[i].abc,
+                "NMFANTASIA": data_reporte[i].id_cliente[abc]
+              });
+              vm.idEmpresa.push(abc);
+            }
+          }
+
           vm.nombre_reporte = data_reporte[i].nombre_reporte;
 
           if (idTipoServicios == null) {
@@ -2237,16 +2295,24 @@ __webpack_require__.r(__webpack_exports__);
     },
     getEmpresas: function getEmpresas() {
       var vm = this;
-      axios.post('api/GetDataEmpresa', {
-        id_pais: this.idPais
-      }).then(function (response) {
-        vm.empresas = response.data;
-        vm.$nextTick(function () {
-          $('.selectpicker').selectpicker('refresh');
-        });
-      })["catch"](function (error) {
-        console.error(error);
-      });
+
+      if (this.searchEmpresa != null && this.searchEmpresa.length < 4) {
+        console.log(this.searchEmpresa.length);
+      } else {
+        if (this.searchEmpresa != null) {
+          axios.post('api/GetDataEmpresa', {
+            id_pais: this.idPais,
+            empresa: this.searchEmpresa
+          }).then(function (response) {
+            vm.empresas = response.data;
+            vm.$nextTick(function () {
+              $('.selectpicker').selectpicker('refresh');
+            });
+          })["catch"](function (error) {
+            console.error(error);
+          });
+        }
+      }
     }
   }
 });
@@ -2757,6 +2823,7 @@ __webpack_require__.r(__webpack_exports__);
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: 'excel',
+  props: ['trans'],
   data: function data() {
     return {
       info: null,
@@ -2772,11 +2839,12 @@ __webpack_require__.r(__webpack_exports__);
           renameThisColumn: 'Renombrar esta columna',
           orderAscending: 'Ordenar Ascedentemente',
           orderDescending: 'Ordenar Descendentemente',
-          insertANewRowAfter: 'Insertar una nueva fila despues',
-          insertANewRowBefore: 'Insertar una nueva fila antes',
-          deleteSelectedRows: 'Eliminar filas seleccionadas',
-          mergeCells: 'Unir Celdas',
-          removeMergeCells: 'Desunir Celdas'
+          insertANewRowAfter: this.trans.insert_new_row_after,
+          insertANewRowBefore: this.trans.insert_new_row_before,
+          deleteSelectedRows: this.trans.delete_row_selected,
+          mergeCells: this.trans.merge_cells,
+          removeMergeCells: this.trans.unmerge_cells,
+          conditionals: this.trans.conditionals
         },
         rowResize: true,
         minDimensions: [this.$store.state.num_columnas, this.$store.state.num_filas],
@@ -2951,7 +3019,7 @@ __webpack_require__.r(__webpack_exports__);
           });
           var vm = this;
           items.push({
-            title: "Condicionales",
+            title: obj.options.text.conditionals,
             onclick: function onclick() {
               var Rows = obj.getSelectedRows()[0].dataset.y;
               var Cols = obj.getSelectedColumns()[0];
@@ -3444,6 +3512,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: 'reporte',
+  props: ['trans'],
   data: function data() {
     return {
       xls: false,
@@ -11758,7 +11827,7 @@ exports = module.exports = __webpack_require__(/*! ../../../node_modules/css-loa
 
 
 // module
-exports.push([module.i, "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\r\n/* fallback */\n@font-face {\r\n  font-family: 'Material Icons';\r\n  font-style: normal;\r\n  font-weight: 400;\r\n  src: url(https://fonts.gstatic.com/s/materialicons/v50/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format('woff2');\n}\n.material-icons {\r\n  font-family: 'Material Icons';\r\n  font-weight: normal;\r\n  font-style: normal;\r\n  font-size: 24px;\r\n  line-height: 1;\r\n  letter-spacing: normal;\r\n  text-transform: none;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  word-wrap: normal;\r\n  direction: ltr;\r\n  -webkit-font-feature-settings: 'liga';\r\n  -webkit-font-smoothing: antialiased;\n}\n.jexcel_toolbar {\r\n  width : inherit !important;\n}\r\n", ""]);
+exports.push([module.i, "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\r\n/* fallback */\n@font-face {\r\n  font-family: 'Material Icons';\r\n  font-style: normal;\r\n  font-weight: 400;\r\n  src: url(https://fonts.gstatic.com/s/materialicons/v50/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format('woff2');\n}\n.material-icons {\r\n  font-family: 'Material Icons';\r\n  font-weight: normal;\r\n  font-style: normal;\r\n  font-size: 24px;\r\n  line-height: 1;\r\n  letter-spacing: normal;\r\n  text-transform: none;\r\n  display: inline-block;\r\n  white-space: nowrap;\r\n  word-wrap: normal;\r\n  direction: ltr;\r\n  -webkit-font-feature-settings: 'liga';\r\n  -webkit-font-smoothing: antialiased;\n}\n.jexcel_toolbar {\r\n  width : inherit !important;\n}\r\n", ""]);
 
 // exports
 
@@ -66955,7 +67024,7 @@ var render = function() {
           _c("div", { staticClass: "card-body" }, [
             _c("div", { staticClass: "form-group" }, [
               _c("label", { attrs: { for: "exampleInputEmail1" } }, [
-                _vm._v("Nombre Reporte")
+                _vm._v(_vm._s(_vm.trans.name_report))
               ]),
               _vm._v(" "),
               _c("input", {
@@ -66983,7 +67052,7 @@ var render = function() {
             _vm._v(" "),
             _c("div", { staticClass: "form-group" }, [
               _c("label", { attrs: { for: "exampleInputPassword1" } }, [
-                _vm._v("Pais")
+                _vm._v(_vm._s(_vm.trans.country))
               ]),
               _vm._v(" "),
               _c(
@@ -66999,26 +67068,23 @@ var render = function() {
                   ],
                   staticClass: "selectpicker",
                   attrs: {
-                    title: "Seleccion el País",
+                    title: _vm.trans.select_contry,
                     "data-live-search": "true"
                   },
                   on: {
-                    change: [
-                      function($event) {
-                        var $$selectedVal = Array.prototype.filter
-                          .call($event.target.options, function(o) {
-                            return o.selected
-                          })
-                          .map(function(o) {
-                            var val = "_value" in o ? o._value : o.value
-                            return val
-                          })
-                        _vm.idPais = $event.target.multiple
-                          ? $$selectedVal
-                          : $$selectedVal[0]
-                      },
-                      _vm.getEmpresas
-                    ]
+                    change: function($event) {
+                      var $$selectedVal = Array.prototype.filter
+                        .call($event.target.options, function(o) {
+                          return o.selected
+                        })
+                        .map(function(o) {
+                          var val = "_value" in o ? o._value : o.value
+                          return val
+                        })
+                      _vm.idPais = $event.target.multiple
+                        ? $$selectedVal
+                        : $$selectedVal[0]
+                    }
                   }
                 },
                 _vm._l(_vm.paises, function(pais) {
@@ -67032,58 +67098,100 @@ var render = function() {
               )
             ]),
             _vm._v(" "),
-            _c("div", { staticClass: "form-group" }, [
-              _c("label", { attrs: { for: "exampleInputPassword1" } }, [
-                _vm._v("Cliente")
-              ]),
-              _vm._v(" "),
-              _c(
-                "select",
-                {
+            _c(
+              "div",
+              { staticClass: "form-group" },
+              [
+                _c("label", { attrs: { for: "exampleInputPassword1" } }, [
+                  _vm._v(_vm._s(_vm.trans.client))
+                ]),
+                _vm._v(" "),
+                _vm._l(_vm.empresa_seleccionadas, function(empresa, i) {
+                  return _c(
+                    "div",
+                    {
+                      staticClass:
+                        "alert alert-primary alert-dismissible fade show p-1 pl-3 mb-1",
+                      attrs: { role: "alert" }
+                    },
+                    [
+                      _vm._v(
+                        "\n              " +
+                          _vm._s(empresa.NMFANTASIA) +
+                          "\n              "
+                      ),
+                      _c(
+                        "button",
+                        {
+                          staticClass: "close p-1",
+                          attrs: {
+                            type: "button",
+                            "data-dismiss": "alert",
+                            "aria-label": "Close"
+                          },
+                          on: {
+                            click: function($event) {
+                              return _vm.quitar(empresa, _vm.nombre_empresa[i])
+                            }
+                          }
+                        },
+                        [
+                          _c("span", { attrs: { "aria-hidden": "true" } }, [
+                            _vm._v("×")
+                          ])
+                        ]
+                      )
+                    ]
+                  )
+                }),
+                _vm._v(" "),
+                _c("input", {
                   directives: [
                     {
                       name: "model",
                       rawName: "v-model",
-                      value: _vm.idEmpresa,
-                      expression: "idEmpresa"
+                      value: _vm.searchEmpresa,
+                      expression: "searchEmpresa"
                     }
                   ],
-                  staticClass: "selectpicker",
-                  attrs: {
-                    title: "Seleccion el cliente",
-                    multiple: "",
-                    "data-actions-box": "true",
-                    "data-live-search": "true"
-                  },
+                  staticClass: "form-control",
+                  attrs: { type: "text" },
+                  domProps: { value: _vm.searchEmpresa },
                   on: {
-                    change: function($event) {
-                      var $$selectedVal = Array.prototype.filter
-                        .call($event.target.options, function(o) {
-                          return o.selected
-                        })
-                        .map(function(o) {
-                          var val = "_value" in o ? o._value : o.value
-                          return val
-                        })
-                      _vm.idEmpresa = $event.target.multiple
-                        ? $$selectedVal
-                        : $$selectedVal[0]
+                    keyup: _vm.getEmpresas,
+                    input: function($event) {
+                      if ($event.target.composing) {
+                        return
+                      }
+                      _vm.searchEmpresa = $event.target.value
                     }
                   }
-                },
-                _vm._l(_vm.empresas, function(empresa) {
-                  return _c(
-                    "option",
-                    {
-                      key: empresa.cdpais,
-                      domProps: { value: empresa.IDAUXEMPRESA }
-                    },
-                    [_vm._v(_vm._s(empresa.NMFANTASIA))]
-                  )
-                }),
-                0
-              )
-            ])
+                })
+              ],
+              2
+            ),
+            _vm._v(" "),
+            _c(
+              "div",
+              { staticClass: "list-group" },
+              _vm._l(_vm.empresas, function(empresa, i) {
+                return _c(
+                  "a",
+                  {
+                    staticClass:
+                      "list-group-item list-group-item-action p-1 pl-3",
+                    attrs: { href: "#" },
+                    on: {
+                      click: function($event) {
+                        return _vm.seleccionar(empresa)
+                      }
+                    }
+                  },
+                  [_vm._v(_vm._s(empresa.NMFANTASIA))]
+                )
+              }),
+              0
+            )
           ])
         ])
       ]),
@@ -67091,7 +67199,11 @@ var render = function() {
       _c("div", { staticClass: "col-6" }, [
         _c("div", { staticClass: "card" }, [
           _c("div", { staticClass: "card-body" }, [
-            _vm._m(0),
+            _c("div", { staticClass: "form-group" }, [
+              _c("label", { attrs: { for: "exampleInputEmail1" } }, [
+                _vm._v(_vm._s(_vm.trans.samples_service_types) + ":")
+              ])
+            ]),
             _vm._v(" "),
             _c(
               "select",
@@ -67140,9 +67252,13 @@ var render = function() {
               0
             ),
             _vm._v(" "),
-            _vm._m(1),
+            _c("div", { staticClass: "form-group mt-3" }, [
+              _c("label", { attrs: { for: "exampleInputEmail1" } }, [
+                _vm._v(_vm._s(_vm.trans.format) + ":")
+              ])
+            ]),
             _vm._v(" "),
-            _vm._m(2),
+            _vm._m(0),
             _vm._v(" "),
             _c(
               "div",
@@ -67160,9 +67276,17 @@ var render = function() {
                   },
                   [
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(3),
+                      _c("div", { staticClass: "col-6" }, [
+                        _c("p", { staticClass: "text-center" }, [
+                          _c("b", [_vm._v(_vm._s(_vm.trans.spreadsheet))])
+                        ])
+                      ]),
                       _vm._v(" "),
-                      _vm._m(4),
+                      _c("div", { staticClass: "col-6" }, [
+                        _c("p", { staticClass: "text-center" }, [
+                          _c("b", [_vm._v(_vm._s(_vm.trans.sheet_name))])
+                        ])
+                      ]),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-6" }, [
                         _c(
@@ -67181,7 +67305,7 @@ var render = function() {
                               multiple: "",
                               "data-max-options": "1",
                               "data-live-search": "true",
-                              title: "Seleccionar Planilla"
+                              title: _vm.trans.select_spreadsheet
                             },
                             on: {
                               change: function($event) {
@@ -67256,7 +67380,7 @@ var render = function() {
                               multiple: "",
                               "data-max-options": "1",
                               "data-live-search": "true",
-                              title: "Seleccionar Planilla"
+                              title: _vm.trans.select_spreadsheet
                             },
                             on: {
                               change: function($event) {
@@ -67331,7 +67455,7 @@ var render = function() {
                               multiple: "",
                               "data-max-options": "1",
                               "data-live-search": "true",
-                              title: "Seleccionar Planilla"
+                              title: _vm.trans.select_spreadsheet
                             },
                             on: {
                               change: function($event) {
@@ -67406,7 +67530,7 @@ var render = function() {
                               multiple: "",
                               "data-max-options": "1",
                               "data-live-search": "true",
-                              title: "Seleccionar Planilla"
+                              title: _vm.trans.select_spreadsheet
                             },
                             on: {
                               change: function($event) {
@@ -67477,7 +67601,19 @@ var render = function() {
                   },
                   [
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(5),
+                      _c(
+                        "label",
+                        {
+                          staticClass:
+                            "col-sm-4 col-form-label col-form-label-sm",
+                          attrs: { for: "colFormLabelSm" }
+                        },
+                        [
+                          _c("b", [
+                            _vm._v(_vm._s(_vm.trans.spreadsheet) + ": ")
+                          ])
+                        ]
+                      ),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-sm-8" }, [
                         _c(
@@ -67496,7 +67632,7 @@ var render = function() {
                               multiple: "",
                               "data-max-options": "1",
                               "data-live-search": "true",
-                              title: "Seleccionar Planilla"
+                              title: _vm.trans.select_spreadsheet
                             },
                             on: {
                               change: function($event) {
@@ -67530,7 +67666,19 @@ var render = function() {
                     ]),
                     _vm._v(" "),
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(6),
+                      _c(
+                        "label",
+                        {
+                          staticClass:
+                            "col-sm-4 col-form-label col-form-label-sm",
+                          attrs: { for: "colFormLabelSm" }
+                        },
+                        [
+                          _c("b", [
+                            _vm._v(_vm._s(_vm.trans.cell_separation) + ": ")
+                          ])
+                        ]
+                      ),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-sm-8" }, [
                         _c(
@@ -67563,11 +67711,11 @@ var render = function() {
                           },
                           [
                             _c("option", { attrs: { value: "1" } }, [
-                              _vm._v('Coma ","')
+                              _vm._v(_vm._s(_vm.trans.comma) + ' ","')
                             ]),
                             _vm._v(" "),
                             _c("option", { attrs: { value: "2" } }, [
-                              _vm._v('Punto y Coma ";"')
+                              _vm._v(_vm._s(_vm.trans.semicolon) + ' ";"')
                             ])
                           ]
                         )
@@ -67588,7 +67736,19 @@ var render = function() {
                   },
                   [
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(7),
+                      _c(
+                        "label",
+                        {
+                          staticClass:
+                            "col-sm-4 col-form-label col-form-label-sm",
+                          attrs: { for: "colFormLabelSm" }
+                        },
+                        [
+                          _c("b", [
+                            _vm._v(_vm._s(_vm.trans.spreadsheet) + ": ")
+                          ])
+                        ]
+                      ),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-sm-8" }, [
                         _c(
@@ -67607,7 +67767,7 @@ var render = function() {
                               multiple: "",
                               "data-max-options": "1",
                               "data-live-search": "true",
-                              title: "Seleccionar Planilla"
+                              title: _vm.trans.select_spreadsheet
                             },
                             on: {
                               change: function($event) {
@@ -67641,7 +67801,19 @@ var render = function() {
                     ]),
                     _vm._v(" "),
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(8),
+                      _c(
+                        "label",
+                        {
+                          staticClass:
+                            "col-sm-4 col-form-label col-form-label-sm",
+                          attrs: { for: "colFormLabelSm" }
+                        },
+                        [
+                          _c("b", [
+                            _vm._v(_vm._s(_vm.trans.cell_separation) + ": ")
+                          ])
+                        ]
+                      ),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-sm-8" }, [
                         _c(
@@ -67674,19 +67846,19 @@ var render = function() {
                           },
                           [
                             _c("option", { attrs: { value: "1" } }, [
-                              _vm._v('Comar ","')
+                              _vm._v(_vm._s(_vm.trans.comma) + ' ","')
                             ]),
                             _vm._v(" "),
                             _c("option", { attrs: { value: "2" } }, [
-                              _vm._v('Punto y Coma ";"')
+                              _vm._v(_vm._s(_vm.trans.semicolon) + ' ";"')
                             ]),
                             _vm._v(" "),
                             _c("option", { attrs: { value: "3" } }, [
-                              _vm._v("TAB")
+                              _vm._v(_vm._s(_vm.trans.tab))
                             ]),
                             _vm._v(" "),
                             _c("option", { attrs: { value: "4" } }, [
-                              _vm._v('Palote "|"')
+                              _vm._v(_vm._s(_vm.trans.stick) + ' "|"')
                             ])
                           ]
                         )
@@ -67707,7 +67879,7 @@ var render = function() {
                   },
                   [
                     _c("div", { staticClass: "form-group row" }, [
-                      _vm._m(9),
+                      _vm._m(1),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-sm-8" }, [
                         _c(
@@ -67726,7 +67898,7 @@ var render = function() {
                               multiple: "",
                               "data-max-options": "1",
                               "data-live-search": "true",
-                              title: "Seleccionar Planilla"
+                              title: _vm.trans.select_spreadsheet
                             },
                             on: {
                               change: function($event) {
@@ -67769,26 +67941,6 @@ var render = function() {
   ])
 }
 var staticRenderFns = [
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "form-group" }, [
-      _c("label", { attrs: { for: "exampleInputEmail1" } }, [
-        _vm._v("Tipos de Servicio de Muestra:")
-      ])
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "form-group mt-3" }, [
-      _c("label", { attrs: { for: "exampleInputEmail1" } }, [
-        _vm._v("Formato:")
-      ])
-    ])
-  },
   function() {
     var _vm = this
     var _h = _vm.$createElement
@@ -67873,76 +68025,6 @@ var staticRenderFns = [
           )
         ])
       ]
-    )
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "col-6" }, [
-      _c("p", { staticClass: "text-center" }, [_c("b", [_vm._v("Planilla")])])
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "col-6" }, [
-      _c("p", { staticClass: "text-center" }, [
-        _c("b", [_vm._v("Nombre de Hoja")])
-      ])
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "label",
-      {
-        staticClass: "col-sm-4 col-form-label col-form-label-sm",
-        attrs: { for: "colFormLabelSm" }
-      },
-      [_c("b", [_vm._v("Planilla: ")])]
-    )
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "label",
-      {
-        staticClass: "col-sm-4 col-form-label col-form-label-sm",
-        attrs: { for: "colFormLabelSm" }
-      },
-      [_c("b", [_vm._v("Separación de celdas: ")])]
-    )
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "label",
-      {
-        staticClass: "col-sm-4 col-form-label col-form-label-sm",
-        attrs: { for: "colFormLabelSm" }
-      },
-      [_c("b", [_vm._v("Planilla: ")])]
-    )
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "label",
-      {
-        staticClass: "col-sm-4 col-form-label col-form-label-sm",
-        attrs: { for: "colFormLabelSm" }
-      },
-      [_c("b", [_vm._v("Separación de celdas: ")])]
     )
   },
   function() {
@@ -68034,7 +68116,9 @@ var render = function() {
         _c("div", { staticClass: "card-body" }, [
           _c("div", { staticClass: "form-group row" }, [
             _c("div", { staticClass: "col-6" }, [
-              _vm._m(0),
+              _c("label", { staticClass: "col-sm-12 col-form-label" }, [
+                _c("b", [_vm._v(_vm._s(_vm.trans.report))])
+              ]),
               _vm._v(" "),
               _c("div", { staticClass: "col-sm-12" }, [
                 _c(
@@ -68049,7 +68133,7 @@ var render = function() {
                       }
                     ],
                     staticClass: "selectpicker",
-                    attrs: { title: "Seleccionar Reporte" },
+                    attrs: { title: _vm.trans.select_report },
                     on: {
                       change: function($event) {
                         var $$selectedVal = Array.prototype.filter
@@ -68079,7 +68163,13 @@ var render = function() {
             ])
           ]),
           _vm._v(" "),
-          _vm._m(1),
+          _c("div", { staticClass: "row" }, [
+            _c("div", { staticClass: "col-12" }, [
+              _c("div", { staticClass: "col-12" }, [
+                _c("b", [_vm._v(_vm._s(_vm.trans.filter) + ":")])
+              ])
+            ])
+          ]),
           _vm._v(" "),
           _c("div", { staticClass: "form-group row" }, [
             _c("div", { staticClass: "col-8" }, [
@@ -68098,7 +68188,7 @@ var render = function() {
                     staticClass: "selectpicker",
                     attrs: {
                       "data-live-search": "true",
-                      title: "Matriz",
+                      title: _vm.trans.matriz,
                       multiple: "",
                       "data-size": "6",
                       "data-actions-box": "true"
@@ -68173,19 +68263,19 @@ var render = function() {
                   },
                   [
                     _c("option", { attrs: { value: "1" } }, [
-                      _vm._v("Num. Proceso")
+                      _vm._v(_vm._s(_vm.trans.num_process))
                     ]),
                     _vm._v(" "),
                     _c("option", { attrs: { value: "2" } }, [
-                      _vm._v("Num. Grupo")
+                      _vm._v(_vm._s(_vm.trans.num_grupo))
                     ]),
                     _vm._v(" "),
                     _c("option", { attrs: { value: "3" } }, [
-                      _vm._v("Num. Muestra")
+                      _vm._v(_vm._s(_vm.trans.num_muestra))
                     ]),
                     _vm._v(" "),
                     _c("option", { attrs: { value: "4" } }, [
-                      _vm._v("Fecha de Muestreo")
+                      _vm._v(_vm._s(_vm.trans.sampling_date))
                     ])
                   ]
                 )
@@ -68223,7 +68313,7 @@ var render = function() {
                             staticClass: "form-text text-muted",
                             attrs: { id: "emailHelp" }
                           },
-                          [_vm._v("N. Proceso")]
+                          [_vm._v(_vm._s(_vm.trans.num_process))]
                         )
                       ]),
                       _vm._v(" "),
@@ -68260,7 +68350,7 @@ var render = function() {
                             staticClass: "form-text text-muted",
                             attrs: { id: "emailHelp" }
                           },
-                          [_vm._v("Año")]
+                          [_vm._v(_vm._s(_vm.trans.year))]
                         )
                       ])
                     ])
@@ -68297,7 +68387,7 @@ var render = function() {
                             staticClass: "form-text text-muted",
                             attrs: { id: "emailHelp" }
                           },
-                          [_vm._v("N. Grupo")]
+                          [_vm._v(_vm._s(_vm.trans.num_grupo))]
                         )
                       ]),
                       _vm._v(" "),
@@ -68334,7 +68424,7 @@ var render = function() {
                             staticClass: "form-text text-muted",
                             attrs: { id: "emailHelp" }
                           },
-                          [_vm._v("Año")]
+                          [_vm._v(_vm._s(_vm.trans.year))]
                         )
                       ])
                     ])
@@ -68371,7 +68461,7 @@ var render = function() {
                             staticClass: "form-text text-muted",
                             attrs: { id: "emailHelp" }
                           },
-                          [_vm._v("Codigo de Barra muestra")]
+                          [_vm._v(_vm._s(_vm.trans.sample_bar_code))]
                         )
                       ])
                     ])
@@ -68417,7 +68507,11 @@ var render = function() {
                               staticClass: "form-text text-muted",
                               attrs: { id: "emailHelp" }
                             },
-                            [_vm._v("Desde (Ej. 2020-01-01)")]
+                            [
+                              _vm._v(
+                                _vm._s(_vm.trans.from) + " (Ej. 2020-01-01)"
+                              )
+                            ]
                           )
                         ]),
                         _vm._v(" "),
@@ -68454,7 +68548,7 @@ var render = function() {
                               staticClass: "form-text text-muted",
                               attrs: { id: "emailHelp" }
                             },
-                            [_vm._v("Hasta (Ej. 2020-02-29)")]
+                            [_vm._v(_vm._s(_vm.trans.to) + " (Ej. 2020-02-29)")]
                           )
                         ])
                       ]
@@ -68495,7 +68589,9 @@ var render = function() {
                         )
                       : _vm._e(),
                     _vm._v(
-                      "\n                          Generar\n                      "
+                      "\n                          " +
+                        _vm._s(_vm.trans.generate) +
+                        "\n                      "
                     )
                   ]
                 )
@@ -68509,7 +68605,7 @@ var render = function() {
     _c("div", { staticClass: "col-5" }, [
       _c("div", { staticClass: "card box-primary" }, [
         _c("div", { staticClass: "card-body" }, [
-          _vm._m(2),
+          _c("p", [_c("b", [_vm._v(_vm._s(_vm.trans.download))])]),
           _vm._v(" "),
           _c(
             "button",
@@ -68635,32 +68731,7 @@ var render = function() {
     ])
   ])
 }
-var staticRenderFns = [
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("label", { staticClass: "col-sm-12 col-form-label" }, [
-      _c("b", [_vm._v("Reporte")])
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "row" }, [
-      _c("div", { staticClass: "col-12" }, [
-        _c("div", { staticClass: "col-12" }, [_c("b", [_vm._v("Filtros:")])])
-      ])
-    ])
-  },
-  function() {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("p", [_c("b", [_vm._v("Descargar")])])
-  }
-]
+var staticRenderFns = []
 render._withStripped = true
 
 
@@ -82966,14 +83037,15 @@ window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 /*!***********************************************************!*\
   !*** ./resources/js/components/CrearReporteComponent.vue ***!
   \***********************************************************/
-/*! exports provided: default */
+/*! no static exports found */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _CrearReporteComponent_vue_vue_type_template_id_07b5d3d0___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CrearReporteComponent.vue?vue&type=template&id=07b5d3d0& */ "./resources/js/components/CrearReporteComponent.vue?vue&type=template&id=07b5d3d0&");
 /* harmony import */ var _CrearReporteComponent_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CrearReporteComponent.vue?vue&type=script&lang=js& */ "./resources/js/components/CrearReporteComponent.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _CrearReporteComponent_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _CrearReporteComponent_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
 
 
 
@@ -83003,7 +83075,7 @@ component.options.__file = "resources/js/components/CrearReporteComponent.vue"
 /*!************************************************************************************!*\
   !*** ./resources/js/components/CrearReporteComponent.vue?vue&type=script&lang=js& ***!
   \************************************************************************************/
-/*! exports provided: default */
+/*! no static exports found */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -83379,8 +83451,8 @@ __webpack_require__.r(__webpack_exports__);
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! E:\xampp\htdocs\generador_edd\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! E:\xampp\htdocs\generador_edd\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\generador_edd\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\generador_edd\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

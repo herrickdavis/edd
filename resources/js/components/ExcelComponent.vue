@@ -11,6 +11,7 @@ import jexcel from "jexcel"; // eslint-disable-line no-unused-vars
 
 export default {
   name : 'excel',
+  props: ['trans'],
   data : function() {
     return {
       info : null,
@@ -27,12 +28,12 @@ export default {
             renameThisColumn : 'Renombrar esta columna',
             orderAscending : 'Ordenar Ascedentemente',
             orderDescending : 'Ordenar Descendentemente',
-            insertANewRowAfter : 'Insertar una nueva fila despues',
-            insertANewRowBefore : 'Insertar una nueva fila antes',
-            deleteSelectedRows : 'Eliminar filas seleccionadas',
-            mergeCells : 'Unir Celdas',
-            removeMergeCells : 'Desunir Celdas'
-
+            insertANewRowAfter : this.trans.insert_new_row_after,
+            insertANewRowBefore : this.trans.insert_new_row_before,
+            deleteSelectedRows : this.trans.delete_row_selected,
+            mergeCells : this.trans.merge_cells,
+            removeMergeCells : this.trans.unmerge_cells,
+            conditionals: this.trans.conditionals
           },
           rowResize : true,
           minDimensions:[this.$store.state.num_columnas,this.$store.state.num_filas],
@@ -208,7 +209,7 @@ export default {
             items.push({ type:'line' });
             let vm = this
             items.push({
-              title: "Condicionales",
+              title: obj.options.text.conditionals,
               onclick: function () {
                   var Rows = obj.getSelectedRows()[0].dataset.y
                   var Cols = obj.getSelectedColumns()[0]

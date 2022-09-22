@@ -8,13 +8,13 @@
         <div class="col h-100" style="overflow-y: scroll;position: absolute">
           <ul>
             <li v-on:dragstart="dragStart" v-on:dragover="allowDrop" v-on:drag="dragging" draggable="true" 
-              v-for="informacion in this.$store.state.informaciones" :data-id-parametro="informacion.id" :data-categoria="informacion.categoria" :data-nombre-tabla="informacion.nombre_tabla" :data-nombre="informacion.nombre">@{{informacion.nombre}}</li}>
+              v-for="informacion in this.$store.state.informaciones" :data-id-parametro="informacion.id" :data-categoria="informacion.categoria" :data-nombre-tabla="informacion.nombre_tabla" :data-nombre="informacion.nombre">@{{informacion.nombre}}</li>
           </ul>
         </div>
       </div>
     </div>
     <div class="col-12">
-      <excel v-show="this.$store.state.mostrar_planilla"></excel>
+      <excel :trans="{{json_encode((trans('messages')))}}" v-show="this.$store.state.mostrar_planilla"></excel>
     </div>
     <div class="col-12">
       <equivalente v-show="this.$store.state.mostrar_equivalente"></equivalente>
@@ -29,7 +29,7 @@
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Orientación de la Planilla</h5>
+        <h5 class="modal-title" id="exampleModalLabel">{{trans('messages.spreadsheet_orientation')}}</h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -38,19 +38,19 @@
         <div class="form-check">
           <input class="form-check-input" v-model="ori" type="radio" name="exampleRadios" id="exampleRadios1" value="V" checked>
           <label class="form-check-label" for="exampleRadios1">
-            Vertical
+            {{trans('messages.vertical')}}
           </label>
         </div>
         <div class="form-check">
           <input class="form-check-input" v-model="ori" type="radio" name="exampleRadios" id="exampleRadios2" value="H">
           <label class="form-check-label" for="exampleRadios2">
-            Horizontal
+          {{trans('messages.horizontal')}}
           </label>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
-        <button type="button" class="btn btn-success" @click="setOrientacion">Aceptar</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">{{trans('messages.close')}}</button>
+        <button type="button" class="btn btn-success" @click="setOrientacion">{{trans('messages.accept')}}</button>
       </div>
     </div>
   </div>
@@ -60,7 +60,7 @@
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Condicionales</h5>
+        <h5 class="modal-title" id="exampleModalLabel">{{trans('messages.conditionals')}}</h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
@@ -71,43 +71,43 @@
         <table>
           <thead>
             <tr class="text-center">
-              <th class="pb-2">Información 1</th>
-              <th class="pb-2">Regla1</th>
-              <th class="pb-2">Campo 1</th>
-              <th class="pb-2">Información 2</th>
-              <th class="pb-2">Regla 2</th>
-              <th class="pb-2">Campo 2</th>              
+              <th class="pb-2">{{trans('messages.information_1')}}</th>
+              <th class="pb-2">{{trans('messages.rule_1')}}</th>
+              <th class="pb-2">{{trans('messages.field_1')}}</th>
+              <th class="pb-2">{{trans('messages.information_2')}}</th>
+              <th class="pb-2">{{trans('messages.rule_2')}}</th>
+              <th class="pb-2">{{trans('messages.field_1')}}</th>
             </tr>
           </thead>
           <tbody id="filas-simple">
             <?php for ($abc=1;$abc<=50;$abc++): ?>
             <tr class="<?php echo ($abc > 4) ? "d-none":""?>" id="fila<?= $abc ?>" ref="fila<?= $abc ?>">
               <th>
-                <select class="selectpicker" data-live-search="true" title="Seleccionar" ref="i1_<?=$abc?>" multiple data-max-options="1">
+                <select class="selectpicker" data-live-search="true" title="{{trans('messages.select')}}" ref="i1_<?=$abc?>" multiple data-max-options="1">
                   <option name="regla1" v-for="informacion in informaciones" :key="informacion.id" :value="informacion.id">@{{informacion.nombre}}</option>
                 </select>
               </th>
               <th>
-                <select class="selectpicker" id="regla1" title="Seleccionar" ref="r1_<?=$abc?>" multiple data-max-options="1">
+                <select class="selectpicker" id="regla1" title="{{trans('messages.select')}}" ref="r1_<?=$abc?>" multiple data-max-options="1">
                   <option v-for="regla in this.$store.state.reglas" :key="regla.regla_id" :value="regla.regla_id">@{{regla.nombre_regla}}</option>
                 </select>
               </th>
               <th><input class="form-control" ref="c1_<?=$abc?>"></th>
               <th>
-                <select class="selectpicker" data-live-search="true" title="Seleccionar" ref="i2_<?=$abc?>" multiple data-max-options="1">
+                <select class="selectpicker" data-live-search="true" title="{{trans('messages.select')}}" ref="i2_<?=$abc?>" multiple data-max-options="1">
                   <option name="regla2" v-for="informacion in this.$store.state.informaciones" :key="informacion.id" :value="informacion.id">@{{informacion.nombre}}</option>
                 </select>
               </th>
               <th>
-                <select class="selectpicker" id="regla2" ref="r2_<?=$abc?>" title="Seleccionar" multiple data-max-options="1">
-                    <option value="1">Reemplazar por</option>
-                    <option value="2">Al inicio</option>
-                    <option value="3">Al final</option>
-                    <option value="4">Posicion</option>
-                    <option value="5">Inicio</option>
-                    <option value="6">Final</option>
-                    <option value="7">Columna</option>
-                    <option value="8">Multiplicar por</option>
+                <select class="selectpicker" id="regla2" ref="r2_<?=$abc?>" title="{{trans('messages.select')}}" multiple data-max-options="1">
+                    <option value="1">{{trans('messages.replace_by')}}</option>
+                    <option value="2">{{trans('messages.at_beginning')}}</option>
+                    <option value="3">{{trans('messages.the_end')}}</option>
+                    <option value="4">{{trans('messages.position')}}</option>
+                    <option value="5">{{trans('messages.start')}}</option>
+                    <option value="6">{{trans('messages.final')}}</option>
+                    <option value="7">{{trans('messages.column')}}</option>
+                    <option value="8">{{trans('messages.multiply_by')}}</option>
                   </select>
               </th>
               <th><input class="form-control" ref="c2_<?=$abc?>"></th>
@@ -118,8 +118,8 @@
         <div class="text-center my-3 h4" id="addSimple" @click="masfilas"><i class="fas fa-plus-circle"></i></div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
-        <button type="button" class="btn btn-success" @click="almacenar" id="btn-simple">Aceptar</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">{{trans('messages.close')}}</button>
+        <button type="button" class="btn btn-success" @click="almacenar" id="btn-simple">{{trans('messages.accept')}}</button>
       </div>
     </div>
   </div>
@@ -129,37 +129,37 @@
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLabel">Equivalente</h5>
+        <h5 class="modal-title" id="exampleModalLabel">{{trans('messages.equivalent')}}</h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label for="exampleInputEmail1">Pais</label>
-          <select v-model="id_pais" class="selectpicker" data-live-search="true" multiple data-max-options="1" title="Seleccione País">
+          <label for="exampleInputEmail1">{{trans('messages.country')}}</label>
+          <select v-model="id_pais" class="selectpicker" data-live-search="true" multiple data-max-options="1" title="{{trans('messages.select_contry')}}">
             <option v-for="pais in paises" :key="pais.CDAMOSTRA" :value="pais.CDPAIS">@{{pais.NMPAIS}}</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="exampleInputEmail1">Empresa</label>
-          <input @keyup.enter="getempresa" v-model="buscaempresa" id="empresasss" type="text" class="form-control mb-2" autocomplete="off" placeholder="Buscar Empresa">
-          <select v-model="id_empresa" class="form-control" data-live-search="true" multiple placeholder="Seleccionar Empresa">
+          <label for="exampleInputEmail1">{{trans('messages.client')}}</label>
+          <input @keyup.enter="getempresa" v-model="buscaempresa" id="empresasss" type="text" class="form-control mb-2" autocomplete="off" placeholder="{{trans('messages.select_client')}}">
+          <select v-model="id_empresa" class="form-control" data-live-search="true" multiple placeholder="{{trans('messages.select_client')}}">
             <option v-for="empresa in empresas" :key="empresa.IDAUXEMPRESA" :value="empresa.IDAUXEMPRESA">@{{empresa.NMFANTASIA}}</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="exampleInputEmail1">Información</label>
+          <label for="exampleInputEmail1">{{trans('messages.information')}}</label>
           <select class="selectpicker" v-model="tipo_equivalente">
-            <option value="1">Variable de Salida</option>
-            <option value="2">Metodo</option>
+            <option value="1">{{trans('messages.output_variable')}}</option>
+            <option value="2">{{trans('messages.method')}}</option>
           </select>
-          <small class="form-text text-muted">Seleccione la información que desea generar su equivalencia</small>
+          <small class="form-text text-muted">{{trans('messages.select_the_information_you_want_to_generate_your_equivalence')}}</small>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
-        <button type="button" class="btn btn-success" @click="get_equivalentes">Aceptar</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">{{trans('messages.close')}}</button>
+        <button type="button" class="btn btn-success" @click="get_equivalentes">{{trans('messages.accept')}}</button>
       </div>
     </div>
   </div>

@@ -27,6 +27,7 @@ class GetDataEmpresaController extends Controller
     public function store(Request $request)
     {
         $id_pais = $request->id_pais;
+
         if(isset($request->empresa)) {
             $nombre_empresa = $request->empresa;
             $empresas = EmpresaLims::select(
@@ -36,7 +37,7 @@ class GetDataEmpresaController extends Controller
                 ->where('CDPAIS',$id_pais)
                 ->where('FLATIVO','S')
                 ->where('NMFANTASIA','like','%'.$nombre_empresa.'%')
-                ->limit(4)
+                ->limit(6)
                 ->get();
         } else {
             $empresas = EmpresaLims::select(['IDAUXEMPRESA','NMFANTASIA'])->where('CDPAIS',$id_pais)->where('FLATIVO','S')->get();

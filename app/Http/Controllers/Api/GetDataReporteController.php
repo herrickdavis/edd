@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Reportes;
+use App\EmpresaLims;
 
 class GetDataReporteController extends Controller
 {
@@ -33,6 +34,13 @@ class GetDataReporteController extends Controller
                         ->leftJoin('reporte_planillas as rp', 'rp.id_reporte', '=', 'Reportes.id')
                         ->where('Reportes.id', $request->id_reporte)
                         ->get();
+                        
+            $clientes = EmpresaLims::select(['IDAUXEMPRESA','NMFANTASIA'])->whereIn('IDAUXEMPRESA',explode(",",$reportes[0]['id_cliente']))->distinct()->get();
+            $array_cliente = [];
+            foreach($clientes as $cliente) {
+                $array_cliente[$cliente->IDAUXEMPRESA] = $cliente->NMFANTASIA;
+            }
+            $reportes[0]->id_cliente = $array_cliente;
         } else {
             $reportes = Reportes::select(['id','nombre_reporte'])->get();
         }

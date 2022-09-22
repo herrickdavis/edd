@@ -5,9 +5,9 @@
             <div class="card-body">                        
                 <div class="form-group row">
                     <div class="col-6">
-                        <label class="col-sm-12 col-form-label"><b>Reporte</b></label>
+                        <label class="col-sm-12 col-form-label"><b>{{trans.report}}</b></label>
                         <div class="col-sm-12">
-                          <select class="selectpicker" v-model="id_reporte" title="Seleccionar Reporte">
+                          <select class="selectpicker" v-model="id_reporte" :title="trans.select_report">
                             <option v-for="reporte in reportes" :key="reporte.id" :value="reporte.id">{{reporte.nombre_reporte}}</option>
                           </select>
                         </div>
@@ -16,14 +16,14 @@
                 <div class="row">
                     <div class="col-12">
                         <div class="col-12">
-                            <b>Filtros:</b>
+                            <b>{{trans.filter}}:</b>
                         </div>                                
                     </div>
                 </div>
                 <div class="form-group row">
                     <div class="col-8">
                         <div class="col-sm-12">
-                          <select class="selectpicker" v-model="id_filtro_matriz" data-live-search="true" title="Matriz" multiple data-size="6" data-actions-box="true">
+                          <select class="selectpicker" v-model="id_filtro_matriz" data-live-search="true" :title="trans.matriz" multiple data-size="6" data-actions-box="true">
                             <option v-for="matriz in matrices" :key="matriz.CDMATRIZ" :value="matriz.CDMATRIZ">{{matriz.NMMATRIZ}}</option>
                           </select>
                         </div>
@@ -32,10 +32,10 @@
                 <div class="row" style="padding-left:15px">
                   <div class="col-4">
                     <select class="form-control selectpicker" @change="limpio_filtro" v-model="tipo_filtro">
-                        <option value="1">Num. Proceso</option>
-                        <option value="2">Num. Grupo</option>
-                        <option value="3">Num. Muestra</option>
-                        <option value="4">Fecha de Muestreo</option>
+                        <option value="1">{{trans.num_process}}</option>
+                        <option value="2">{{trans.num_grupo}}</option>
+                        <option value="3">{{trans.num_muestra}}</option>
+                        <option value="4">{{trans.sampling_date}}</option>
                     </select>
                   </div>
                   <!-- numero de proceso -->
@@ -43,11 +43,11 @@
                     <div class="row">
                       <div class="col-6">
                         <input class="form-control" type="text" id="num_grupo" v-model="num_proceso">
-                        <small id="emailHelp" class="form-text text-muted">N. Proceso</small>
+                        <small id="emailHelp" class="form-text text-muted">{{trans.num_process}}</small>
                       </div>
                       <div class="col-6">
                         <input class="form-control" type="text" id="num_anho" value="2020" v-model="num_anho">
-                        <small id="emailHelp" class="form-text text-muted">Año</small>
+                        <small id="emailHelp" class="form-text text-muted">{{trans.year}}</small>
                       </div>
                     </div>
                   </div>
@@ -57,11 +57,11 @@
                     <div class="row">
                       <div class="col-6">
                         <input class="form-control" type="text" id="num_grupo" v-model="num_grupo">
-                        <small id="emailHelp" class="form-text text-muted">N. Grupo</small>
+                        <small id="emailHelp" class="form-text text-muted">{{trans.num_grupo}}</small>
                       </div>
                       <div class="col-6">
                         <input class="form-control" type="text" id="num_anho" value="2020" v-model="num_anho">
-                        <small id="emailHelp" class="form-text text-muted">Año</small>
+                        <small id="emailHelp" class="form-text text-muted">{{trans.year}}</small>
                       </div>
                     </div>
                   </div>
@@ -71,7 +71,7 @@
                     <div class="row">
                       <div class="col-8">
                         <input class="form-control" type="text" id="num_grupo" v-model="num_muestra">
-                        <small id="emailHelp" class="form-text text-muted">Codigo de Barra muestra</small>
+                        <small id="emailHelp" class="form-text text-muted">{{trans.sample_bar_code}}</small>
                       </div>
                     </div>
                   </div>
@@ -81,11 +81,11 @@
                       <div class="input-daterange row" id="datepicker">
                           <div class="col-6">
                               <input class="form-control" type="text" id="fecha_desde" v-model="fecha_desde" name="start">
-                              <small id="emailHelp" class="form-text text-muted">Desde (Ej. 2020-01-01)</small>
+                              <small id="emailHelp" class="form-text text-muted">{{trans.from}} (Ej. 2020-01-01)</small>
                           </div>
                           <div class="col-6">
                               <input class="form-control" type="text" id="fecha_hasta" v-model="fecha_hasta" name="end">
-                              <small id="emailHelp" class="form-text text-muted">Hasta (Ej. 2020-02-29)</small>
+                              <small id="emailHelp" class="form-text text-muted">{{trans.to}} (Ej. 2020-02-29)</small>
                           </div>
                       </div>                                
                   </div>                            
@@ -96,7 +96,7 @@
                             <div v-if="cargando" class="spinner-border spinner-border-sm text-light" role="status">
                                 <span class="sr-only">Loading...</span>
                             </div>
-                            Generar
+                            {{trans.generate}}
                         </button>
                     </div>
                 </div>                        
@@ -106,7 +106,7 @@
     <div class="col-5">                
         <div class="card box-primary">              
             <div class="card-body">
-                <p><b>Descargar</b></p>
+                <p><b>{{trans.download}}</b></p>
                 <button class="btn btn-success" @click="descargar('xlsx')" v-bind:disabled="!xls">
                   <div v-if="descargando" class="spinner-border spinner-border-sm" role="status">
                     <span class="sr-only">Loading...</span>
@@ -143,6 +143,7 @@
 <script>
   export default {
     name : 'reporte',
+    props: ['trans'],
     data : function() {
       return {
         xls: false,

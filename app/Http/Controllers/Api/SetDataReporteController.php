@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Reportes;
 use App\ReportePlanillas;
+use Illuminate\Support\Facades\DB;
 
 class SetDataReporteController extends Controller
 {
@@ -32,7 +33,6 @@ class SetDataReporteController extends Controller
             $id_reporte = $request->id_reporte[0];
             $formato = $request->formato;
             $separacion = $request->separacion;
-
             $nombre_reporte = $request->nombre_reporte;
             $id_cliente = implode(',', $request->id_cliente);
             $id_usuario_creo = $request->id_usuario_creo;
@@ -48,7 +48,7 @@ class SetDataReporteController extends Controller
                     'id_usuario_modifico' => $id_usuario_modifico,
                     'id_pais' => $id_pais,
                     'configuracion' => json_encode($configuracion),
-                    'activo' => 'S'
+                    'activo' => 'N'
                 ]
             );
 
@@ -93,6 +93,8 @@ class SetDataReporteController extends Controller
                 $id_planilla = $request->planilla_csv;
                 $separacion = $request->separacion_csv;
 
+                //DB::enableQueryLog();
+
                 $reporte_planilla = ReportePlanillas::updateOrCreate(
                     [
                         'id_reporte' => $id_reporte,
@@ -101,10 +103,12 @@ class SetDataReporteController extends Controller
                     ],
                     [
                         'id_planilla' => $id_planilla[0],
-                        'separacion' => $separacion,
+                        'separacion' => intval($request->separacion_csv),
                         'activo' => 'S'
                     ]
                 );
+                //dd(DB::getQueryLog());
+
             } else {
                 $reporte_planilla = ReportePlanillas::where('id_reporte', $id_reporte)
                                                         ->where('formato', 2)
@@ -114,7 +118,7 @@ class SetDataReporteController extends Controller
             if (count($request->planilla_txt) > 0) {
                 $id_planilla = $request->planilla_txt;
                 $separacion = $request->separacion_txt;
-
+                
                 $reporte_planilla = ReportePlanillas::updateOrCreate(
                     [
                         'id_reporte' => $id_reporte,
@@ -123,7 +127,7 @@ class SetDataReporteController extends Controller
                     ],
                     [
                         'id_planilla' => $id_planilla[0],
-                        'separacion' => $separacion
+                        'separacion' => intval($separacion)
                     ]
                 );
             } else {
@@ -156,7 +160,6 @@ class SetDataReporteController extends Controller
             //inserto
             $formato = $request->formato;
             $separacion = $request->separacion;
-
             $nombre_reporte = $request->nombre_reporte;
             $id_cliente = implode(',', $request->id_cliente);
             $id_usuario_creo = $request->id_usuario_creo;
@@ -204,7 +207,6 @@ class SetDataReporteController extends Controller
             if (isset($request->planilla_csv)) {
                 $id_planilla = $request->planilla_csv;
                 $separacion = $request->separacion_csv;
-
                 $reporte_planilla = ReportePlanillas::insert(
                     [
                         'id_reporte' => $id_reporte,

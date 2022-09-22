@@ -5,20 +5,30 @@
         <div class="card">
           <div class="card-body">
             <div class="form-group">
-              <label for="exampleInputEmail1">Nombre Reporte</label>
+              <label for="exampleInputEmail1">{{trans.name_report}}</label>
               <input type="email" v-model="nombre_reporte" class="form-control">
             </div>
             <div class="form-group">
-              <label for="exampleInputPassword1">Pais</label>
-              <select v-model="idPais" @change="getEmpresas" class="selectpicker" title="Seleccion el País" data-live-search="true">
+              <label for="exampleInputPassword1">{{trans.country}}</label>
+              <select v-model="idPais" class="selectpicker" :title="trans.select_contry" data-live-search="true">
                 <option v-for="pais in paises" :key="pais.CDPAIS" :value="pais.CDPAIS">{{pais.NMPAIS}}</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="exampleInputPassword1">Cliente</label>
-              <select v-model="idEmpresa" class="selectpicker" title="Seleccion el cliente" multiple data-actions-box="true" data-live-search="true">
+              <label for="exampleInputPassword1">{{trans.client}}</label>
+              <div v-for="(empresa,i) in empresa_seleccionadas" class="alert alert-primary alert-dismissible fade show p-1 pl-3 mb-1" role="alert">
+                {{empresa.NMFANTASIA}}
+                <button type="button" @click="quitar(empresa,nombre_empresa[i])" class="close p-1" data-dismiss="alert" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <!--<select v-model="idEmpresa" class="selectpicker" title="Seleccion el cliente" multiple data-actions-box="true" data-live-search="true">
                 <option v-for="empresa in empresas" :key="empresa.cdpais" :value="empresa.IDAUXEMPRESA">{{empresa.NMFANTASIA}}</option>
-              </select>
+              </select>-->
+              <input type="text" v-model="searchEmpresa" @keyup="getEmpresas" class="form-control">
+            </div>
+            <div class="list-group">
+              <a v-for="(empresa,i) in empresas" href="#" @click="seleccionar(empresa)" class="list-group-item list-group-item-action p-1 pl-3">{{empresa.NMFANTASIA}}</a>
             </div>
           </div>
         </div>
@@ -27,13 +37,13 @@
         <div class="card">
           <div class="card-body">
             <div class="form-group">
-              <label for="exampleInputEmail1">Tipos de Servicio de Muestra:</label>
+              <label for="exampleInputEmail1">{{trans.samples_service_types}}:</label>
             </div>
             <select v-model="idTipoServicios" class="selectpicker" title="Tipo Servicio" data-live-search="true" multiple data-actions-box="true">
               <option v-for="servicio in tipoServicios" :key="servicio.CDUDAMOSTRA02" :value="servicio.CDUDAMOSTRA02">{{servicio.NMUDAMOSTRA02}}</option>
             </select>
             <div class="form-group mt-3">
-              <label for="exampleInputEmail1">Formato:</label>
+              <label for="exampleInputEmail1">{{trans.format}}:</label>
             </div>
             <ul class="nav nav-tabs" id="myTab" role="tablist" style="margin-bottom:10px">
               <li class="nav-item">
@@ -53,13 +63,13 @@
               <div class="tab-pane fade show active" id="xlsx" role="tabpanel" aria-labelledby="home-tab">
                 <div class="form-group row">
                   <div class="col-6">
-                    <p class="text-center"><b>Planilla</b></p>
+                    <p class="text-center"><b>{{trans.spreadsheet}}</b></p>
                   </div>
                   <div class="col-6">
-                    <p class="text-center"><b>Nombre de Hoja</b></p>
+                    <p class="text-center"><b>{{trans.sheet_name}}</b></p>
                   </div>
                   <div class="col-6">                              
-                    <select class="selectpicker" multiple data-max-options="1" v-model="planilla_xls_1" data-live-search="true" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" v-model="planilla_xls_1" data-live-search="true" :title="trans.select_spreadsheet">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>                  
@@ -69,7 +79,7 @@
                 </div>
                 <div class="form-group row">
                   <div class="col-6">                              
-                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_2" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_2" :title="trans.select_spreadsheet">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>                  
@@ -79,7 +89,7 @@
                 </div>
                 <div class="form-group row">
                   <div class="col-6">                              
-                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_3" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_3" :title="trans.select_spreadsheet">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>                  
@@ -89,7 +99,7 @@
                 </div>
                 <div class="form-group row">
                   <div class="col-6">                              
-                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_4" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_4" :title="trans.select_spreadsheet">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>                  
@@ -100,40 +110,40 @@
               </div>
               <div class="tab-pane fade" id="csv" role="tabpanel" aria-labelledby="profile-tab">
                 <div class="form-group row">                                                                                    
-                  <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>Planilla: </b></label>
+                  <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>{{trans.spreadsheet}}: </b></label>
                   <div class="col-sm-8">
-                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_csv" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_csv" :title="trans.select_spreadsheet">
                         <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>
                 </div>
                 <div class="form-group row">                                                                                    
-                  <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>Separación de celdas: </b></label>
+                  <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>{{trans.cell_separation}}: </b></label>
                   <div class="col-sm-8">
                     <select class="custom-select" v-model="separacion_csv">
-                      <option value="1">Coma ","</option>
-                      <option value="2">Punto y Coma ";"</option>
+                      <option value="1">{{trans.comma}} ","</option>
+                      <option value="2">{{trans.semicolon}} ";"</option>
                     </select>
                   </div>
                 </div>
               </div>
               <div class="tab-pane fade" id="txt" role="tabpanel" aria-labelledby="contact-tab">
                 <div class="form-group row">                                                                                    
-                  <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>Planilla: </b></label>
+                  <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>{{trans.spreadsheet}}: </b></label>
                   <div class="col-sm-8">
-                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_txt" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_txt" :title="trans.select_spreadsheet">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>
                 </div>
                 <div class="form-group row">                                                                                    
-                  <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>Separación de celdas: </b></label>
+                  <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>{{trans.cell_separation}}: </b></label>
                   <div class="col-sm-8">
                     <select class="selectpicker" v-model="separacion_txt">
-                      <option value="1">Comar ","</option>
-                      <option value="2">Punto y Coma ";"</option>
-                      <option value="3">TAB</option>
-                      <option value="4">Palote "|"</option>
+                      <option value="1">{{trans.comma}} ","</option>
+                      <option value="2">{{trans.semicolon}} ";"</option>
+                      <option value="3">{{trans.tab}}</option>
+                      <option value="4">{{trans.stick}} "|"</option>
                     </select>
                   </div>
                 </div>
@@ -142,7 +152,7 @@
                 <div class="form-group row">                                                                                    
                   <label for="colFormLabelSm" class="col-sm-4 col-form-label col-form-label-sm"><b>Planilla: </b></label>
                   <div class="col-sm-8">
-                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xml" title="Seleccionar Planilla">
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xml" :title="trans.select_spreadsheet">
                       <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
                     </select>
                   </div>
@@ -159,13 +169,17 @@
 <script>
   export default {
     name : 'reporte',
+    props: ['trans'],
     data : function() {
       return {
         paises: null,
         idPais: null,
         empresas: null,
         planillas: null,
+        empresa_seleccionadas: [],
         idEmpresa: [],
+        nombre_empresa: [],
+        searchEmpresa: null,
         tipoServicios: null,
         idTipoServicios: [0],
         nombre_reporte: null,
@@ -231,6 +245,33 @@
       
     },
     methods: {
+      seleccionar(empresa) {
+        this.empresa_seleccionadas.push(empresa)
+        this.idEmpresa.push(empresa.IDAUXEMPRESA)
+        /*if (this.idEmpresa.includes(empresa.IDAUXEMPRESA)) {
+
+        } else {
+          this.idEmpresa.push(empresa.IDAUXEMPRESA)
+          this.nombre_empresa.push(empresa.NMFANTASIA)
+          this.empresa_seleccionadas.push(empresa)
+        } */       
+      },
+      quitar(empresa,nombre) {
+        //console.log(this.nombre_empresa)
+        //console.log(i)        
+        //this.nombre_empresa = this.nombre_empresa.splice(i,1)
+        //this.idEmpresa = this.idEmpresa.splice(i,1)
+
+        //var myArray = [{id:1, name:'Morty'},{id:2, name:'Rick'},{id:3, name:'Anna'}];
+        this.$nextTick(() => {
+          this.empresa_seleccionadas = this.empresa_seleccionadas.filter((item) => item.NMFANTASIA !== nombre);
+          this.idEmpresa = this.idEmpresa.filter((item) => item !== empresa.IDAUXEMPRESA);
+          this.nombre_empresa = this.nombre_empresa.filter((item) => item !== nombre);
+          console.log(this.idEmpresa)
+          console.log(this.nombre_empresa)
+        });
+        
+      },
       guardar(id_reporte) {
         let vm = this
         axios.post('api/SetDataReporte', {
@@ -256,7 +297,7 @@
           planilla_xml: vm.planilla_xml
         })
         .then(function (response) {
-          vm.empresas = response.data
+          vm.empresas = []
           vm.$nextTick(() => {
             $('.selectpicker').selectpicker('refresh')
             $("#seguardoReporte").modal("show")
@@ -279,6 +320,8 @@
         vm.planilla_csv = []
         vm.planilla_txt = []
         vm.planilla_xml = []
+        vm.empresa_seleccionadas = []
+        vm.idEmpresa = []
         console.log(id_reporte)
         axios.post('api/GetDataReporte', {
           id_reporte: id_reporte
@@ -302,7 +345,14 @@
             }
             
             let empresa_string = data_reporte[i].id_cliente
-            vm.idEmpresa = empresa_string.split(",")
+            //vm.idEmpresa = empresa_string.split(",")
+            for(let abc in data_reporte[i].id_cliente) {
+              if (i==0) {
+                vm.empresa_seleccionadas.push({"IDAUXEMPRESA" : data_reporte[i].abc, "NMFANTASIA" : data_reporte[i].id_cliente[abc]})
+                vm.idEmpresa.push(abc)
+              }              
+            }            
+
             vm.nombre_reporte = data_reporte[i].nombre_reporte
             if (idTipoServicios == null) {
               vm.idTipoServicios = [0]
@@ -337,18 +387,25 @@
       },
       getEmpresas() {
         let vm = this
-        axios.post('api/GetDataEmpresa', {
-          id_pais: this.idPais
-        })
-        .then(function (response) {
-          vm.empresas = response.data
-          vm.$nextTick(() => {
-            $('.selectpicker').selectpicker('refresh')
-          })
-        })
-        .catch(function (error) {
-          console.error(error)
-        });
+        if(this.searchEmpresa != null && this.searchEmpresa.length < 4) {
+          console.log(this.searchEmpresa.length)
+        } else {
+          if (this.searchEmpresa != null) {
+            axios.post('api/GetDataEmpresa', {
+              id_pais: this.idPais,
+              empresa: this.searchEmpresa
+            })
+            .then(function (response) {
+              vm.empresas = response.data
+              vm.$nextTick(() => {
+                $('.selectpicker').selectpicker('refresh')
+              })
+            })
+            .catch(function (error) {
+              console.error(error)
+            });
+          }
+        }
       }
       
     }
