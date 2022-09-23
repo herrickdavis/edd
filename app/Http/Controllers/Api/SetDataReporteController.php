@@ -93,8 +93,6 @@ class SetDataReporteController extends Controller
                 $id_planilla = $request->planilla_csv;
                 $separacion = $request->separacion_csv;
 
-                //DB::enableQueryLog();
-
                 $reporte_planilla = ReportePlanillas::updateOrCreate(
                     [
                         'id_reporte' => $id_reporte,
@@ -107,7 +105,6 @@ class SetDataReporteController extends Controller
                         'activo' => 'S'
                     ]
                 );
-                //dd(DB::getQueryLog());
 
             } else {
                 $reporte_planilla = ReportePlanillas::where('id_reporte', $id_reporte)
@@ -164,7 +161,8 @@ class SetDataReporteController extends Controller
             $id_cliente = implode(',', $request->id_cliente);
             $id_usuario_creo = $request->id_usuario_creo;
             $id_usuario_modifico = $request->id_usuario_modifico;
-            $id_pais = $request->id_pais;
+            $id_pais = $request->id_pais;            
+            $configuracion['id_tipo_servicios'] = $request->idTipoServicios;
 
             $id_reporte = Reportes::insertGetId(
                 [
@@ -173,7 +171,8 @@ class SetDataReporteController extends Controller
                     'id_usuario_creo' => $id_usuario_creo,
                     'id_usuario_modifico' => $id_usuario_modifico,
                     'id_pais' => $id_pais,
-                    'activo' => 'S'
+                    'configuracion' => json_encode($configuracion),
+                    'activo' => 'N'
                 ]
             );
 
@@ -191,40 +190,42 @@ class SetDataReporteController extends Controller
                     if (isset(${'planilla_xls_'.$i})) {
                         $id_planilla = ${'planilla_xls_'.$i};
                         $nombre = ${'nombre_xls_'.$i};
-                        $reporte_planilla = ReportePlanillas::insert(
-                            [
-                                'id_reporte' => $id_reporte,
-                                'id_planilla' => $id_planilla,
-                                'nombre' => $nombre,
-                                'formato' => '1',
-                                'orden' => $i
-                            ]
-                        );
+                        if (count($id_planilla) > 0) {
+                            $reporte_planilla = ReportePlanillas::insert(
+                                [
+                                    'id_reporte' => $id_reporte,
+                                    'id_planilla' => $id_planilla[0],
+                                    'nombre' => $nombre,
+                                    'formato' => '1',
+                                    'orden' => $i
+                                ]
+                            );
+                        }
                     }
                 }
             }
 
-            if (isset($request->planilla_csv)) {
+            if (isset($request->planilla_csv) and count($request->planilla_csv) > 0) {
                 $id_planilla = $request->planilla_csv;
                 $separacion = $request->separacion_csv;
                 $reporte_planilla = ReportePlanillas::insert(
                     [
                         'id_reporte' => $id_reporte,
-                        'id_planilla' => $id_planilla,
+                        'id_planilla' => $id_planilla[0],
                         'formato' => '2',
                         'orden' => 1,
                         'separacion' => $separacion
                     ]
                 );
             }
-            if (isset($request->planilla_txt)) {
+            if (isset($request->planilla_txt) and count($request->planilla_txt) > 0) {
                 $id_planilla = $request->planilla_txt;
                 $separacion = $request->separacion_txt;
 
                 $reporte_planilla = ReportePlanillas::insert(
                     [
                         'id_reporte' => $id_reporte,
-                        'id_planilla' => $id_planilla,
+                        'id_planilla' => $id_planilla[0],
                         'formato' => '3',
                         'orden' => 1,
                         'separacion' => $separacion
@@ -232,13 +233,13 @@ class SetDataReporteController extends Controller
                 );
             }
 
-            if (isset($request->planilla_xml)) {
+            if (isset($request->planilla_xml) and count($request->planilla_xml) > 0) {
                 $id_planilla = $request->planilla_xml;
 
                 $reporte_planilla = ReportePlanillas::insert(
                     [
                         'id_reporte' => $id_reporte,
-                        'id_planilla' => $id_planilla,
+                        'id_planilla' => $id_planilla[0],
                         'formato' => '4',
                         'orden' => 1
                     ]

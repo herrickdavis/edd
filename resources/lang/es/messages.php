@@ -71,6 +71,7 @@
         'comma' => 'Coma',
         'semicolon' => 'Punto y Coma',
         'tab' => 'TAB',
-        'stick' => 'Palote'      
+        'stick' => 'Palote',
+        'saving' => 'Guardando...'
     ];
 ?>

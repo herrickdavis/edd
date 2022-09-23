@@ -2076,6 +2076,20 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: 'reporte',
   props: ['trans'],
@@ -2175,6 +2189,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     guardar: function guardar(id_reporte) {
       var vm = this;
+      $('#ModalLogin').modal('show');
       axios.post('api/SetDataReporte', {
         id_reporte: id_reporte,
         nombre_reporte: vm.nombre_reporte,
@@ -2199,8 +2214,9 @@ __webpack_require__.r(__webpack_exports__);
       }).then(function (response) {
         vm.empresas = [];
         vm.$nextTick(function () {
-          $('.selectpicker').selectpicker('refresh');
-          $("#seguardoReporte").modal("show");
+          $('.selectpicker').selectpicker('refresh'); //$("#seguardoReporte").modal("show")
+
+          $('#ModalLogin').modal('hide');
         });
       })["catch"](function (error) {
         console.error(error);
@@ -67937,7 +67953,44 @@ var render = function() {
           ])
         ])
       ])
-    ])
+    ]),
+    _vm._v(" "),
+    _c(
+      "div",
+      {
+        staticClass: "modal fade",
+        attrs: {
+          id: "ModalLogin",
+          "aria-hidden": "true",
+          "aria-labelledby": "exampleModalToggleLabel",
+          tabindex: "-1",
+          "data-backdrop": "static",
+          "data-keyboard": "false"
+        }
+      },
+      [
+        _c(
+          "div",
+          { staticClass: "modal-dialog modal-dialog-centered modal-sm" },
+          [
+            _c("div", { staticClass: "modal-content" }, [
+              _c(
+                "div",
+                {
+                  staticClass:
+                    "modal-body d-flex align-items-center justify-content-center"
+                },
+                [
+                  _vm._m(2),
+                  _vm._v(" "),
+                  _c("strong", [_vm._v(" " + _vm._s(_vm.trans.saving))])
+                ]
+              )
+            ])
+          ]
+        )
+      ]
+    )
   ])
 }
 var staticRenderFns = [
@@ -68038,6 +68091,16 @@ var staticRenderFns = [
         attrs: { for: "colFormLabelSm" }
       },
       [_c("b", [_vm._v("Planilla: ")])]
+    )
+  },
+  function() {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "div",
+      { staticClass: "spinner-grow", attrs: { role: "status" } },
+      [_c("span", { staticClass: "sr-only" }, [_vm._v("Loading...")])]
     )
   }
 ]

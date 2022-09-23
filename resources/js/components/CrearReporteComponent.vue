@@ -162,7 +162,21 @@
           </div>
         </div>
       </div>
-    </div>    
+    </div>
+    <!--Modal Cargando-->
+    <div class="modal fade" id="ModalLogin" aria-hidden="true" aria-labelledby="exampleModalToggleLabel" tabindex="-1" data-backdrop="static" data-keyboard="false">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body d-flex align-items-center justify-content-center">
+            <div class="spinner-grow" role="status">
+              <span class="sr-only">Loading...</span>
+            </div>
+            <strong> {{trans.saving}}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- End Modal-->
   </div>
 </template>
 
@@ -274,6 +288,7 @@
       },
       guardar(id_reporte) {
         let vm = this
+        $('#ModalLogin').modal('show')
         axios.post('api/SetDataReporte', {
           id_reporte : id_reporte,
           nombre_reporte: vm.nombre_reporte,
@@ -300,7 +315,8 @@
           vm.empresas = []
           vm.$nextTick(() => {
             $('.selectpicker').selectpicker('refresh')
-            $("#seguardoReporte").modal("show")
+            //$("#seguardoReporte").modal("show")
+            $('#ModalLogin').modal('hide')
           })
         })
         .catch(function (error) {

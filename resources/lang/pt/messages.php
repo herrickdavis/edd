@@ -71,6 +71,7 @@
         'comma' => 'Vírgula',
         'semicolon' => 'Ponto e vírgula',
         'tab' => 'aba',
-        'stick' => 'Grudar'      
+        'stick' => 'Grudar',
+        'saving' => 'Salvando...'
     ];
 ?>
