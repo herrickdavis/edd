@@ -58,12 +58,14 @@ class SetDataReporteController extends Controller
                 $planilla_xls_2 = $request->planilla_xls_2;
                 $planilla_xls_3 = $request->planilla_xls_3;
                 $planilla_xls_4 = $request->planilla_xls_4;
+                $planilla_xls_5 = $request->planilla_xls_5;
                 $nombre_xls_1 = $request->nombre_xls_1;
                 $nombre_xls_2 = $request->nombre_xls_2;
                 $nombre_xls_3 = $request->nombre_xls_3;
                 $nombre_xls_4 = $request->nombre_xls_4;
+                $nombre_xls_5 = $request->nombre_xls_5;
                 
-                for ($i=1;$i<5;$i++) {
+                for ($i=1;$i<6;$i++) {
                     if (isset(${'planilla_xls_'.$i})) {
                         $id_planilla = ${'planilla_xls_'.$i};
                         $nombre = ${'nombre_xls_'.$i};
