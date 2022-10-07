@@ -43,8 +43,16 @@
               <option v-for="servicio in tipoServicios" :key="servicio.CDUDAMOSTRA02" :value="servicio.CDUDAMOSTRA02">{{servicio.NMUDAMOSTRA02}}</option>
             </select>
             <div class="form-group mt-3">
-              <label for="exampleInputEmail1">{{trans.format}}:</label>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" v-model="surrugados" >
+                <label class="form-check-label" for="defaultCheck1">
+                  {{trans.incluir_surrugados}}
+                </label>
+              </div>
             </div>
+            <div class="form-group mt-3">
+              <label for="exampleInputEmail1">{{trans.format}}:</label>
+            </div>            
             <ul class="nav nav-tabs" id="myTab" role="tablist" style="margin-bottom:10px">
               <li class="nav-item">
                 <a class="nav-link active" id="home-tab" data-toggle="tab" href="#xlsx" role="tab" aria-controls="home" aria-selected="true">Excel</a>
@@ -58,7 +66,7 @@
               <li class="nav-item">
                 <a class="nav-link" id="contact-tab" data-toggle="tab" href="#xml" role="tab" aria-controls="contact" aria-selected="false">XML</a>
               </li>
-            </ul>
+            </ul>            
             <div class="tab-content" id="myTabContent">
               <div class="tab-pane fade show active" id="xlsx" role="tabpanel" aria-labelledby="home-tab">
                 <div class="form-group row">
@@ -105,6 +113,16 @@
                   </div>                  
                   <div class="col-6">
                     <input class="form-control" type="text" v-model="nombre_xls_4">
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <div class="col-6">                              
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_5" :title="trans.select_spreadsheet">
+                      <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
+                    </select>
+                  </div>                  
+                  <div class="col-6">
+                    <input class="form-control" type="text" v-model="nombre_xls_5">
                   </div>
                 </div>
               </div>
@@ -203,15 +221,18 @@
         planilla_xls_2 : [],
         planilla_xls_3 : [],
         planilla_xls_4 : [],
+        planilla_xls_5 : [],
         nombre_xls_1: null,
         nombre_xls_2: null,
         nombre_xls_3: null,
         nombre_xls_4: null,
+        nombre_xls_5: null,
         planilla_csv: [],
         separacion_csv: 1,
         planilla_txt: [],
         separacion_txt: 1,
-        planilla_xml: []
+        planilla_xml: [],
+        surrugados: false
       }
     },
     mounted() {
@@ -297,14 +318,17 @@
           id_usuario_modifico : vm.id_usuario_modifico,
           id_pais: vm.idPais,
           idTipoServicios: vm.idTipoServicios,
+          surrugados : vm.surrugados,
           planilla_xls_1 : vm.planilla_xls_1,
           planilla_xls_2 : vm.planilla_xls_2,
           planilla_xls_3 : vm.planilla_xls_3,
           planilla_xls_4 : vm.planilla_xls_4,
+          planilla_xls_5 : vm.planilla_xls_5,
           nombre_xls_1: vm.nombre_xls_1,
           nombre_xls_2: vm.nombre_xls_2,
           nombre_xls_3: vm.nombre_xls_3,
           nombre_xls_4: vm.nombre_xls_4,
+          nombre_xls_5: vm.nombre_xls_5,
           planilla_csv: vm.planilla_csv,
           separacion_csv: vm.separacion_csv,
           planilla_txt: vm.planilla_txt,
@@ -329,10 +353,12 @@
         vm.planilla_xls_2 = []
         vm.planilla_xls_3 = []
         vm.planilla_xls_4 = []
+        vm.planilla_xls_5 = []
         vm.nombre_xls_1 = null
         vm.nombre_xls_2 = null
         vm.nombre_xls_3 = null
         vm.nombre_xls_4 = null
+        vm.nombre_xls_5 = null
         vm.planilla_csv = []
         vm.planilla_txt = []
         vm.planilla_xml = []
@@ -374,6 +400,7 @@
               vm.idTipoServicios = [0]
             } else {
               vm.idTipoServicios = idTipoServicios.id_tipo_servicios
+              vm.surrugados = idTipoServicios.surrugados
             }
             
             console.log(data_reporte[i].nombre_reporte)

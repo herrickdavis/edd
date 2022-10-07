@@ -39,6 +39,7 @@ class SetDataReporteController extends Controller
             $id_usuario_modifico = $request->id_usuario_modifico;
             $id_pais = $request->id_pais;
             $configuracion['id_tipo_servicios'] = $request->idTipoServicios;
+            $configuracion['surrugados'] = $request->surrugados;
             
             $reporte_update = Reportes::where('id', $id_reporte)->update(
                 [

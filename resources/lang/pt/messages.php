@@ -72,6 +72,7 @@
         'semicolon' => 'Ponto e vírgula',
         'tab' => 'aba',
         'stick' => 'Grudar',
-        'saving' => 'Salvando...'
+        'saving' => 'Salvando...',
+        'incluir_surrugados' => 'Incluir Surrugados'
     ];
 ?>
