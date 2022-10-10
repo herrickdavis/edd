@@ -338,6 +338,15 @@ const app = new Vue({
                 vm.cargando_planilla = false
                 var obj = JSON.parse(response.data[0].opciones);
                 console.log(obj)
+                //antes de colocar la informacion borro todo
+                console.log(store.state.opciones)
+                //20 filas  //40 columnas
+                for(let i=0;i<20;i++) {
+                  for(let n=0;n<40;n++) {
+                    store.state.opciones[i][n] = {}
+                  }
+                }
+                
                 //coloco la informacion
                 store.state.tabla.setData(obj.data)
                 var equi = JSON.parse(response.data[0].equivalentes)
