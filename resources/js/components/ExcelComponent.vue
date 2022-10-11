@@ -301,7 +301,7 @@ export default {
       //console.log(this.$store.state.propiedades)
       //aviso que estoy en diseño
       //abor si es vertical o horizontal
-      $("#orientacion").modal('show')
+      //$("#orientacion").modal('show')
       
       this.$store.state.pagina_planilla = true
       var vm = this
