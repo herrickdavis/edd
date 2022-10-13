@@ -59,17 +59,28 @@ class SetDataReporteController extends Controller
                 $planilla_xls_3 = $request->planilla_xls_3;
                 $planilla_xls_4 = $request->planilla_xls_4;
                 $planilla_xls_5 = $request->planilla_xls_5;
+                $planilla_xls_6 = $request->planilla_xls_6;
+                $planilla_xls_7 = $request->planilla_xls_7;
+                $planilla_xls_8 = $request->planilla_xls_8;
+                $planilla_xls_9 = $request->planilla_xls_9;
+                $planilla_xls_10 = $request->planilla_xls_10;
                 $nombre_xls_1 = $request->nombre_xls_1;
                 $nombre_xls_2 = $request->nombre_xls_2;
                 $nombre_xls_3 = $request->nombre_xls_3;
                 $nombre_xls_4 = $request->nombre_xls_4;
                 $nombre_xls_5 = $request->nombre_xls_5;
+                $nombre_xls_6 = $request->nombre_xls_6;
+                $nombre_xls_7 = $request->nombre_xls_7;
+                $nombre_xls_8 = $request->nombre_xls_8;
+                $nombre_xls_9 = $request->nombre_xls_9;
+                $nombre_xls_10 = $request->nombre_xls_10;
                 
-                for ($i=1;$i<6;$i++) {
+                for ($i=1;$i<11;$i++) {
                     if (isset(${'planilla_xls_'.$i})) {
                         $id_planilla = ${'planilla_xls_'.$i};
                         $nombre = ${'nombre_xls_'.$i};
                         if (count($id_planilla) > 0) {
+                            echo $id_planilla[0]."<br>";
                             $reporte_planilla = ReportePlanillas::updateOrCreate(
                                 [
                                     'id_reporte' => $id_reporte,

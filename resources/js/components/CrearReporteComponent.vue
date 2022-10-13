@@ -125,6 +125,56 @@
                     <input class="form-control" type="text" v-model="nombre_xls_5">
                   </div>
                 </div>
+                <div class="form-group row">
+                  <div class="col-6">                              
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_6" :title="trans.select_spreadsheet">
+                      <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
+                    </select>
+                  </div>                  
+                  <div class="col-6">
+                    <input class="form-control" type="text" v-model="nombre_xls_6">
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <div class="col-6">                              
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_7" :title="trans.select_spreadsheet">
+                      <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
+                    </select>
+                  </div>                  
+                  <div class="col-6">
+                    <input class="form-control" type="text" v-model="nombre_xls_7">
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <div class="col-6">                              
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_8" :title="trans.select_spreadsheet">
+                      <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
+                    </select>
+                  </div>                  
+                  <div class="col-6">
+                    <input class="form-control" type="text" v-model="nombre_xls_8">
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <div class="col-6">                              
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_9" :title="trans.select_spreadsheet">
+                      <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
+                    </select>
+                  </div>                  
+                  <div class="col-6">
+                    <input class="form-control" type="text" v-model="nombre_xls_9">
+                  </div>
+                </div>
+                <div class="form-group row">
+                  <div class="col-6">                              
+                    <select class="selectpicker" multiple data-max-options="1" data-live-search="true" v-model="planilla_xls_10" :title="trans.select_spreadsheet">
+                      <option v-for="planilla in planillas" :key="planilla.id" :value="planilla.id">{{planilla.nombre_planilla}}</option>
+                    </select>
+                  </div>                  
+                  <div class="col-6">
+                    <input class="form-control" type="text" v-model="nombre_xls_10">
+                  </div>
+                </div>
               </div>
               <div class="tab-pane fade" id="csv" role="tabpanel" aria-labelledby="profile-tab">
                 <div class="form-group row">                                                                                    
@@ -222,11 +272,21 @@
         planilla_xls_3 : [],
         planilla_xls_4 : [],
         planilla_xls_5 : [],
+        planilla_xls_6 : [],
+        planilla_xls_7 : [],
+        planilla_xls_8 : [],
+        planilla_xls_9 : [],
+        planilla_xls_10 : [],
         nombre_xls_1: null,
         nombre_xls_2: null,
         nombre_xls_3: null,
         nombre_xls_4: null,
         nombre_xls_5: null,
+        nombre_xls_6: null,
+        nombre_xls_7: null,
+        nombre_xls_8: null,
+        nombre_xls_9: null,
+        nombre_xls_10: null,
         planilla_csv: [],
         separacion_csv: 1,
         planilla_txt: [],
@@ -324,11 +384,21 @@
           planilla_xls_3 : vm.planilla_xls_3,
           planilla_xls_4 : vm.planilla_xls_4,
           planilla_xls_5 : vm.planilla_xls_5,
+          planilla_xls_6 : vm.planilla_xls_6,
+          planilla_xls_7 : vm.planilla_xls_7,
+          planilla_xls_8 : vm.planilla_xls_8,
+          planilla_xls_9 : vm.planilla_xls_9,
+          planilla_xls_10 : vm.planilla_xls_10,
           nombre_xls_1: vm.nombre_xls_1,
           nombre_xls_2: vm.nombre_xls_2,
           nombre_xls_3: vm.nombre_xls_3,
           nombre_xls_4: vm.nombre_xls_4,
           nombre_xls_5: vm.nombre_xls_5,
+          nombre_xls_6: vm.nombre_xls_6,
+          nombre_xls_7: vm.nombre_xls_7,
+          nombre_xls_8: vm.nombre_xls_8,
+          nombre_xls_9: vm.nombre_xls_9,
+          nombre_xls_10: vm.nombre_xls_10,
           planilla_csv: vm.planilla_csv,
           separacion_csv: vm.separacion_csv,
           planilla_txt: vm.planilla_txt,
@@ -354,11 +424,21 @@
         vm.planilla_xls_3 = []
         vm.planilla_xls_4 = []
         vm.planilla_xls_5 = []
+        vm.planilla_xls_6 = []
+        vm.planilla_xls_7 = []
+        vm.planilla_xls_8 = []
+        vm.planilla_xls_9 = []
+        vm.planilla_xls_10 = []
         vm.nombre_xls_1 = null
         vm.nombre_xls_2 = null
         vm.nombre_xls_3 = null
         vm.nombre_xls_4 = null
         vm.nombre_xls_5 = null
+        vm.nombre_xls_6 = null
+        vm.nombre_xls_7 = null
+        vm.nombre_xls_8 = null
+        vm.nombre_xls_9 = null
+        vm.nombre_xls_10 = null
         vm.planilla_csv = []
         vm.planilla_txt = []
         vm.planilla_xml = []
