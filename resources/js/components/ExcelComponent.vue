@@ -472,7 +472,37 @@ function getCelda(x,y) {
     case 50:
       celda = 'AY' + y
       break;
-  }  
+    case 51:
+      celda = 'AZ' + y
+      break;
+    case 52:
+      celda = 'BA' + y
+      break;
+    case 53:
+      celda = 'BB' + y
+      break;
+    case 54:
+      celda = 'BC' + y
+      break;
+    case 55:
+      celda = 'BD' + y
+      break;
+    case 56:
+      celda = 'BE' + y
+      break;
+    case 57:
+      celda = 'BF' + y
+      break;
+    case 58:
+      celda = 'BG' + y
+      break;
+    case 59:
+      celda = 'BH' + y
+      break;
+    case 60:
+      celda = 'BI' + y
+      break;
+  } 
   return celda
 }
 document.addEventListener("dragover", function( event ) {
