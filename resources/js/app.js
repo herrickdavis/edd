@@ -48,7 +48,7 @@ const store = new Vuex.Store({
         muestras : null,
         vertical: true,
         num_filas: 20,
-        num_columnas: 40,
+        num_columnas: 60,
         opciones : [],
         tabla: null,
         tabla_equivalente: null,
