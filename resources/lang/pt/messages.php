@@ -137,6 +137,10 @@
         'limite_deteccion_metodo' => "Límite Detección Método",
         'limite_cuantificacion_metodo' => "Límite Cuantificación Método",
         'control_test_type' => "Control Tipo Ensayo",
-        'control_numero_corrida' => "Control Número Corrida"
+        'control_numero_corrida' => "Control Número Corrida",
+        'numero_proceso' => 'Número Processo',
+        'anho_proceso' => 'Ano Processo',
+        'fecha_publicacion' => 'Data Publicação',
+        'fecha_entrega' => 'Data Prevision Entrega'
     ];
 ?>
