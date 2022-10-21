@@ -39,7 +39,7 @@ class GetReporteController extends Controller
         $ubicacion_python = env('RUTA_PYTHON',"C:\Python38\python.exe");
         
 
-        if ($id_reporte == "2") {
+        if ($id_reporte == "-1") {
             $ubicacion_script = env('RUTA_SCRIPT_VALORIZACION', 'D:\Servicio\edd2\GenerarValorizacion.py');
             if (count($id_filtro_matriz) > 0) {
                 $filtro_extra = "AND MX.CDMATRIZ IN (".implode(",", $id_filtro_matriz).")";
