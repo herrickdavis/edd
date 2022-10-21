@@ -9,4 +9,8 @@ class GenerarController extends Controller
     public function index() {
         return view('generar');
     }
+
+    public function generar() {
+        return view('generarUsuario');
+    }
 }

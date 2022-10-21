@@ -1,5 +1,5 @@
 <template>  
-  <div id="holi" class="sheet">
+  <div class="sheet">
       <!--<div class="btn btn-primary" @click="getdata">Funciones</div>
       <div class="btn btn-primary" @click="getCabecera">Cabecera</div>-->
   </div>      
@@ -8,11 +8,13 @@
 
 import jexcelStyle from "jexcel/dist/jexcel.css"; // eslint-disable-line no-unused-vars
 import jexcel from "jexcel"; // eslint-disable-line no-unused-vars
+import { Store } from "vuex";
 
 export default {
   name : 'excel',
   props: ['trans'],
   data : function() {
+    var vm = this
     return {
       info : null,
       options : {
@@ -33,7 +35,8 @@ export default {
             deleteSelectedRows : this.trans.delete_row_selected,
             mergeCells : this.trans.merge_cells,
             removeMergeCells : this.trans.unmerge_cells,
-            conditionals: this.trans.conditionals
+            conditionals: this.trans.conditionals,
+            conditionalsControl: this.trans.conditionals_control
           },
           rowResize : true,
           minDimensions:[this.$store.state.num_columnas,this.$store.state.num_filas],
@@ -207,10 +210,23 @@ export default {
 
             // Line
             items.push({ type:'line' });
-            let vm = this
             items.push({
               title: obj.options.text.conditionals,
               onclick: function () {
+                  vm.$store.state.tipo_control = false
+                  var Rows = obj.getSelectedRows()[0].dataset.y
+                  var Cols = obj.getSelectedColumns()[0]
+                  $('#fila_seleccionada').val(Rows)
+                  $('#columna_seleccionada').val(Cols)
+                  $('#simpleModal').modal('show')
+                  $('.selectpicker').selectpicker('refresh')
+              }
+            });
+                        
+            items.push({
+              title: obj.options.text.conditionalsControl,
+              onclick: function () {
+                  vm.$store.state.tipo_control = true
                   var Rows = obj.getSelectedRows()[0].dataset.y
                   var Cols = obj.getSelectedColumns()[0]
                   $('#fila_seleccionada').val(Rows)
@@ -299,8 +315,6 @@ export default {
   mounted: function() {
       //this.$store.state.propiedades = new Array(minDimensions[0])
       //console.log(this.$store.state.propiedades)
-      //aviso que estoy en diseño
-      //abor si es vertical o horizontal
       //$("#orientacion").modal('show')
       
       this.$store.state.pagina_planilla = true
@@ -506,20 +520,10 @@ function getCelda(x,y) {
   return celda
 }
 document.addEventListener("dragover", function( event ) {
-    // prevent default to allow drop      
+    // prevent default to allow drop
     event.preventDefault();
 }, false);
 
-/*document.addEventListener("drop", function( event ) {
-      // prevent default action (open as link for some elements)
-      event.preventDefault();
-      var parametro = event.dataTransfer.getData("parametro");
-      var id = event.dataTransfer.getData("id");
-      Vue.tabla.setValue(5,5,"holi")
-      console.log(event)
-      console.log(parametro + '-' + id)
-      // move dragged elem to the selected drop target          
-  }, false);*/
 </script>
 
 <style>

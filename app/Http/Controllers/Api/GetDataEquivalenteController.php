@@ -52,12 +52,14 @@ class GetDataEquivalenteController extends Controller
     {
         set_time_limit(600);
         $id_empresa = $request->id_empresa;
+        $tipo_equivalente = $request->tipo_equivalente;
 
-        $equivalentes = DB::connection('sqlsrv')
-            ->select("
+        if($tipo_equivalente == "1") {
+            $equivalentes = DB::connection('sqlsrv')
+                ->select("
                 DECLARE @FeIni DATETIME, @FeFin DATETIME
-                SET @FeIni = '2019-01-01 00:00:00.000'
-                SET @FeFin = '2020-12-31 23:59:59.999'
+                SET @FeIni = DATEADD(YEAR , -2 , getdate())
+                SET @FeFin = getdate()
                 
                 SELECT DISTINCT
                 CAST(M.IDAUXMETODO AS VARCHAR) + '-' + CAST(VS.CDVS AS VARCHAR) AS ID,
@@ -77,6 +79,8 @@ class GetDataEquivalenteController extends Controller
                 DATEPUBLI.DTSITAMOSTRA >= @FeIni AND DATEPUBLI.DTSITAMOSTRA <= @FeFin
                 AND E.IDAUXEMPRESA = ?
                 ORDER BY 2",[$id_empresa[0]]);
+        }
+        
 
         return $equivalentes;
     }

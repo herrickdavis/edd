@@ -30,8 +30,6 @@ Vue.component('crear-reporte', require('./components/CrearReporteComponent.vue')
 Vue.component('generar-reporte', require('./components/GenerarReporteComponent.vue').default);
 Vue.component('equivalente', require('./components/EquivalenteComponent.vue').default);
 Vue.component('mapeo', require('./components/MapeoComponent.vue').default);
-//Vue.component('sortable-parametros', require('./components/SortableParametrosComponent.vue').default);
-//Vue.component('sortable-posicion', require('./components/SortablePosicionComponent.vue').default);
 Vue.component('excel', require('./components/ExcelComponent.vue').default);
 
 
@@ -50,6 +48,7 @@ const store = new Vuex.Store({
         num_filas: 20,
         num_columnas: 60,
         opciones : [],
+        opciones_controles : [],
         tabla: null,
         tabla_equivalente: null,
         pagina_planilla: false,
@@ -59,7 +58,9 @@ const store = new Vuex.Store({
         mostrar_mapeo: false,
         mostrar_planilla: true,
         planillas: null,
-        reportes: null
+        reportes: null,
+        tipo_control: false,
+        editando: false
 
     },
     mutations: {
@@ -74,11 +75,17 @@ const store = new Vuex.Store({
             state.fila_seleccionada = payload.fila
             state.fila_columna = payload.columna
         },
+        setOpcionesControles (state, payload) {
+          state.opciones_controles = payload.data
+      },
         setOpciones (state, payload) {
             state.opciones = payload.data
         },
         setUpdateOpciones (state, payload) {
             state.opciones[payload.fila][payload.columna] = payload.data
+        },
+        setUpdateOpcionesControles (state, payload) {
+            state.opciones_controles[payload.fila][payload.columna] = payload.data
         },
         setTabla (state, payload) {
             state.tabla = payload.data
@@ -98,8 +105,6 @@ const store = new Vuex.Store({
       },  
   })
 
-//import VueSimpleContextMenu from 'vue-simple-context-menu/src/index.js'
-//Vue.component('vue-simple-context-menu', VueSimpleContextMenu)
 const app = new Vue({
     el: '#app', 
     store : store, 
@@ -124,7 +129,7 @@ const app = new Vue({
         buscaempresa : null,
         id_empresa: [],
         tipo_equivalente: "1",
-        condicional_fila : 5
+        condicional_fila : 5        
     },
     created: function() {        
         
@@ -132,8 +137,7 @@ const app = new Vue({
     mounted() {
         let vm = this
         $('#simpleModal').on('hidden.bs.modal', function (e) {
-            console.log("se cerro")
-            for(var i=0; i<10; i++) {
+            for(var i=0; i<50; i++) {
                 vm.$refs['i1_' + eval(i+1)].value = ""
                 vm.$refs['c1_' + eval(i+1)].value = ""
                 vm.$refs['r1_' + eval(i+1)].value = ""
@@ -142,36 +146,58 @@ const app = new Vue({
                 vm.$refs['c2_' + eval(i+1)].value = ""
             }
         })
+
         $('#simpleModal').on('show.bs.modal', function (e) {
-            let fila = $('#fila_seleccionada').val()
-            let columna = $('#columna_seleccionada').val()
-            for(var i=0; i<=50; i++) {
-                if(i in store.state.opciones[fila][columna]) {
-                    if ('info01' in store.state.opciones[fila][columna][i]) {
-                        console.log('i1: ' + store.state.opciones[fila][columna][i]['info01'])
-                        vm.$refs['i1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['info01']
-                    }
-                    if ('campo1' in store.state.opciones[fila][columna][i]) {
-                        console.log('c1: ' +store.state.opciones[fila][columna][i]['campo1'])
-                        vm.$refs['c1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['campo1']
-                    }
-                    if ('regla1' in store.state.opciones[fila][columna][i]) {
-                        console.log('r1: ' +store.state.opciones[fila][columna][i]['regla1'])
-                        vm.$refs['r1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['regla1']
-                    }
-                    if ('info02' in store.state.opciones[fila][columna][i]) {
-                        console.log('i2: ' +store.state.opciones[fila][columna][i]['info02'])
-                        vm.$refs['i2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['info02']
-                    }
-                    if ('regla2' in store.state.opciones[fila][columna][i]) {
-                        console.log('r2: ' +store.state.opciones[fila][columna][i]['regla2'])
-                        vm.$refs['r2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['regla2']
-                    }
-                    if ('campo2' in store.state.opciones[fila][columna][i]) {
-                        console.log('c2: ' +store.state.opciones[fila][columna][i]['campo2'])
-                        vm.$refs['c2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['campo2']
-                    }
-                }
+            if(!store.state.tipo_control) {
+              let fila = $('#fila_seleccionada').val()
+              let columna = $('#columna_seleccionada').val()
+              for(var i=0; i<50; i++) {
+                  if(i in store.state.opciones[fila][columna]) {
+                      if ('info01' in store.state.opciones[fila][columna][i]) {
+                          vm.$refs['i1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['info01']
+                      }
+                      if ('campo1' in store.state.opciones[fila][columna][i]) {
+                          vm.$refs['c1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['campo1']
+                      }
+                      if ('regla1' in store.state.opciones[fila][columna][i]) {
+                          vm.$refs['r1_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['regla1']
+                      }
+                      if ('info02' in store.state.opciones[fila][columna][i]) {
+                          vm.$refs['i2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['info02']
+                      }
+                      if ('regla2' in store.state.opciones[fila][columna][i]) {
+                          vm.$refs['r2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['regla2']
+                      }
+                      if ('campo2' in store.state.opciones[fila][columna][i]) {
+                          vm.$refs['c2_' + eval(i+1)].value = store.state.opciones[fila][columna][i]['campo2']
+                      }
+                  }
+              }
+            } else {
+              let fila = $('#fila_seleccionada').val()
+              let columna = $('#columna_seleccionada').val()
+              for(var i=0; i<50; i++) {
+                  if(i in store.state.opciones_controles[fila][columna]) {
+                      if ('info01' in store.state.opciones_controles[fila][columna][i]) {
+                          vm.$refs['i1_' + eval(i+1)].value = store.state.opciones_controles[fila][columna][i]['info01']
+                      }
+                      if ('campo1' in store.state.opciones_controles[fila][columna][i]) {
+                          vm.$refs['c1_' + eval(i+1)].value = store.state.opciones_controles[fila][columna][i]['campo1']
+                      }
+                      if ('regla1' in store.state.opciones_controles[fila][columna][i]) {
+                          vm.$refs['r1_' + eval(i+1)].value = store.state.opciones_controles[fila][columna][i]['regla1']
+                      }
+                      if ('info02' in store.state.opciones_controles[fila][columna][i]) {
+                          vm.$refs['i2_' + eval(i+1)].value = store.state.opciones_controles[fila][columna][i]['info02']
+                      }
+                      if ('regla2' in store.state.opciones_controles[fila][columna][i]) {
+                          vm.$refs['r2_' + eval(i+1)].value = store.state.opciones_controles[fila][columna][i]['regla2']
+                      }
+                      if ('campo2' in store.state.opciones_controles[fila][columna][i]) {
+                          vm.$refs['c2_' + eval(i+1)].value = store.state.opciones_controles[fila][columna][i]['campo2']
+                      }
+                  }
+              }
             }
         })
         //creo la matriz para almacenar temporalmente las opciones y configuraciones
@@ -182,15 +208,25 @@ const app = new Vue({
                 matriz[f][c] = new Object
             }
         }
+
+        let matriz2 = []
+        for(var f=0;f<store.state.num_filas; f++) {
+            matriz2[f] = []
+            for(var c=0;c<store.state.num_columnas; c++) {
+                matriz2[f][c] = new Object
+            }
+        }
         this.opciones = matriz
         store.commit('setOpciones',{ data : matriz  });
+        this.opciones_controles = matriz
+        store.commit('setOpcionesControles',{ data : matriz2  });
         axios.post('api/GetDataConfiguracion', {
             grupo: '119/2020',
         })
         .then(function (response) {
             store.commit('setConfiguraciones',{ data : response.data  });
             //vm.grupo_load = false
-            vm.getGrupo()
+            //vm.getGrupo()
         })
         .catch(function (error) {
             vm.grupo_load = false
@@ -245,6 +281,9 @@ const app = new Vue({
         }
     },
     methods : {
+        eliminar() {
+          axios.delete('api/SetDataPlanilla/' + this.id_planilla[0])
+        },
         guardarReporte() {
             this.$refs.crearReporte.guardar(this.id_reporte);
         },
@@ -252,6 +291,7 @@ const app = new Vue({
             let data_tabla = store.state.tabla.getJson()
             let data_equivalencia = store.state.tabla_equivalente.getJson()
             let opciones = store.state.opciones
+            let opciones_controles = store.state.opciones_controles
             let merge = store.state.tabla.getMerge()
             let style = store.state.tabla.getStyle()
             let comentarios = store.state.tabla.getComments()
@@ -271,6 +311,7 @@ const app = new Vue({
                 data: data_tabla,
                 data_equivalente : data_equivalencia,
                 opciones: opciones,
+                opciones_controles: opciones_controles,
                 merge: merge,
                 style: style,
                 orientacion: orientacion,
@@ -308,38 +349,56 @@ const app = new Vue({
                 fila['regla2'] = r2
                 fila['campo2'] = c2
                 if(!(i1 == "" && r1 == "" && c1 == "" && i2 == "" && r2 == "" && c2 == "")) {
-                    condicionales.push(fila) 
-                    console.log(condicionales)
+                    condicionales.push(fila)
                 }
             }
-            store.commit('setUpdateOpciones',{fila:fila,columna:columna, data:condicionales})
-            let celda = this.getCelda(columna,fila)
-            console.log(celda)
-            if(0 in condicionales) {
-                if(eval(condicionales[0]['info01']-1) in store.state.informaciones) {
-                    store.state.tabla.setComments(celda,store.state.informaciones[condicionales[0]['info01']-1].nombre)
-                } else {
-                    store.state.tabla.setComments(celda,'Constante')
-                }
+            if (store.state.tipo_control) {
+              console.log(condicionales)
+              store.commit('setUpdateOpcionesControles',{fila:fila,columna:columna, data:condicionales})
+              let celda = this.getCelda(columna,fila)
+              if(0 in condicionales) {
+                  if(eval(condicionales[0]['info01']-1) in store.state.informaciones) {
+                      store.state.tabla.setComments(celda,store.state.informaciones[condicionales[0]['info01']-1].nombre)
+                  } else {
+                      store.state.tabla.setComments(celda,'Constante')
+                  }
+              } else {
+                  store.state.tabla.setComments(celda,null)
+              }
             } else {
-                store.state.tabla.setComments(celda,null)
+              store.commit('setUpdateOpciones',{fila:fila,columna:columna, data:condicionales})
+              let celda = this.getCelda(columna,fila)
+              if(0 in condicionales) {
+                  if(eval(condicionales[0]['info01']-1) in store.state.informaciones) {
+                      store.state.tabla.setComments(celda,store.state.informaciones[condicionales[0]['info01']-1].nombre)
+                  } else {
+                      store.state.tabla.setComments(celda,'Constante')
+                  }
+              } else {
+                  store.state.tabla.setComments(celda,null)
+              }
             }
             $("#simpleModal").modal('hide')
 
-        },
+        },        
         editar_planilla() {
             let vm = this
             let id_planilla = this.id_planilla
             this.cargando_planilla = true
+            store.state.planillas.forEach((item, index) => {
+              if (item.id == id_planilla) {
+                vm.nombre_planilla = store.state.planillas[index]['nombre_planilla']
+                return false
+              }
+            })
+
             axios.post('api/GetDataPlanilla', {
                 id_planilla: id_planilla,
             })
             .then(function (response) {
                 vm.cargando_planilla = false
-                var obj = JSON.parse(response.data[0].opciones);
-                console.log(obj)
+                var obj = JSON.parse(response.data[0].opciones);                
                 //antes de colocar la informacion borro todo
-                console.log(store.state.opciones)
                 //20 filas  //40 columnas
                 for(let i=0;i<20;i++) {
                   for(let n=0;n<40;n++) {
@@ -352,10 +411,7 @@ const app = new Vue({
                 var equi = JSON.parse(response.data[0].equivalentes)
                 let equivalentes = []
                 if ("equivalentes" in response.data[0]){
-                    console.log(JSON.parse(response.data[0].equivalentes))
                     for (let i in equi) {
-                        console.log(i)
-                        console.log(equi[i])
                         equivalentes.push(equi[i])
                     }
                     store.state.tabla_equivalente.setData(equivalentes)
@@ -374,10 +430,20 @@ const app = new Vue({
                         store.commit('setUpdateOpciones',{fila:fila,columna: columna,data: obj.condicionales[i]})
                     }
                 }
+                
+                for (let i in obj.condicionales_controles) {
+                  for (let a in obj.condicionales_controles[i]) {
+                      let columna = obj.condicionales_controles[i][a].columna
+                      let fila = obj.condicionales_controles[i][a].fila
+                      //console.log(obj.condicionales[i][a].columna)
+                      store.commit('setUpdateOpcionesControles',{fila:fila,columna: columna,data: obj.condicionales_controles[i]})
+                  }
+              }
                 $("#buscarPlantilla").modal('hide')
                 vm.$nextTick(() => {
                     $('.selectpicker').selectpicker('refresh')
                 })
+                store.state.editando = true
             })
             .catch(function (error) {
                 vm.cargando_planilla = false
@@ -401,9 +467,9 @@ const app = new Vue({
             store.state.mostrar_equivalente = true
             store.state.mostrar_mapeo = false
             store.state.mostrar_planilla = false
-            if(this.id_empresa.length == 0) {
+            /*if(this.id_empresa.length == 0) {
                 $("#equivalente").modal("show")
-            }
+            }*/
         },
         mapeo_analitos() {
             store.state.mostrar_equivalente = false
@@ -427,12 +493,12 @@ const app = new Vue({
             }
         },
         get_equivalentes() {
-            let vm = this            
+            let vm = this
             axios.post('api/GetDataEquivalente', {
-                id_empresa: vm.id_empresa
+                id_empresa: vm.id_empresa,
+                tipo_equivalente : vm.tipo_equivalente
             })
             .then(function (response) {
-                console.log(response.data)
                 store.state.tabla_equivalente.setData(response.data)
                 $("#equivalente").modal("hide")
             })

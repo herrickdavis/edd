@@ -1,8 +1,10 @@
 <template>  
-  <div class="sheet">
-      <!--<div class="btn btn-primary" @click="getdata">Funciones</div>
-      <div class="btn btn-primary" @click="getCabecera">Cabecera</div>-->
+  <div>
+    <div><button class="btn btn-success" data-toggle="modal" data-target="#equivalente">Traer Parametros</button></div>
+    <div class="sheet">      
+    </div>
   </div>
+  
 </template>
 <script>
 
@@ -432,21 +434,7 @@ function getCelda(x,y) {
   }  
   return celda
 }
-document.addEventListener("dragover", function( event ) {
-    // prevent default to allow drop      
-    event.preventDefault();
-}, false);
 
-/*document.addEventListener("drop", function( event ) {
-      // prevent default action (open as link for some elements)
-      event.preventDefault();
-      var parametro = event.dataTransfer.getData("parametro");
-      var id = event.dataTransfer.getData("id");
-      Vue.tabla.setValue(5,5,"holi")
-      console.log(event)
-      console.log(parametro + '-' + id)
-      // move dragged elem to the selected drop target          
-  }, false);*/
 </script>
 
 <style>

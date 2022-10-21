@@ -28,7 +28,7 @@
               <input type="text" v-model="searchEmpresa" @keyup="getEmpresas" class="form-control">
             </div>
             <div class="list-group">
-              <a v-for="(empresa,i) in empresas" href="#" @click="seleccionar(empresa)" class="list-group-item list-group-item-action p-1 pl-3">{{empresa.NMFANTASIA}}</a>
+              <a v-for="(empresa,i) in empresas" href="#" @click="seleccionar(empresa)" class="list-group-item list-group-item-action p-1 pl-3">{{empresa.NMFANTASIA}} ({{empresa.IDAUXEMPRESA}})</a>
             </div>
           </div>
         </div>

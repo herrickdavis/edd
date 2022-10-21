@@ -1,7 +1,8 @@
-<template>  
-  <div class="sheet">
-      <!--<div class="btn btn-primary" @click="getdata">Funciones</div>
-      <div class="btn btn-primary" @click="getCabecera">Cabecera</div>-->
+<template>
+  <div>
+    <div><button class="btn btn-success">Actualizar Equivalente</button></div>
+    <div class="sheet">
+    </div>
   </div>
 </template>
 <script>
@@ -318,8 +319,8 @@ function getCelda(x,y) {
       celda = 'B' + y
       break;
     case 2:
-    celda = 'C' + y
-    break;
+      celda = 'C' + y
+      break;
     case 3:
       celda = 'D' + y
       break;

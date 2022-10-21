@@ -7,7 +7,7 @@
                     <div class="col-6">
                         <label class="col-sm-12 col-form-label"><b>{{trans.report}}</b></label>
                         <div class="col-sm-12">
-                          <select class="selectpicker" v-model="id_reporte" :title="trans.select_report">
+                          <select class="selectpicker" data-live-search="true" v-model="id_reporte" :title="trans.select_report">
                             <option v-for="reporte in reportes" :key="reporte.id" :value="reporte.id">{{reporte.nombre_reporte}}</option>
                           </select>
                         </div>

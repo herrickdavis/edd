@@ -46,12 +46,15 @@
                         <button v-if="!this.$store.state.vertical" @click="mapeo_analitos" class="btn btn-info text-light" title="Mapeo de Analitos" data-toggle="modal">
                             <i class="fas fa-sort fa-fw"></i>
                         </button>
-                        <button class="btn btn-danger" title="Elimina Plantilla" data-toggle="modal" data-target="#inicialModal">
+                        <button class="btn btn-danger" v-if="this.$store.state.editando" @click="eliminar" title="Elimina Plantilla" data-toggle="modal" data-target="#inicialModal">
                             <i class="fas fa-trash-alt fa-fw"></i>
                         </button>
                         <button class="btn btn-primary" title="Buscar Plantilla" data-toggle="modal" data-target="#buscarPlantilla">
                             <i class="fas fa-search fa-fw"></i>
                         </button>
+                    </div>
+                    <div class="mr-auto pt-3" v-if="this.$store.state.editando">
+                        <h5><b>Editando:</b> @{{nombre_planilla}}</h5>
                     </div>
                     <div v-if="this.$store.state.pagina_reporte" class="mr-auto p-2">
                         <button class="btn btn-success" title="Guardar Reporte" @click="guardarReporte" data-toggle="modal">

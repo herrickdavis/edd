@@ -95,7 +95,7 @@
               <th><input class="form-control" ref="c1_<?=$abc?>"></th>
               <th>
                 <select class="selectpicker" data-live-search="true" title="{{trans('messages.select')}}" ref="i2_<?=$abc?>" multiple data-max-options="1">
-                  <option name="regla2" v-for="informacion in this.$store.state.informaciones" :key="informacion.id" :value="informacion.id">@{{informacion.nombre}}</option>
+                  <option name="regla2" v-for="informacion in this.$store.state.informaciones" :key="informacion.id" :value="informacion.id">trans.@{{informacion.nombre}}</option>
                 </select>
               </th>
               <th>
@@ -153,6 +153,7 @@
           <select class="selectpicker" v-model="tipo_equivalente">
             <option value="1">{{trans('messages.output_variable')}}</option>
             <option value="2">{{trans('messages.method')}}</option>
+            <option value="3">{{trans('messages.method_variable')}}</option>
           </select>
           <small class="form-text text-muted">{{trans('messages.select_the_information_you_want_to_generate_your_equivalence')}}</small>
         </div>

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Route;
     return view('welcome');
 });*/
 Route::get('/', 'GenerarController@index')->name('generar');
+Route::get('/generar', 'GenerarController@generar')->name('generarUsuario');
 Route::get('/plantilla', 'InicioController@index')->name('editar');
 
 Route::get('/reporte', 'ReporteController@index')->name('reporte');

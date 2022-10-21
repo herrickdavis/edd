@@ -50,6 +50,16 @@ class GetDataConfiguracionController extends Controller
                         ->leftJoin('regla_sub_reglas as rsr','rsr.id_regla','=','Reglas.id')
                         ->leftJoin('sub_reglas as sr','sr.id','=','rsr.id_sub_regla')->get();
         
+        $informaciones = $informaciones->toArray();
+        
+        /*foreach($informaciones as $key=>$value) {
+            $informaciones[$key]["nombre"] == __('messages.'.$value["nombre_tabla"]);
+            dd($informaciones);
+        }*/
+        
+        for($i=0;$i<count($informaciones);$i++) {
+            $informaciones[$i]["nombre"] = __('messages.'.$informaciones[$i]["nombre_tabla"]);
+        }
         $configuraciones['informaciones'] = $informaciones;
         $configuraciones['reglas'] = $reglas;
         return json_encode($configuraciones);

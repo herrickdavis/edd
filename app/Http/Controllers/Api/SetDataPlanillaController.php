@@ -84,6 +84,32 @@ class SetDataPlanillaController extends Controller
             }
         }
         $data_estructura['condicionales'] = $condicionales;
+        
+        //condicionales controles
+        $condicionales = [];
+        $opciones = $request->opciones_controles;
+        foreach ($opciones as $fila=>$valor_fila) {
+            foreach ($valor_fila as $columna=>$valor_columna) {
+                if (count($valor_columna) > 0) {
+                    $sub_condicionales = [];
+                    foreach ($valor_columna as $orden=>$valor) {
+                        $opcion['fila'] = $fila;
+                        $opcion['columna'] = $columna;
+                        $opcion['orden'] = $orden;
+                        $opcion['info01'] = strval($valor['info01']);
+                        $opcion['regla1'] = $valor['regla1'];
+                        $opcion['campo1'] = strval($valor['campo1']);
+                        $opcion['info02'] = $valor['info02'];
+                        $opcion['regla2'] = $valor['regla2'];
+                        $opcion['campo2'] = $valor['campo2'];
+                        $sub_condicionales[] = $opcion;
+                    }
+                    $condicionales[] = $sub_condicionales;
+                }
+            }
+        }
+        $data_estructura['condicionales_controles'] = $condicionales;
+
         if(count($request->id_planilla)>0) {
             $estructura = PlanillaEstructuras::where('id_planilla',$id_planilla)
                             ->update(
@@ -124,41 +150,6 @@ class SetDataPlanillaController extends Controller
                 ]
             );
         }
-        
-        /*$opciones = $request->opciones;
-        foreach($opciones as $fila=>$valor_fila) {
-            foreach($valor_fila as $columna=>$valor_columna) {
-                if(count($valor_columna) > 0){
-                    foreach($valor_columna as $orden=>$valor) {
-                        $columna = $columna;
-                        $orden = $orden;
-                        $info01 = $valor['info01'];
-                        $regla1 = $valor['regla1'];
-                        $campo1 = $valor['campo1'];
-                        $info02 = $valor['info02'];
-                        $regla2 = $valor['regla2'];
-                        $campo2 = $valor['campo2'];
-                        
-                        $condicionales = PlanillaCondicionales::insert(
-                            [
-                                'id_planilla' => $id_planilla,
-                                'columna' => $columna,
-                                'orden' => $orden,
-                                'info01' => $info01,
-                                'regla1' => $regla1,
-                                'campo1' => $campo1,
-                                'info02' => $info02,
-                                'regla2' => $regla2,
-                                'campo2' => $campo2,
-                            ]
-                        );
-                    }
-                }
-            }
-        }*/
-
-        
-
         return $id_planilla;
     }
 
@@ -193,6 +184,6 @@ class SetDataPlanillaController extends Controller
      */
     public function destroy($id)
     {
-        //
+        Planillas::where('id',$id)->update(['activo' => 'N']);
     }
 }
