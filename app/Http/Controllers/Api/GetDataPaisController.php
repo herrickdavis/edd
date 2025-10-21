@@ -27,7 +27,7 @@ class GetDataPaisController extends Controller
     public function store(Request $request)
     {
         //
-        $paises = PaisLims::select(['CDPAIS','NMPAIS'])->whereIn('CDPAIS',[20,26,92])->get();
+        $paises = PaisLims::select(['CDPAIS','NMPAIS'])->whereIn('CDPAIS',[9,20,26,92])->get();
         return $paises;
     }
 

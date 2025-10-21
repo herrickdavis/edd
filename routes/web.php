@@ -37,6 +37,7 @@ Route::apiResource('api/GetDataEmpresa', 'Api\GetDataEmpresaController');
 Route::apiResource('api/GetDataPlanilla', 'Api\GetDataPlanillaController');
 Route::apiResource('api/GetDataEquivalente', 'Api\GetDataEquivalenteController');
 Route::apiResource('api/GetReporte', 'Api\GetReporteController');
+Route::apiResource('api/GetReporteH', 'Api\GetReporteHController');
 Route::apiResource('api/DownloadReporte', 'Api\DownloadReporteController');
 Route::apiResource('api/GetDataReporte', 'Api\GetDataReporteController');
 Route::apiResource('api/SetDataReporte', 'Api\SetDataReporteController');

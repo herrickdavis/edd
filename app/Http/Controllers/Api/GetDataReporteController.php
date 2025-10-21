@@ -29,10 +29,13 @@ class GetDataReporteController extends Controller
     {
         if (isset($request->id_reporte)) {
             $reportes = Reportes::select([
-                'Reportes.id','Reportes.nombre_reporte','Reportes.id_cliente','Reportes.id_pais','Reportes.configuracion','rp.id_planilla','rp.formato','rp.separacion','rp.nombre','rp.orden'
+                'Reportes.id','Reportes.nombre_reporte','Reportes.id_cliente','Reportes.id_pais','Reportes.configuracion','Reportes.matriz','Reportes.estado',
+                'Reportes.nombre_archivo','rp.id_planilla','rp.formato','rp.separacion','rp.nombre','rp.orden', 'Reportes.modelo'
             ])
                         ->leftJoin('reporte_planillas as rp', 'rp.id_reporte', '=', 'Reportes.id')
                         ->where('Reportes.id', $request->id_reporte)
+                        ->where('Reportes.estado', 'S')
+                        ->where('rp.activo', 'S')
                         //->where('rp.activo', 'S')
                         ->get();
                         
@@ -43,7 +46,9 @@ class GetDataReporteController extends Controller
             }
             $reportes[0]->id_cliente = $array_cliente;
         } else {
-            $reportes = Reportes::select(['id','nombre_reporte'])->get();
+            $reportes = Reportes::select(['id','nombre_reporte','nombre_archivo', 'matriz','estado', 'modelo']) //AS 14_02 14-02
+                ->where('Reportes.estado', 'S') //AS 14_02 14-02
+                ->get();
         }
         
         return $reportes;

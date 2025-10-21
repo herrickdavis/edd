@@ -80,7 +80,7 @@
             </tr>
           </thead>
           <tbody id="filas-simple">
-            <?php for ($abc=1;$abc<=50;$abc++): ?>
+            <?php for ($abc=1;$abc<=60;$abc++): ?> <!--AS - 14_04-->
             <tr class="<?php echo ($abc > 4) ? "d-none":""?>" id="fila<?= $abc ?>" ref="fila<?= $abc ?>">
               <th>
                 <select class="selectpicker" data-live-search="true" title="{{trans('messages.select')}}" ref="i1_<?=$abc?>" multiple data-max-options="1">
@@ -108,6 +108,8 @@
                     <option value="6">{{trans('messages.final')}}</option>
                     <option value="7">{{trans('messages.column')}}</option>
                     <option value="8">{{trans('messages.multiply_by')}}</option>
+                    <option value="9">{{trans('messages.equivalent')}}</option>
+                    <option value="10">{{trans('messages.date_format')}}</option>
                   </select>
               </th>
               <th><input class="form-control" ref="c2_<?=$abc?>"></th>

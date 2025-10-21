@@ -1,0 +1,444 @@
+
+
+            SELECT DISTINCT
+                        'N' AS "tipo",
+                        A.CDAMOSTRA AS "codigo_muestra",
+                        A.IDAMOSTRA AS "estacion",
+                        NULL as "pe_numero_bambas",
+                        CAST(A.NRCONTROLE1 AS VARCHAR) + '/' + CAST(A.NRCONTROLE2 AS VARCHAR) + '-' + CAST(A.NRCONTROLE3 AS VARCHAR)  AS Nro_muestra_completo,
+                        A.NRCONTROLE1 As "numero_muestra",
+                        A.NRCONTROLE2 As "anho_muestra",
+                        A.NRCONTROLE3 As "sub_muestra",
+                        A.SUPLEMENTO As "susti_muestra",
+                        G.NRCONTROLE1 AS "numero_grupo",
+                        G.NRCONTROLE2 AS "anho_grupo",
+                        P.NRCONTROLE1 AS "numero_proceso",
+                        P.NRCONTROLE2 AS "anho_proceso",
+                        ITP.DESCITEM AS "descripcion_item_proceso",
+                        VSSO.VLVS AS "porcentaje_solidos",
+                        VSHU.VLVS AS "porcentaje_humedad",
+                        A.IDPROCESSO AS "proyecto",
+                        MX.NMMATRIZ as "matriz",
+                        L.NMLABORATORIO as "nombre_laboratorio",
+                        UD2.NMUDMETODO02 AS "referencia_metodo_preparacion",
+                        UD6.NMUDMETODO06 As "referencia_metodo",
+                        UD1.NMUDMETODO01 AS "referencia_metodo_analise",
+                        M.DESCMETODO AS "descripcion_metodo",
+                        M.IDAUXMETODO AS "idaux_metodo",
+                        CAST(M.IDAUXMETODO AS VARCHAR) + '-' + CAST(VS.CDVS AS VARCHAR) AS "idauxcdvs",
+                        M.IDMETODO AS "id_metodo",                                             
+                        VS.CAS As "codigo_cas",
+                        --VS.CDVS AS "id_vs",
+                        CAST(VS.CDVS AS VARCHAR) AS "id_vs", -- JS 12-07 12_07
+                        VS.NMVS AS "variable_salida",
+                        VSA.VLVS AS "resultado",
+                        VSA.UNIDADE AS "unidad",
+                        VSA.INCERTEZA AS "incerteza",
+                        --VSA.CDPARECERVS AS "parecer", --ASC 15_07 15-07
+                        CASE 							
+							WHEN VSA.CDPARECERVS = 0 THEN '---' 
+							WHEN VSA.CDPARECERVS = 1 THEN 'Conforme' 
+							WHEN VSA.CDPARECERVS = 2 THEN 'No Conforme' 
+							WHEN VSA.CDPARECERVS = 3 THEN 'Atención'
+							WHEN VSA.CDPARECERVS = 4 THEN 'Atención'
+							WHEN VSA.CDPARECERVS = 5 THEN 'No Conforme'
+							WHEN VSA.CDPARECERVS = 6 THEN 'No Conforme' 
+							WHEN VSA.CDPARECERVS = 7 THEN 'Inconcluso' 							
+							ELSE '---' END AS "parecer",
+                        CASE WHEN VSA.INFO01 = '' THEN '1' WHEN VSA.INFO01 = 'N.A.' THEN '1' WHEN VSA.INFO01 = 'N.A' THEN '1' WHEN VSA.INFO01 IS NULL OR VSA.INFO01 = '-' THEN '1' ELSE VSA.INFO01 END AS "factor_dilucion",
+                        /*MODIFICADO EL 01/12/2023*/
+	                    (SELECT MAX(I) FROM (VALUES (CASE WHEN LIM.FLUSALIMITE01='S' THEN VSL.LI01 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE02='S' THEN VSL.LI02 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE03='S' THEN VSL.LI03 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE04='S' THEN VSL.LI04 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE05='S' THEN VSL.LI05 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE06='S' THEN VSL.LI06 ELSE NULL END)) AS T(I)) as "limite_inferior",
+	                    (SELECT MIN(I) FROM (VALUES (CASE WHEN LIM.FLUSALIMITE01='S' THEN VSL.LS01 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE02='S' THEN VSL.LS02 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE03='S' THEN VSL.LS03 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE04='S' THEN VSL.LS04 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE05='S' THEN VSL.LS05 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE06='S' THEN VSL.LS06 ELSE NULL END)) AS T(I)) as "limite_superior",
+                        (SELECT MAX(I) FROM (VALUES (CASE WHEN LIM.FLUSALIMITE01='S' THEN VSL.TEXTO01 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE02='S' THEN VSL.TEXTO02 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE03='S' THEN VSL.TEXTO03 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE04='S' THEN VSL.TEXTO04 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE05='S' THEN VSL.TEXTO05 ELSE NULL END),(CASE WHEN LIM.FLUSALIMITE06='S' THEN VSL.TEXTO06 ELSE NULL END)) AS T(I)) as "limite_texto",
+                        --CASE WHEN VSL.LI01 IS NOT NULL THEN VSL.LI01 WHEN VSL.LI02 IS NOT NULL THEN VSL.LI02 ELSE VSL.LI03 END AS "li",
+                        --CASE WHEN VSL.LS01 IS NOT NULL THEN VSL.LS01 WHEN VSL.LS02 IS NOT NULL THEN VSL.LS02 ELSE VSL.LS03 END AS "ls",
+                        --VSA.LIMITEDET As "limite_deteccion",--HDM 27/08/2025 validacion
+                        REPLACE(VSA.LIMITEDET, '---', '') AS "limite_deteccion",			
+                        VSA.LIMITEQUANT As "limite_cuantificacion",
+                        AR.NMAREA AS "area",
+                        TA.NMTIPOAMOSTRA AS "tipo_muestra",
+                        TA.IDTIPOAMOSTRA AS "id_tipo_muestra",
+                        ECON.IDAUXEMPRESA AS "idaux_empresa",
+                        ESOL.RAZAOSOCIAL AS "solicitante",
+                        ECON.RAZAOSOCIAL AS "contratante",		
+                        A.DTCOLETA AS "fecha_muestreo",
+                        REPLACE(STR(CAST(A.DTCOLETA AS float) +2,5,5),'.',',') AS F_Muestreo_Numero,
+                        RIGHT(STR(CAST(A.DTCOLETA AS float) +2,11,5),5) AS H_Muestreo_Numero,
+                        DATERECI.DTSITAMOSTRA AS "fecha_recepcion",
+                        DATEPUBLI.DTSITAMOSTRA AS "fecha_publicacion",
+						 /*MODIFICADO EL 11/07/2024 Para considerar Chile*/
+                        CASE UL.CDUDUNIDADE02 WHEN 1 THEN I25.VLINFO WHEN 3 THEN I3.VLINFO WHEN 4 THEN (CASE WHEN A.CDUNIDADE=17 THEN IFRE2.VLINFO ELSE IFRE1.VLINFO END) ELSE I25.VLINFO END AS "fecha_caja_termica",
+                        --I25.VLINFO AS "fecha_caja_termica", -- ASC 11_07 11-07
+                        A.DTPREVENTREGA AS "fecha_entrega",
+                        PROVE.VLINFO AS "proveedor",
+                        SKU.VLINFO AS "sku",
+                        FPRO.VLINFO AS "fecha_produccion",
+                        FVEN.VLINFO AS "fecha_vencimiento",
+                        IFC.VLINFO AS "muestra_compuesta",
+                        VSA.CDPARECERVS AS "conformidad_vs",
+                        CASE WHEN DTAN.VLVE IS NOT NULL THEN DTAN.VLVE WHEN DTANFini.VLVE IS NOT NULL THEN DTANFini.VLVE ELSE A.DTCOLETA END AS "fecha_analisis",
+	                    --CASE WHEN DTAN.VLVE IS NULL THEN A.DTCOLETA ELSE DTAN.VLVE END AS "fecha_analisis",
+                        VEP.VLVE AS "fecha_preparacion",
+                        CL.IDCOLETA AS "id_coleta",
+                        VSAP.VLVS AS "procedencia_muestra",
+                        --HMP.DTSITMETODO AS "fecha_nn"
+UDSA.CDUDAMOSTRA02 AS "tipo_muestra_servicio",
+--JASR/*AGREGADO EL 14/08/2025*
+UD02.NMUDAMOSTRA02 AS "tipo_muestra_auxiliar",
+                        CASE WHEN A.IDAMOSTRA LIKE '%Duplicata%' then 'DUP' ELSE 'N' END AS "nombre_estacion_duplicado",
+--JASR/*MODIFICADO EL 14/08/2025*
+--CASE WHEN A.IDAMOSTRA LIKE '%Duplicata%' then COALESCE(SLC.VLINFO,CASE WHEN UDSA.NMUDAMOSTRA11 IS NULL THEN NULL ELSE UDSA.NMUDAMOSTRA11 END) ELSE '' END AS "nombre_estacion_original_del_duplicado",
+CASE WHEN UDSA.CDUDAMOSTRA02 IN (2,13,14) then COALESCE(SLC.VLINFO,CASE WHEN UDSA.NMUDAMOSTRA11 IS NULL THEN NULL ELSE UDSA.NMUDAMOSTRA11 END) + '_' + 
+REPLACE(STR(CAST(A.DTCOLETA AS float) +2,5,5),'.',',') + ',' + RIGHT(STR(CAST(A.DTCOLETA AS float) +2,11,5),5) + 'ALS' + UTA03.NMUDTIPOAMOSTRA03 ELSE '' END AS "nombre_estacion_original_del_duplicado",
+                        VSLAT.VLVS AS "latitud_norte",
+                        VSLON.VLVS AS "longitud_este",
+                        (SELECT SUPLEMENTO = CASE WHEN CHARINDEX(':', r2.OBS,1) > 0 THEN CAST(SUBSTRING(r2.OBS,0,CHARINDEX(':', r2.OBS,1)) AS INTEGER) ELSE NULL END FROM (SELECT CDGRPAMOSTRA, CDTIPOOBSERVACAO, DTEDICAO = MAX(DTEDICAO) FROM OBSGRPAMOSTRA WHERE CDTIPOOBSERVACAO = 117 AND FLATIVO = 'S' AND CDGRPAMOSTRA = G.CDGRPAMOSTRA GROUP BY CDGRPAMOSTRA, CDTIPOOBSERVACAO) r1 LEFT JOIN (SELECT CDGRPAMOSTRA, CDTIPOOBSERVACAO, OBS, DTEDICAO FROM OBSGRPAMOSTRA WHERE CDTIPOOBSERVACAO = 117 AND FLATIVO = 'S' AND CDGRPAMOSTRA = G.CDGRPAMOSTRA) r2 ON r2.CDTIPOOBSERVACAO = r1.CDTIPOOBSERVACAO AND r2.DTEDICAO = r1.DTEDICAO) as version_informe,
+                        COALESCE(SLC.VLINFO,CASE WHEN UDSA.NMUDAMOSTRA11 IS NULL THEN NULL ELSE UDSA.NMUDAMOSTRA11 END) AS "sys_loc_code",
+                        ACR.NMACREDITACAO as "nombre_acreditacion",
+                        CASE WHEN OA.CDMETODO IS NOT NULL THEN 'REANALYSIS' ELSE (CASE WHEN VSA.INFO01 IS NULL THEN 'INITIAL' ELSE (CASE VSA.INFO01 WHEN 'N.A' THEN 'INITIAL' WHEN 'N.A.' THEN 'INITIAL' WHEN '' THEN 'INITIAL' WHEN '-' THEN 'INITIAL' WHEN '1' THEN 'INITIAL' ELSE 'DILUTION' END) END) END as tipo_test,
+                        --WHEN VSA.INFO01 = 'N.A' OR VSA.INFO01 = 'N.A.' OR VSA.INFO01 = '' OR VSA.INFO01 IS NULL OR VSA.INFO01 = '-' THEN 'INITIAL'
+                        --ELSE 'DILUTION' END as tipo_test,
+                        VS.CDTIPOVS AS id_tipo_vs,
+                        VSM.LIMITEDET AS limite_deteccion_metodo,
+                        VSM.LIMITEQUANT AS limite_cuantificacion_metodo,
+                        '' as muestra_control,
+                        --Case aq.cdclasseamostra when 5 then 'BM' when 6 then 'LCS'  nd as control_test_type,
+                        CASE WHEN AQB.CDCLASSEAMOSTRA IS NOT NULL AND AQE.CDCLASSEAMOSTRA IS NOT NULL THEN 'BM_LCS' ELSE (CASE WHEN AQB.CDCLASSEAMOSTRA IS NOT NULL THEN 'BM' ELSE (CASE WHEN AQE.CDCLASSEAMOSTRA IS NOT NULL THEN 'LCS' ELSE NULL END) END) END AS control_test_type,
+                        CAST(ca.nrcontrole1 as varchar) + '/' + CAST(ca.nrcontrole2 as varchar) as control_numero_corrida,
+                        tp.NMTIPOPRESERVACAO as preservante_metodo, 
+--JASR/*MODIFICADO EL 18/08/2025*
+--Case A.cdclasseamostra WHEN 1 THEN 'N' when 5 then 'BM' when 6 then 'LCS' WHEN 8 THEN 'DUP' WHEN 9 THEN 'MS' WHEN 11 THEN 'MSD' ELSE 'N' end as sample_type,
+CASE WHEN UDSA.CDUDAMOSTRA02 = 2 THEN 'DUP' WHEN UDSA.CDUDAMOSTRA02 = 13 THEN 'MS' WHEN UDSA.CDUDAMOSTRA02 = 14 THEN 'MSD' 
+ELSE CASE A.CDCLASSEAMOSTRA WHEN 1 THEN 'N' when 5 then 'BM' when 6 then 'LCS' WHEN 8 THEN 'DUP' WHEN 9 THEN 'MS' WHEN 11 THEN 'MSD' ELSE 'N' end END as sample_type,
+                        Case when A.CDCLASSEAMOSTRA = 1 then 'Field' else 'Lab' end as sample_source,
+--JASR/*MODIFICADO EL 14/08/2025*
+--COALESCE(VEApm.VLVE, '') as subsample_amount,
+--COALESCE(VEApm.UNIDADE, '') as subsample_amount_unit,
+CASE WHEN VEApm.VLVE IS NOT NULL THEN CAST(VEApm.VLVE as varchar) WHEN VEAvm.VLVE IS NOT NULL THEN CAST(VEAvm.VLVE as varchar) ELSE '' END AS subsample_amount,
+CASE WHEN VEApm.UNIDADE IS NOT NULL THEN VEApm.UNIDADE WHEN VEAvm.UNIDADE IS NOT NULL THEN VEAvm.UNIDADE ELSE '' END AS subsample_amount_unit,
+                        M.NMUDMETODO01 as laboratorio_subcontratado,
+                        VSA.INFO03 as rango_aceptacion_surrogado,
+                        'VS' + CAST(VS.CDVS AS VARCHAR) as id_vs_eq,
+                        A.CDSITAMOSTRA AS cd_sit_muestra,
+                        /*AGREGADOS EL 01/12/2023*/
+                        VSZON.VLVS AS "zona",
+                        VSALT.VLVS AS "altitud",
+                        normativa = LIM.NMLIMITE,
+                        CASE WHEN HDIGACR.DTSITAMOSTRA IS NOT NULL THEN HDIGACR.DTSITAMOSTRA ELSE CASE WHEN HDIGNAC.DTSITAMOSTRA IS NOT NULL THEN HDIGNAC.DTSITAMOSTRA ELSE NULL END END AS "fecha_envío_informe",
+						CASE WHEN AR.CDAREA=1 THEN VEAEq.VLVE ELSE NULL END AS "equipo_campo",
+						CASE
+                            WHEN VEAffin.FechaFinMuestreo IS NULL and VEAffin2.VLVE IS NOT NULL and ISDATE(VEAffin2.VLVE) = 1 and CAST(SUBSTRING(VEAffin2.VLVE, 1, 2) as INT) < 13
+                                THEN convert(datetime, FORMAT(CAST(VEAffin2.VLVE as datetime), 'yyyy-dd-MM hh:MM:ss.mmmm'), 120)--	
+							WHEN VEAffin.FechaFinMuestreo IS NULL and VEAffin2.VLVE IS NOT NULL and ISNUMERIC(SUBSTRING(VEAffin2.VLVE, 1, 2)) = 1 and CAST(SUBSTRING(VEAffin2.VLVE, 1, 2) as INT) > 12 
+								and (VEAffin.FechaFinMuestreo like '%/%') and ISDATE(VEAffin2.VLVE) = 0
+                                THEN CONVERT(datetime, REPLACE(REPLACE(VEAffin2.VLVE , '-','/'), ';', ':'), 105) -- 11_06_2024		
+                            WHEN VEAffin.FechaFinMuestreo IS NOT NULL and ISDATE(VEAffin.FechaFinMuestreo) = 1 and CAST(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 2) as INT) < 13
+                                THEN FORMAT(CAST(VEAffin.FechaFinMuestreo as datetime), 'yyyy-dd-MM hh:mm:ss.mmm') --
+                            WHEN VEAffin.FechaFinMuestreo IS NOT NULL and CAST(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 2) as INT) > 12 and ISDATE(VEAffin.FechaFinMuestreo) = 0
+                                and (VEAffin.FechaFinMuestreo not like '%p.m.%' and VEAffin.FechaFinMuestreo not like '%a.m.%' ) and (VEAffin.FechaFinMuestreo not like '%   %') 
+                                THEN convert(datetime, VEAffin.FechaFinMuestreo, 105) 	
+                            WHEN VEAffin.FechaFinMuestreo IS NOT NULL and ISDATE(VEAffin.FechaFinMuestreo) = 0
+                                and (VEAffin.FechaFinMuestreo like '%p.m.%' or VEAffin.FechaFinMuestreo like '%pm%')
+                                THEN FORMAT(CONVERT(DATETIME, SUBSTRING(VEAffin.FechaFinMuestreo, 1, 19) + ' PM', 0), 'yyyy-dd-MM hh:mm:ss.mmm')
+                            WHEN VEAffin.FechaFinMuestreo IS NOT NULL and ISDATE(VEAffin.FechaFinMuestreo) = 0
+                                and (VEAffin.FechaFinMuestreo like '%a.m.%' or VEAffin.FechaFinMuestreo like '%am%')
+                                THEN FORMAT(CONVERT(DATETIME, SUBSTRING(VEAffin.FechaFinMuestreo, 1, 19) + ' AM', 0), 'yyyy-dd-MM hh:mm:ss.mmm')
+                            WHEN VEAffin.FechaFinMuestreo IS NOT NULL and ISNUMERIC(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 4)) = 1 --and CAST(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 4) as INT) > 2000
+                                THEN FORMAT(CAST(VEAffin.FechaFinMuestreo as datetime), 'yyyy-MM-dd hh:mm:ss.mmm')	
+                            WHEN VEAffin.FechaFinMuestreo IS NOT NULL and ISNUMERIC(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 2)) = 1 and CAST(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 2) as INT) < 13 and (VEAffin.FechaFinMuestreo like '%-%')
+                                and CHARINDEX('    ', VEAffin.FechaFinMuestreo) > 0 and ISDATE(VEAffin.FechaFinMuestreo) = 0
+                                THEN FORMAT(CAST(REPLACE(REPLACE(VEAffin.FechaFinMuestreo , '    ', ' '), '-','/') as datetime), 'yyyy-dd-MM hh:mm:ss.mmm')
+                            WHEN VEAffin.FechaFinMuestreo IS NOT NULL and ISNUMERIC(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 2)) = 1 and CAST(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 2) as INT) > 12 and (VEAffin.FechaFinMuestreo like '%-%')
+                                and CHARINDEX('    ', VEAffin.FechaFinMuestreo) > 0 and ISDATE(VEAffin.FechaFinMuestreo) = 0
+                                THEN CONVERT(datetime, REPLACE(REPLACE(REPLACE(VEAffin.FechaFinMuestreo , '    ', ' '), '-','/'), ';', ':'), 105)
+                            WHEN VEAffin.FechaFinMuestreo IS NOT NULL and ISNUMERIC(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 2)) = 1 and CAST(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 2) as INT) < 13 and (VEAffin.FechaFinMuestreo like '%-%')
+                                and CHARINDEX('   ', VEAffin.FechaFinMuestreo) = 11 and ISDATE(VEAffin.FechaFinMuestreo) = 0
+                                THEN FORMAT(CAST(REPLACE(REPLACE(VEAffin.FechaFinMuestreo , '   ', ' '), '-','/') as datetime), 'yyyy-dd-MM hh:mm:ss.mmm')
+                            WHEN VEAffin.FechaFinMuestreo IS NOT NULL and ISNUMERIC(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 2)) = 1 and CAST(SUBSTRING(VEAffin.FechaFinMuestreo, 1, 2) as INT) > 12 and (VEAffin.FechaFinMuestreo like '%-%')
+                                and CHARINDEX('   ', VEAffin.FechaFinMuestreo) = 11 and ISDATE(VEAffin.FechaFinMuestreo) = 0 and CHARINDEX('    ', VEAffin.FechaFinMuestreo) = 0
+                                THEN CONVERT(datetime, REPLACE(REPLACE(REPLACE(VEAffin.FechaFinMuestreo , '    ', ' '), '-','/'), ';', ':'), 105)
+                            ELSE NULL 
+                            END AS "fecha_fin_muestreo",					
+						ObsCol.OBS as "obs_coleta",
+                        'PC' + CAST(P.NRCONTROLE1 AS VARCHAR) + '/' + CAST(P.NRCONTROLE2 AS VARCHAR) AS Proceso_Comercial
+						-- JASR/*AGREGADO EL 03/12/2024*/ Fecha de Clibración de los equipos
+						, VEAFCEq.VLVE AS Fecha_Calibracion
+
+, CAST(VSA.INFO02 AS VARCHAR) as teorico_control   -- JASR/*AGREGADO EL 09/06/2025* *MODIFICADO CAST EL 02/08/2025*
+, CAST(VSA.INFO08 AS VARCHAR) as concentracion_control  -- JASR/*AGREGADO EL 09/06/2025* *MODIFICADO CAST EL 02/08/2025*
+, CASE WHEN VS.CDTIPOVS=2 AND VSA.INFO09 = 'Conforme' THEN 1 WHEN VS.CDTIPOVS=2 AND VSA.INFO09 = 'Não Conforme' THEN 6 ELSE 0 END AS parecer_vs_BRA  -- JASR/*AGREGADO EL 09/06/2025* *MODIFICADO CAST EL 02/08/2025*
+, CASE WHEN vs.CDTIPOVS=2 THEN CAST(LEFT(VSA.INFO03, CHARINDEX('-', VSA.INFO03) - 1) AS VARCHAR) ELSE NULL END AS LIE_control  -- JASR/*AGREGADO EL 09/06/2025* *MODIFICADO CAST EL 02/08/2025*
+, CASE WHEN vs.CDTIPOVS=2 THEN CAST(RIGHT(VSA.INFO03, LEN(VSA.INFO03) - CHARINDEX('-', VSA.INFO03)) AS VARCHAR) ELSE NULL END AS LSE_control  -- JASR/*AGREGADO EL 09/06/2025* *MODIFICADO CAST EL 02/08/2025*
+,(CASE WHEN Env.VLINFO IS NOT NULL THEN Env.VLINFO WHEN Bra.VLINFO IS NOT NULL THEN Bra.VLINFO WHEN Chi.VLINFO IS NOT NULL THEN Chi.VLINFO ELSE 'NULL' END) as MuestreadoPor --JASR/*AGREGADO EL 11/08/2025*
+--JASR/*AGREGADO EL 14/08/2025*
+, CONVERT(varchar(1), DATEPART(QUARTER, A.DTCOLETA)) + 'Q' + CONVERT(varchar(4), YEAR(A.DTCOLETA)) AS Trimestre
+, '_' + CAST(PROFINI.VLINFO AS VARCHAR) AS "Profundidad_Inicial" -- JASR/*MODIFICADO EL 20/08/2025*
+, CAST(PROFFIN.VLINFO AS VARCHAR) AS "Profundidad_Final"
+, CAST(PROFUNI.VLINFO AS VARCHAR) AS "Profundidad_Unidad"
+                        
+                    FROM GRPAMOSTRA G with (nolock)
+						/*AGREGADO EL 23/09/2024*/ --Para mostrar siempre el mínimo grupo (Original)
+						LEFT JOIN(SELECT CDAMOSTRA, CDGRPAMOSTRA = MIN(CDGRPAMOSTRA) FROM AMOSTRASGRPAMOSTRA WITH (NOLOCK) GROUP BY CDAMOSTRA) AGA ON G.CDGRPAMOSTRA = AGA.CDGRPAMOSTRA
+                        --LEFT JOIN AMOSTRASGRPAMOSTRA AGA with (nolock) ON G.CDGRPAMOSTRA = AGA.CDGRPAMOSTRA
+                        LEFT JOIN AMOSTRA A with (nolock) ON A.CDAMOSTRA = AGA.CDAMOSTRA
+                        --INNER JOIN AREA AR with (nolock) ON AR.CDAREA = A.CDAREA AND AR.CDAREA NOT IN (8,13)--,37)
+                        INNER JOIN HISTSITAMOSTRA DATEPUBLI with (nolock) ON DATEPUBLI.CDAMOSTRA = A.CDAMOSTRA AND DATEPUBLI.CDSITAMOSTRA = 4 AND DATEPUBLI.CDHISTORICO = (SELECT MAX(CDHISTORICO) FROM HISTSITAMOSTRA WHERE CDAMOSTRA = A.CDAMOSTRA AND CDSITAMOSTRA = 4)
+                        LEFT JOIN HISTSITAMOSTRA DATERECI with (nolock) ON DATERECI.CDAMOSTRA = A.CDAMOSTRA AND DATERECI.CDSITAMOSTRA = 2 AND DATERECI.CDHISTORICO = (SELECT MAX(CDHISTORICO) FROM HISTSITAMOSTRA WHERE CDAMOSTRA = A.CDAMOSTRA AND CDSITAMOSTRA = 2)
+                        LEFT JOIN UDSAMOSTRA UDSA with (nolock) ON UDSA.CDAMOSTRA = A.CDAMOSTRA
+--JASR/*AGREGADO EL 14/08/2025*
+LEFT JOIN UDAMOSTRA02 UD02 with (nolock) ON  UD02.CDUDAMOSTRA02=UDSA.CDUDAMOSTRA02
+                        LEFT JOIN LIMITE LIM with (nolock) ON LIM.CDLIMITE = A.CDLIMITE
+                        LEFT JOIN EMPRESA ECON with (nolock) ON ECON.CDEMPRESA = A.CDEMPRESACON
+                        LEFT JOIN EMPRESA ESOL with (nolock) ON ESOL.CDEMPRESA = A.CDEMPRESASOL
+                        LEFT JOIN METODOSAM MA with (nolock) ON MA.CDAMOSTRA = A.CDAMOSTRA 
+                        --LEFT JOIN LABSMETODO LM ON LM.IDAUXMETODO = (SELECT IDAUXMETODO FROM METODOANALISE WHERE CDMETODO = MA.CDMETODO) AND LM.ORDEM = (SELECT MIN(LM1.ORDEM) FROM LABSMETODO LM1 WHERE LM1.IDAUXMETODO = LM.IDAUXMETODO)
+                        LEFT JOIN LABORATORIO L with (nolock) ON L.CDLABORATORIO = MA.CDLABORATORIO  
+                        INNER JOIN AREA AR ON AR.CDAREA = L.CDAREA AND AR.CDAREA NOT IN (8,13)--,37)  -- filtra los metodos que son informaciones de la muestra
+                        LEFT JOIN UNIDADE UL with (nolock) ON UL.CDUNIDADE = L.CDUNIDADE
+                        --LEFT JOIN UDUNIDADE02 PAIS with (nolock) ON PAIS.CDUDUNIDADE02 = UL.CDUDUNIDADE02
+                        INNER JOIN METODOANALISE M with (nolock) ON M.CDMETODO = MA.CDMETODO AND M.IDAUXMETODO not in (13507,13540,21410,24077,24085)
+                        LEFT JOIN TIPOPRESERVACAO TP ON TP.CDTIPOPRESERVACAO = M.CDTIPOPRESERVACAO
+                        LEFT JOIN UDMETODO06 UD6 with (nolock) ON UD6.CDUDMETODO06 = M.CDUDMETODO06
+                        LEFT JOIN UDMETODO02 UD2 ON UD2.CDUDMETODO02 = M.CDUDMETODO02
+                        LEFT JOIN UDMETODO01 UD1 with (nolock) ON UD1.CDUDMETODO01 = M.CDUDMETODO01
+                        LEFT JOIN MATRIZ MX with (nolock) ON MX.CDMATRIZ = A.CDMATRIZ
+                        LEFT JOIN TIPOAMOSTRA TA with (nolock) ON TA.CDTIPOAMOSTRA = A.CDTIPOAMOSTRA
+                        LEFT JOIN VSAMOSTRA VSA with (nolock) ON VSA.CDAMOSTRA=A.CDAMOSTRA AND VSA.CDMETODO=MA.CDMETODO
+                        LEFT JOIN OBSAMOSTRA OA ON OA.CDAMOSTRA = VSA.CDAMOSTRA AND OA.CDMETODO = VSA.CDMETODO AND OA.CDTIPOOBSERVACAO = 8
+						LEFT JOIN OBSAMOSTRA ObsCol ON ObsCol.CDAMOSTRA = VSA.CDAMOSTRA AND ObsCol.CDTIPOOBSERVACAO = 5 AND ObsCol.FLATIVO like 's'
+                        LEFT JOIN ACREDITACAOVSAM AVSA ON AVSA.CDAMOSTRA = A.CDAMOSTRA AND AVSA.CDVS = VSA.CDVS
+                        LEFT JOIN ACREDITACAO ACR ON ACR.CDACREDITACAO = AVSA.CDACREDITACAO
+                        LEFT JOIN VARSAIDA VS with (nolock) ON VS.CDVS=VSA.CDVS --AND VS.CDTIPOVS = 1 --AND VS.NMUDVS04 NOT LIKE 'VS'
+                        INNER JOIN VSMETODO VSM ON VSM.CDMETODO = M.CDMETODO AND VSM.CDVS = VSA.CDVS
+                        LEFT JOIN VSLIMITE VSL ON VSL.CDLIMITE = A.CDLIMITE AND VSA.CDVS = VSL.CDVS
+                        --LEFT JOIN PARECERAM PAR with (nolock) ON PAR.CDPARECERAM=A.CDPARECERAM
+                        LEFT JOIN (SELECT MAX(CDCOLETA) AS CDCOLETA, CDAMOSTRA FROM AMOSTRASCOLETA GROUP BY CDAMOSTRA) ACL ON ACL.CDAMOSTRA = A.CDAMOSTRA
+                        LEFT JOIN VSAMOSTRA VSLAT with (nolock) ON VSLAT.CDAMOSTRA = A.CDAMOSTRA AND VSLAT.CDVS = 8090 -- Latitud_n
+                        LEFT JOIN VSAMOSTRA VSLON with (nolock) ON VSLON.CDAMOSTRA = A.CDAMOSTRA AND VSLON.CDVS = 8091 -- Longitud_este
+						--Adicionado Zona, Altitud el 01/12/2023
+						LEFT JOIN VSAMOSTRA VSZON with (nolock) ON VSZON.CDAMOSTRA = A.CDAMOSTRA AND VSZON.CDVS = 8092 -- ZONA
+						LEFT JOIN VSAMOSTRA VSALT with (nolock) ON VSALT .CDAMOSTRA = A.CDAMOSTRA AND VSALT .CDVS = 3160 -- ALTITUD
+						LEFT JOIN VSAMOSTRA VSAP with (nolock) ON VSAP.CDAMOSTRA = A.CDAMOSTRA AND VSAP.CDVS = 8093 --Descripción Procedencia de la Muestra
+                        LEFT JOIN AMOSTRASITENSPRO AIP with (nolock) ON AGA.CDAMOSTRA = AIP.CDAMOSTRA AND AIP.FLATIVO = 'S'
+                        LEFT JOIN COLETA CL with (nolock) ON CL.CDCOLETA = ACL.CDCOLETA AND CL.CDPROCESSO = AIP.CDPROCESSO
+                        LEFT JOIN VEMETODO VEM with (nolock) ON VEM.CDMETODO = M.CDMETODO AND VEM.CDVEMETODO = (SELECT MIN(CDVEMETODO) FROM VEMETODO WHERE CDMETODO = M.CDMETODO AND CDVE = 35)
+                        LEFT JOIN VEAMOSTRA DTAN with (nolock) ON DTAN.CDAMOSTRA = A.CDAMOSTRA AND DTAN.CDVEMETODO = VEM.CDVEMETODO
+                        LEFT JOIN VEMETODO VEMpm with (nolock) ON VEMpm.CDMETODO = MA.CDMETODO AND (VEMpm.CDVE = 175 or VEMpm.NMVEMETODO = 'Massa de Amostra' ) --Variable de Entrada Peso dela Muestra
+                        LEFT JOIN VEAMOSTRA VEApm with (nolock) ON VEApm.CDAMOSTRA = A.CDAMOSTRA AND VEApm.CDVEMETODO = VEMpm.CDVEMETODO-- Valor de l VE Peso de la Muestra
+--JASR/*AGREGADO EL 14/08/2025*
+LEFT JOIN VEMETODO VEMvm with (nolock) ON VEMvm.CDMETODO = MA.CDMETODO AND (VEMvm.CDVE = 240) --Variable de Entrada Volumen de la Muestra
+LEFT JOIN VEAMOSTRA VEAvm with (nolock) ON VEAvm.CDAMOSTRA = A.CDAMOSTRA AND VEAvm.CDVEMETODO = VEMvm.CDVEMETODO-- Variable de Entrada Volumen de la Muestra                        
+
+--LEFT JOIN VEMETODO VEMfini ON VEMfini.CDMETODO = MA.CDMETODO AND VEMfini.CDVE = 606 --AND VEM.CDVS = VS.CDVS 
+                        --LEFT JOIN VEAMOSTRA VEAfini with (nolock) on VEAfini.CDAMOSTRA = A.CDAMOSTRA AND VEAfini.CDVEMETODO = VEMfini.CDVEMETODO 
+						--Condicion para que la fecha fin muestreo de la muestra en emisiones sea el maximo
+						LEFT JOIN(
+							SELECT A.CDAMOSTRA,MAX(VEAffin.VLVE) AS FechaFinMuestreo FROM AMOSTRA A
+							LEFT JOIN METODOSAM MA ON MA.CDAMOSTRA=A.CDAMOSTRA
+							LEFT JOIN VEMETODO VEMffin ON VEMffin.CDMETODO = MA.CDMETODO AND VEMffin.CDVE = 607
+							LEFT JOIN VEAMOSTRA VEAffin with (nolock) on VEAffin.CDAMOSTRA = A.CDAMOSTRA AND VEAffin.CDVEMETODO = VEMffin.CDVEMETODO
+							group by a.cdamostra
+						)VEAffin on VEAffin.CDAMOSTRA=a.CDAMOSTRA
+						--Condicionales para Fecha Fin Muestreo
+                        LEFT JOIN VEMETODO VEMffin2 ON VEMffin2.CDMETODO = MA.CDMETODO AND VEMffin2.CDVE = 656
+                        LEFT JOIN VEAMOSTRA VEAffin2 with (nolock) on VEAffin2.CDAMOSTRA = A.CDAMOSTRA AND VEAffin2.CDVEMETODO = VEMffin2.CDVEMETODO                       
+                        --Condicionales para Fecha Inicio Analisis
+                        LEFT JOIN VEMETODO VEMFini with (nolock) ON VEMFini.CDMETODO = M.CDMETODO AND VEMFini.CDVEMETODO = (SELECT MIN(CDVEMETODO) FROM VEMETODO WHERE CDMETODO = M.CDMETODO AND CDVE = 353)
+                        LEFT JOIN VEAMOSTRA DTANFini with (nolock) ON DTANFini.CDAMOSTRA = A.CDAMOSTRA AND DTANFini.CDVEMETODO = VEMFini.CDVEMETODO                                       
+                        LEFT JOIN INFOAMOSTRA AS I3 with (nolock) ON I3.CDAMOSTRA = A.CDAMOSTRA AND I3.CDINFO = 3 --APERTURA CONTENEDOR BRASIL
+                        LEFT JOIN INFOAMOSTRA AS I25 with (nolock) ON I25.CDAMOSTRA = A.CDAMOSTRA AND I25.CDINFO = 25 --APERTURA CONTENEDOR PERU
+                        LEFT JOIN INFOAMOSTRA AS IFC with (nolock) ON IFC.CDAMOSTRA = A.CDAMOSTRA AND IFC.CDINFO = 1089 --APERTURA CONTENEDOR
+                        LEFT JOIN INFOAMOSTRA AS PROVE with (nolock) ON A.CDAMOSTRA = PROVE.CDAMOSTRA AND PROVE.CDINFO = 860 --proveedor para MAKROS PERU
+                        LEFT JOIN INFOAMOSTRA AS SKU with (nolock) ON A.CDAMOSTRA = SKU.CDAMOSTRA AND SKU.CDINFO = 859 --SKU para MAKROS PERU
+                        LEFT JOIN INFOAMOSTRA AS FPRO with (nolock) ON A.CDAMOSTRA = FPRO.CDAMOSTRA AND FPRO.CDINFO = 89 --FPRODUCCION para MAKROS PERU
+                        LEFT JOIN INFOAMOSTRA AS FVEN with (nolock) ON A.CDAMOSTRA = FVEN.CDAMOSTRA AND FVEN.CDINFO = 78 --FVENCIMIENTOpara MAKROS PERU
+						
+						LEFT JOIN INFOAMOSTRA IFRE1 ON IFRE1.CDAMOSTRA = A.CDAMOSTRA AND IFRE1.CDINFO = 724 --Fecha de Recepción - SCL /*AGREGADO EL 11/07/2024 Para considerar Chile*/
+						LEFT JOIN INFOAMOSTRA IFRE2 ON IFRE2.CDAMOSTRA = A.CDAMOSTRA AND IFRE2.CDINFO = 725 --Fecha de Recepción - ANT /*AGREGADO EL 11/07/2024 Para considerar Chile*/
+
+			--JASR/*AGREGADO EL 11/08/2025*
+			LEFT JOIN(SELECT CDAMOSTRA, VLINFO FROM INFOAMOSTRA WHERE CDINFO = 17) ENV ON ENV.CDAMOSTRA = A.CDAMOSTRA -- Muestreado por
+			LEFT JOIN(SELECT CDAMOSTRA, VLINFO FROM INFOAMOSTRA WHERE CDINFO = 1) BRA ON BRA.CDAMOSTRA = A.CDAMOSTRA-- Muestreado por
+			LEFT JOIN(SELECT CDAMOSTRA, VLINFO FROM INFOAMOSTRA WHERE CDINFO = 54) CHI ON CHI.CDAMOSTRA = A.CDAMOSTRA-- Muestreado por
+--JASR/*AGREGADO EL 14/08/2025*
+LEFT JOIN INFOAMOSTRA AS PROFINI with (nolock) ON A.CDAMOSTRA = PROFINI.CDAMOSTRA AND PROFINI.CDINFO = 2211 --Profundidad Inicial
+LEFT JOIN INFOAMOSTRA AS PROFFIN with (nolock) ON A.CDAMOSTRA = PROFFIN.CDAMOSTRA AND PROFFIN.CDINFO = 2212 --Profundidad Final
+LEFT JOIN INFOAMOSTRA AS PROFUNI with (nolock) ON A.CDAMOSTRA = PROFUNI.CDAMOSTRA AND PROFUNI.CDINFO = 2213 --Profundidad Unidad
+
+                        LEFT JOIN VSAMOSTRA VSSO ON VSSO.CDAMOSTRA = A.CDAMOSTRA AND VSSO.CDVS = 1
+                        LEFT JOIN VSAMOSTRA VSHU ON VSHU.CDAMOSTRA = A.CDAMOSTRA AND VSHU.CDVS = 2
+                        LEFT JOIN INFOAMOSTRA AS SLC with (nolock) ON A.CDAMOSTRA = SLC.CDAMOSTRA AND SLC.CDINFO =  1105 -- SYS_LOC_CODE, debe ser agregado en las infos de la muestra si su registro es complejo
+                        INNER JOIN PROCESSO P with (nolock) ON P.CDPROCESSO = AIP.CDPROCESSO AND P.CDSITPROCESSO not in (3,4)
+                        INNER JOIN ITENSPROCESSO ITP ON ITP.CDPROCESSO = P.CDPROCESSO AND ITP.CDITEM = AIP.CDITEM
+                        LEFT JOIN VEMETODO VEMP ON VEMP.CDMETODO = M.CDMETODO AND VEMP.CDVE in (11,4)
+                        LEFT JOIN VEAMOSTRA VEP ON VEP.CDVEMETODO = VEMP.CDVEMETODO AND VEP.CDAMOSTRA = A.CDAMOSTRA
+                        --left join AMOSTRASCONCORRIDA aca on aca.CDCORRIDA = ma.CDCORRIDA
+                        --left join CORRIDAANALITICA ca on ca.CDCORRIDA = aca.CDCORRIDA
+                        --left join AMOSTRA aq on aq.CDAMOSTRA = aca.CDAMOSTRA
+                        LEFT JOIN CORRIDAANALITICA CA ON CA.CDCORRIDA = MA.CDCORRIDA 
+                        LEFT JOIN AMOSTRASCONCORRIDA ACCB ON ACCB.CDCORRIDA = MA.CDCORRIDA 
+                        LEFT JOIN AMOSTRA AQB ON AQB.CDAMOSTRA = ACCB.CDAMOSTRA AND AQB.CDCLASSEAMOSTRA = 5 
+                        LEFT JOIN AMOSTRASCONCORRIDA ACCE ON ACCE.CDCORRIDA = MA.CDCORRIDA 
+                        LEFT JOIN AMOSTRA AQE ON AQE.CDAMOSTRA = ACCE.CDAMOSTRA AND AQE.CDCLASSEAMOSTRA = 6
+                        /*AGREGADOS EL 01/12/2023*/
+                        LEFT JOIN HISTSITAMOSTRA HDIGACR WITH (NOLOCK) ON HDIGACR.CDAMOSTRA = A.CDAMOSTRA AND HDIGACR.CDSITAMOSTRA = 118 AND HDIGACR.CDHISTORICO = (SELECT MAX(CDHISTORICO) FROM HISTSITAMOSTRA WHERE CDAMOSTRA = A.CDAMOSTRA AND CDSITAMOSTRA = 118)
+                        LEFT JOIN HISTSITAMOSTRA HDIGNAC WITH (NOLOCK) ON HDIGNAC.CDAMOSTRA = A.CDAMOSTRA AND HDIGNAC.CDSITAMOSTRA = 119 AND HDIGNAC.CDHISTORICO = (SELECT MAX(CDHISTORICO) FROM HISTSITAMOSTRA WHERE CDAMOSTRA = A.CDAMOSTRA AND CDSITAMOSTRA = 119)
+						LEFT JOIN VEMETODO VEMEq with (nolock) ON VEMEq.CDMETODO = M.CDMETODO AND VEMEq.CDVEMETODO = (SELECT MIN(CDVEMETODO) FROM VEMETODO WHERE CDMETODO = M.CDMETODO AND CDVE = 158)
+						LEFT JOIN VEAMOSTRA VEAEq with (nolock) ON VEAEq.CDAMOSTRA = A.CDAMOSTRA AND VEAEq.CDVEMETODO = VEMEq.CDVEMETODO
+						-- JASR/*AGREGADO EL 03/12/2024*/ Fecha de Clibración de los equipos
+						LEFT JOIN VEMETODO VEMFCEq with (nolock) ON VEMFCEq.CDMETODO = M.CDMETODO AND VEMFCEq.CDVEMETODO = (SELECT MIN(CDVEMETODO) FROM VEMETODO WHERE CDMETODO = M.CDMETODO AND CDVE = 645)
+						LEFT JOIN VEAMOSTRA VEAFCEq with (nolock) ON VEAFCEq.CDAMOSTRA = A.CDAMOSTRA AND VEAFCEq.CDVEMETODO = VEMFCEq.CDVEMETODO
+LEFT JOIN UDTIPOAMOSTRA03 UTA03 with (nolock) ON UTA03.CDUDTIPOAMOSTRA03=TA.CDUDTIPOAMOSTRA03
+                        
+                    WHERE
+                        A.CDCLASSEAMOSTRA in (1,7) AND A.FLATIVO = 'S'
+						--AND A.CDAMOSTRA=11841386
+                        AND G.NRCONTROLE1 IN (48939) AND G.NRCONTROLE2 = 2024 AND MX.CDMATRIZ in (103,104,105,106,107)  AND UDSA.CDUDAMOSTRA02 in (0)  AND VS.CDTIPOVS = 1
+                    
+                    UNION  -- JSR 11_07 11-07 - Se agregó UNION con métodos de Ecotoxicidad Brasil 
+
+                    SELECT DISTINCT
+                        'N' AS "tipo",
+                        A.CDAMOSTRA AS "codigo_muestra",
+                        A.IDAMOSTRA AS "estacion",
+                        NULL as "pe_numero_bambas",
+                        CAST(A.NRCONTROLE1 AS VARCHAR) + '/' + CAST(A.NRCONTROLE2 AS VARCHAR) + '-' + CAST(A.NRCONTROLE3 AS VARCHAR)  AS Nro_muestra_completo,
+                        A.NRCONTROLE1 As "numero_muestra",
+                        A.NRCONTROLE2 As "anho_muestra",
+                        A.NRCONTROLE3 As "sub_muestra",
+                        A.SUPLEMENTO As "susti_muestra",
+                        G.NRCONTROLE1 AS "numero_grupo",
+                        G.NRCONTROLE2 AS "anho_grupo",
+                        P.NRCONTROLE1 AS "numero_proceso",
+                        P.NRCONTROLE2 AS "anho_proceso",
+                        NULL AS "descripcion_item_proceso",
+                        NULL AS "porcentaje_solidos",
+                        NULL AS "porcentaje_humedad",
+                        A.IDPROCESSO AS "proyecto",
+                        MX.NMMATRIZ as "matriz",
+                        NULL as "nombre_laboratorio",
+                        NULL AS "referencia_metodo_preparacion",
+                        NULL As "referencia_metodo",
+                        NULL AS "referencia_metodo_analise",
+                        M.DESCMETODO AS "descripcion_metodo",
+                        M.IDAUXMETODO AS "idaux_metodo",
+                        CAST(M.IDAUXMETODO AS VARCHAR) + '-' + 'VE' + CAST(VEM.CDVEMETODO AS VARCHAR) AS "idauxcdvs", -- JS 24/09/2024
+                        M.IDMETODO AS "id_metodo",
+                        NULL As "codigo_cas",
+                        CASE WHEN VE.CDVE is not null THEN 'VE' + CAST(VEM.CDVEMETODO AS VARCHAR) ELSE CAST(VEM.CDVEMETODO AS VARCHAR) END AS "id_vs", -- JS 12-07 12_07, 24/09/2024
+                        VE.NMVE AS "variable_salida",
+                        VEA.VLVE AS "resultado",
+                        NULL AS "unidad",
+                        NULL AS "incerteza",
+                        NULL AS "parecer",
+                        NULL AS "factor_dilucion",
+                        NULL as "limite_inferior",
+                        NULL as "limite_superior",
+                        NULL as "limite_texto",
+                        NULL As "limite_deteccion",			
+                        NULL As "limite_cuantificacion",
+                        NULL AS "area",
+                        TA.NMTIPOAMOSTRA AS "tipo_muestra",
+                        TA.IDTIPOAMOSTRA AS "id_tipo_muestra",
+                        ECON.IDAUXEMPRESA AS "idaux_empresa",
+                        ESOL.RAZAOSOCIAL AS "solicitante",
+                        ECON.RAZAOSOCIAL AS "contratante",		
+                        A.DTCOLETA AS "fecha_muestreo",
+			REPLACE(STR(CAST(A.DTCOLETA AS float) +2,5,5),'.',',') AS F_Muestreo_Numero, -- JASR/*AGREGADO EL 28/02/2025*/
+			RIGHT(STR(CAST(A.DTCOLETA AS float) +2,11,5),5) AS H_Muestreo_Numero, -- JASR/*AGREGADO EL 28/02/2025*/
+                        NULL AS "fecha_recepcion",
+                        NULL AS "fecha_publicacion",
+                        --NULL AS "fecha_caja_termica",
+                        --"fecha_caja_termica" = CASE WHEN DTREC.VLVE IS NULL THEN NULL ELSE DTREC.VLVE END, -- JS 19_07
+						"fecha_caja_termica" = NULL, -- JS 30_07 30-07
+                        NULL AS "fecha_entrega",
+                        NULL AS "proveedor",
+                        NULL AS "sku",
+                        NULL AS "fecha_produccion",
+                        NULL AS "fecha_vencimiento",
+                        NULL AS "muestra_compuesta",
+                        NULL AS "conformidad_vs",
+                        CASE WHEN DTAN.VLVE IS NOT NULL THEN DTAN.VLVE ELSE A.DTCOLETA END AS "fecha_analisis",
+                        --NULL AS "fecha_preparacion",
+						"fecha_preparacion" = CASE WHEN DTREC.VLVE IS NULL THEN NULL ELSE DTREC.VLVE END, -- JS 30_07 30-07
+                        NULL AS "id_coleta",
+                        NULL AS "procedencia_muestra",
+                        NULL AS "tipo_muestra_servicio",
+			NULL AS "tipo_muestra_auxiliar",
+                        NULL AS "nombre_estacion_duplicado",
+                        NULL AS "nombre_estacion_original_del_duplicado",
+                        NULL AS "latitud_norte",
+                        NULL AS "longitud_este",
+                        NULL as version_informe,
+                        COALESCE(SLC.VLINFO,CASE WHEN UDSA.NMUDAMOSTRA11 IS NULL THEN NULL ELSE UDSA.NMUDAMOSTRA11 END) AS "sys_loc_code", -- JASR/*AGREGADO EL 28/02/2025*/
+                        NULL as "nombre_acreditacion",
+                        NULL as tipo_test,
+                        1 AS id_tipo_vs,
+                        NULL AS limite_deteccion_metodo,
+                        NULL AS limite_cuantificacion_metodo,
+                        NULL as muestra_control,
+                        NULL as control_test_type,
+                        NULL as control_numero_corrida,
+                        NULL as preservante_metodo,
+                        NULL as sample_type,
+                        NULL as sample_source,
+                        NULL as subsample_amount,
+                        NULL as subsample_amount_unit,
+                        NULL as laboratorio_subcontratado,
+                        NULL as rango_aceptacion_surrogado,
+                        'VE' + CAST(VEM.CDVEMETODO AS VARCHAR) as id_vs_eq, --JS 24/09/2024 Se modificó para consultar el CDVEMETODO 
+                        A.CDSITAMOSTRA as cd_sit_amostra,
+                        NULL AS "zona",
+                        NULL AS "altitud",
+                        normativa = NULL,
+                        NULL AS "fecha_envío_informe",
+                        NULL AS "equipo_campo",
+                        NULL AS "fecha_fin_muestreo",						
+                        NULL as "obs_coleta",
+                        NULL AS Proceso_Comercial
+						-- JASR/*AGREGADO EL 03/12/2024*/ Fecha de Clibración de los equipos
+						, NULL AS Fecha_Calibracion
+
+, NULL as teorico_control   -- JASR/*AGREGADO EL 05/06/2025*
+, NULL as concentracion_control  -- JASR/*AGREGADO EL 05/06/2025*
+, NULL as parecer_vs_BRA  -- JASR/*AGREGADO EL 05/06/2025*
+, NULL AS LIE_control  -- JASR/*AGREGADO EL 05/06/2025*
+, NULL AS LSE_control  -- JASR/*AGREGADO EL 05/06/2025*
+, NULL as MuestreadoPor
+--JASR/*AGREGADO EL 14/08/2025*
+, NULL as Trimestre
+, NULL as "Profundidad_Inicial"
+, NULL as "Profundidad_Final"
+, NULL as "Profundidad_Unidad"
+                        
+                    FROM AMOSTRA A with (nolock)
+                    INNER JOIN HISTSITAMOSTRA DATEPUBLI with (nolock) ON DATEPUBLI.CDAMOSTRA = A.CDAMOSTRA AND DATEPUBLI.CDSITAMOSTRA = 4 AND DATEPUBLI.CDHISTORICO = (SELECT MAX(CDHISTORICO) FROM HISTSITAMOSTRA WHERE CDAMOSTRA = A.CDAMOSTRA AND CDSITAMOSTRA = 4)
+                    LEFT JOIN HISTSITAMOSTRA DATERECI with (nolock) ON DATERECI.CDAMOSTRA = A.CDAMOSTRA AND DATERECI.CDSITAMOSTRA = 2 AND DATERECI.CDHISTORICO = (SELECT MAX(CDHISTORICO) FROM HISTSITAMOSTRA WHERE CDAMOSTRA = A.CDAMOSTRA AND CDSITAMOSTRA = 2)
+                    /*AGREGADO EL 23/09/2024*/ --Para mostrar siempre el mínimo grupo (Original)
+					LEFT JOIN(SELECT CDAMOSTRA, CDGRPAMOSTRA = MIN(CDGRPAMOSTRA) FROM AMOSTRASGRPAMOSTRA WITH (NOLOCK) GROUP BY CDAMOSTRA) AGA ON AGA.CDAMOSTRA = A.CDAMOSTRA
+                    INNER JOIN GRPAMOSTRA G with (nolock) ON G.CDGRPAMOSTRA=AGA.CDGRPAMOSTRA
+                    INNER JOIN AMOSTRASITENSPRO AIP with (nolock) ON A.CDAMOSTRA = AIP.CDAMOSTRA AND AIP.FLATIVO = 'S'
+                    INNER JOIN PROCESSO P with (nolock) ON P.CDPROCESSO = AIP.CDPROCESSO AND P.CDSITPROCESSO not in (3,4)   
+                    LEFT JOIN METODOSAM MA ON MA.CDAMOSTRA = A.CDAMOSTRA
+                    LEFT JOIN EMPRESA ECON with (nolock) ON ECON.CDEMPRESA = A.CDEMPRESACON
+                    LEFT JOIN EMPRESA ESOL with (nolock) ON ESOL.CDEMPRESA = A.CDEMPRESASOL
+		    LEFT JOIN UDSAMOSTRA UDSA with (nolock) ON UDSA.CDAMOSTRA = A.CDAMOSTRA -- JASR/*AGREGADO EL 28/02/2025*/
+  		    LEFT JOIN INFOAMOSTRA AS SLC with (nolock) ON A.CDAMOSTRA = SLC.CDAMOSTRA AND SLC.CDINFO =  1105 -- JASR/*AGREGADO EL 28/02/2025*/
+                    LEFT JOIN METODOANALISE M with (nolock) ON M.CDMETODO = MA.CDMETODO --AND M.IDAUXMETODO not in (13507,13540,21410,24077,24085)
+                    LEFT JOIN MATRIZ MX with (nolock) ON MX.CDMATRIZ = A.CDMATRIZ
+                    LEFT JOIN TIPOAMOSTRA TA with (nolock) ON TA.CDTIPOAMOSTRA = A.CDTIPOAMOSTRA
+                    LEFT JOIN VEMETODO VEM ON VEM.CDMETODO=MA.CDMETODO 
+                    LEFT JOIN VEAMOSTRA VEA with (nolock) ON VEA.CDAMOSTRA = A.CDAMOSTRA AND VEM.CDVEMETODO=vea.CDVEMETODO
+                    LEFT JOIN VARENTRADA VE ON VE.CDVE=VEM.CDVE
+                    LEFT JOIN VEMETODO VEM1 with (nolock) ON VEM1.CDMETODO = M.CDMETODO AND VEM1.CDVEMETODO = (SELECT MIN(CDVEMETODO) FROM VEMETODO WHERE CDMETODO = M.CDMETODO AND CDVE = 35)
+                    LEFT JOIN VEAMOSTRA DTAN with (nolock) ON DTAN.CDAMOSTRA = A.CDAMOSTRA AND DTAN.CDVEMETODO = VEM1.CDVEMETODO
+                    -- JS 19_07
+                    LEFT JOIN VEMETODO VEM2 with (nolock) ON VEM2.CDMETODO = M.CDMETODO AND VEM2.CDVEMETODO = (SELECT MIN(CDVEMETODO) FROM VEMETODO WHERE CDMETODO = M.CDMETODO AND CDVE = 709)
+                    LEFT JOIN VEAMOSTRA DTREC with (nolock) ON DTREC.CDAMOSTRA = A.CDAMOSTRA AND DTREC.CDVEMETODO = VEM2.CDVEMETODO
+                        
+                    WHERE
+                        A.FLATIVO = 'S' AND A.CDCLASSEAMOSTRA IN (1)
+                        AND M.IDMETODO LIKE '%ECOTOX%'  -- JS 30_07 30-07 / JS 27_02_2025
+                        --AND A.CDAMOSTRA=11841386
+						AND G.NRCONTROLE1 IN (48939) AND G.NRCONTROLE2 = 2024 AND MX.CDMATRIZ in (103,104,105,106,107)  order by 1
+                    

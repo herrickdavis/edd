@@ -12,16 +12,16 @@
     <!-- Scripts -->
     <script src="{{ mix('js/app.js') }}" defer></script>
 
-    <!-- Font Awesome 
+    <!-- Font Awesome
     <script src="https://kit.fontawesome.com/66b016d0c4.js" crossorigin="anonymous"></script>-->
 
     <!-- Styles -->
     <link href="{{ mix('css/app.css') }}" rel="stylesheet">
 
     <!--<link href="https://cdn.jsdelivr.net/npm/@mdi/font@4.x/css/materialdesignicons.min.css" rel="stylesheet">-->
-    
+
     <!--<link href="https://fonts.googleapis.com/css?family=Material+Icons" rel="stylesheet">-->
-    
+
 
     <!--<script src="https://bossanova.uk/jexcel/v4/jexcel.js"></script>
     <script src="https://bossanova.uk/jsuites/v2/jsuites.js"></script>
@@ -46,7 +46,7 @@
                         <button v-if="!this.$store.state.vertical" @click="mapeo_analitos" class="btn btn-info text-light" title="Mapeo de Analitos" data-toggle="modal">
                             <i class="fas fa-sort fa-fw"></i>
                         </button>
-                        <button class="btn btn-danger" v-if="this.$store.state.editando" @click="eliminar" title="Elimina Plantilla" data-toggle="modal" data-target="#inicialModal">
+                        <button class="btn btn-danger" v-if="this.$store.state.editando" title="Elimina Plantilla" data-toggle="modal" data-target="#eliminarPlanilla">
                             <i class="fas fa-trash-alt fa-fw"></i>
                         </button>
                         <button class="btn btn-primary" title="Buscar Plantilla" data-toggle="modal" data-target="#buscarPlantilla">
@@ -60,7 +60,7 @@
                         <button class="btn btn-success" title="Guardar Reporte" @click="guardarReporte" data-toggle="modal">
                             <i class="fas fa-save fa-fw"></i>
                         </button>
-                        <button class="btn btn-danger" title="Eliminar Reporte" data-toggle="modal" data-target="#inicialModal">
+                        <button class="btn btn-danger" title="Eliminar Reporte" data-toggle="modal" data-target="#eliminarReporte">
                             <i class="fas fa-trash-alt fa-fw"></i>
                         </button>
                         <button class="btn btn-primary" title="Buscar Reporte" data-toggle="modal" data-target="#buscarReporte">
@@ -116,7 +116,7 @@
                 </div>
                 </div>
             </div>
-        </div>        
+        </div>
         <!-- Modal Buscar Planilla-->
         <div class="modal fade" id="buscarPlantilla" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog" role="document">
@@ -140,6 +140,28 @@
                             <span class="sr-only">Loading...</span>
                         </div>
                         Editar
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal Eliminar Planilla AS 14_02 14-02-->
+        <div class="modal fade" id="eliminarPlanilla" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Eliminar Planilla</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="exampleModalLabel">¿Está seguro que desea eliminar la Planilla?</p>                    
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-danger" @click="eliminar" id="btn-simple">                        
+                        Eliminar
                     </button>
                 </div>
                 </div>
@@ -189,6 +211,28 @@
                             <span class="sr-only">Loading...</span>
                         </div>
                         Editar
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal Eliminar  Reporte AS 14_02 14-02-->                
+        <div class="modal fade" id="eliminarReporte" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Eliminar Reporte</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="exampleModalLabel">¿Está seguro que desea eliminar el Reporte?</p>                    
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-danger" @click="eliminar_Reporte" id="btn-simple">                        
+                        Eliminar
                     </button>
                 </div>
                 </div>

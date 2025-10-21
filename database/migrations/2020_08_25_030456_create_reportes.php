@@ -23,6 +23,7 @@ class CreateReportes extends Migration
             $table->enum('activo', ['S', 'N']);
             $table->timestamps();
             $table->index(['id_cliente','id_usuario_creo','id_usuario_modifico']);
+            $table->string('nombre_archivo', 200);
         });
     }
 

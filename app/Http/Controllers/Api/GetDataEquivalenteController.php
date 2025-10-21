@@ -50,7 +50,7 @@ class GetDataEquivalenteController extends Controller
      */
     public function store(Request $request)
     {
-        set_time_limit(600);
+        set_time_limit(1000);
         $id_empresa = $request->id_empresa;
         $tipo_equivalente = $request->tipo_equivalente;
 
@@ -79,6 +79,33 @@ class GetDataEquivalenteController extends Controller
                 DATEPUBLI.DTSITAMOSTRA >= @FeIni AND DATEPUBLI.DTSITAMOSTRA <= @FeFin
                 AND E.IDAUXEMPRESA = ?
                 ORDER BY 2",[$id_empresa[0]]);
+        }else{ // AS - 25_07 - 25-07
+            if($tipo_equivalente == "3") {
+                $equivalentes = DB::connection('sqlsrv')
+                    ->select("
+                    DECLARE @FeIni DATETIME, @FeFin DATETIME
+                    SET @FeIni = DATEADD(YEAR , -2 , getdate())
+                    SET @FeFin = getdate()
+                    
+                    SELECT DISTINCT
+                    CAST(M.IDAUXMETODO AS VARCHAR) + '-' + CAST(VS.CDVS AS VARCHAR) AS ID,
+                    VS.NMVS AS MYLIMS,
+                    null AS EQUIVALENTE,
+                    M.DESCMETODO as COL1,
+                    VS.CAS AS COL2,
+                    VSA.UNIDADE AS COL3
+                    FROM AMOSTRA A
+                    INNER JOIN HISTSITAMOSTRA DATEPUBLI with (nolock) ON DATEPUBLI.CDAMOSTRA = A.CDAMOSTRA AND DATEPUBLI.CDSITAMOSTRA = 4 AND DATEPUBLI.CDHISTORICO = (SELECT MAX(CDHISTORICO) FROM HISTSITAMOSTRA WHERE CDAMOSTRA = A.CDAMOSTRA AND CDSITAMOSTRA = 4)
+                    INNER JOIN METODOSAM MA ON MA.CDAMOSTRA = A.CDAMOSTRA
+                    INNER JOIN METODOANALISE M ON M.CDMETODO = MA.CDMETODO
+                    INNER JOIN VSAMOSTRA VSA ON VSA.CDAMOSTRA = A.CDAMOSTRA AND VSA.CDMETODO = MA.CDMETODO
+                    INNER JOIN VARSAIDA VS ON VS.CDVS = VSA.CDVS AND VS.CDTIPOVS = 1
+                    INNER JOIN EMPRESA E ON E.CDEMPRESA = A.CDEMPRESASOL
+                    WHERE
+                    DATEPUBLI.DTSITAMOSTRA >= @FeIni AND DATEPUBLI.DTSITAMOSTRA <= @FeFin
+                    AND E.IDAUXEMPRESA = ?
+                    ORDER BY 2",[$id_empresa[0]]);
+            }
         }
         
 

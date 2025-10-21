@@ -58,6 +58,7 @@
         'delete_spreadsheet' => 'Excluir Planilha',
         'search_spreadsheet' => 'Pesquisar Planilha',
         'name_report' => 'Nome do Relatório EDD',
+        'name_file' => 'Nome do Arquivo',
         'country' => 'País',
         'select_contry' => 'Selecionar País',
         'client' => 'Cliente',
@@ -141,6 +142,7 @@
         'numero_proceso' => 'Número Processo',
         'anho_proceso' => 'Ano Processo',
         'fecha_publicacion' => 'Data Publicação',
-        'fecha_entrega' => 'Data Prevision Entrega'
+        'fecha_entrega' => 'Data Prevision Entrega',
+        'parecer' => 'Parecer'
     ];
 ?>

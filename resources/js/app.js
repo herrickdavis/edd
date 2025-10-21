@@ -102,17 +102,17 @@ const store = new Vuex.Store({
         setReportes (state, payload) {
             state.reportes = payload.data
         }
-      },  
+      },
   })
 
 const app = new Vue({
-    el: '#app', 
-    store : store, 
-    data : {        
+    el: '#app',
+    store : store,
+    data : {
         url : 'http://localhost/generador_edd/public',
         cargando_planilla: false,
         cargando_reporte: false,
-        tabla : [            
+        tabla : [
         ],
         opciones : [],
         fila_seleccionada: null,
@@ -129,10 +129,10 @@ const app = new Vue({
         buscaempresa : null,
         id_empresa: [],
         tipo_equivalente: "1",
-        condicional_fila : 5        
+        condicional_fila : 5
     },
-    created: function() {        
-        
+    created: function() {
+
     },
     mounted() {
         let vm = this
@@ -301,7 +301,7 @@ const app = new Vue({
             } else {
                 orientacion = 'H'
             }
-            
+
             axios.post('api/SetDataPlanilla', {
                 id_planilla: this.id_planilla,
                 nombre_planilla: this.nombre_planilla,
@@ -380,7 +380,7 @@ const app = new Vue({
             }
             $("#simpleModal").modal('hide')
 
-        },        
+        },
         editar_planilla() {
             let vm = this
             let id_planilla = this.id_planilla
@@ -397,15 +397,15 @@ const app = new Vue({
             })
             .then(function (response) {
                 vm.cargando_planilla = false
-                var obj = JSON.parse(response.data[0].opciones);                
+                var obj = JSON.parse(response.data[0].opciones);
                 //antes de colocar la informacion borro todo
                 //20 filas  //40 columnas
                 for(let i=0;i<20;i++) {
-                  for(let n=0;n<40;n++) {
+                  for(let n=0;n<50;n++) { //AS - 13_04
                     store.state.opciones[i][n] = {}
                   }
                 }
-                
+
                 //coloco la informacion
                 store.state.tabla.setData(obj.data)
                 var equi = JSON.parse(response.data[0].equivalentes)
@@ -430,7 +430,7 @@ const app = new Vue({
                         store.commit('setUpdateOpciones',{fila:fila,columna: columna,data: obj.condicionales[i]})
                     }
                 }
-                
+
                 for (let i in obj.condicionales_controles) {
                   for (let a in obj.condicionales_controles[i]) {
                       let columna = obj.condicionales_controles[i][a].columna
@@ -518,28 +518,28 @@ const app = new Vue({
         inicio_arrastre : function (columna, fila) {
             console.log("toco la columna :" + columna + " y la fila :" + fila + " valor :" + this.tabla[columna][fila].valor)
         },
-        fin_drop : function (event) {            
+        fin_drop : function (event) {
             //console.log("Termino la columna :" + columna + " y la fila :" + fila + " valor :" + this.tabla[columna][fila].valor)
         },
-        dragStart:function(event)  {            
+        dragStart:function(event)  {
             event.dataTransfer.setData("nombre", event.target.dataset.nombre);
             event.dataTransfer.setData("id", event.target.dataset.idParametro);
             event.dataTransfer.setData("nombre_tabla", event.target.dataset.nombreTabla);
             event.dataTransfer.setData("categoria", event.target.dataset.categoria);
             //console.log(event)
         },
-        dragging:function(event) {            
-            //            
+        dragging:function(event) {
+            //
         },
-        allowDrop:function(event) { 
-            //console.log(event)           
+        allowDrop:function(event) {
+            //console.log(event)
             event.preventDefault();
         },
         drop:function(event) {
             event.preventDefault();
-            //console.log(event)            
+            //console.log(event)
             var parametro = event.dataTransfer.getData("parametro");
-            var id = event.dataTransfer.getData("id");            
+            var id = event.dataTransfer.getData("id");
             var columna = event.target.dataset.columna
             var fila = event.target.dataset.fila
             this.tabla[columna][fila].valor = parametro
@@ -723,7 +723,7 @@ const app = new Vue({
               case 50:
                 celda = 'AY' + y
                 break;
-            }  
+            }
             return celda
           }
     }
